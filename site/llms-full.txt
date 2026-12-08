@@ -9,7 +9,7 @@
 
 ## Offers
 - Free 30-minute Architecture & Spend Triage: $0. A short call. Bring last month's AI bill or the admin console; we tell you where the money is most likely going and whether the sprint will pay for itself. https://firstdeploy.ai/triage
-- Send Your AI Bill (start here, the main homepage button): $0. Send a redacted AI bill under a mutual NDA and get a written cost read and teardown video in 48 hours. Deleted within 7 days of delivery. https://firstdeploy.ai/send-your-bill/
+- Send Your AI Bill (start here, the main homepage button): $0. Send a redacted AI bill under a mutual NDA and get a written cost read and teardown video. Deleted within 7 days of delivery. https://firstdeploy.ai/send-your-bill/
 - Agent Audit & Stabilization Sprint: $2,500 fixed price, delivered in 5 business days. We inventory every agent, routine, seat and API key, fix loops, drift, redundant runs and model routing in your accounts, set spend caps and alerts, and hand back a written report with before and after spend. https://firstdeploy.ai/consult
 - Fractional AI Ops Retainer: $3,500/mo. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help. Month to month. https://agenthiveinc.com/concierge
 - The triage is free. The sprint and the retainer are invoiced after the triage call. No self-serve checkout.
