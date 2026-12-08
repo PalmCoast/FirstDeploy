@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why our AI API credit balance hit zero | First Deploy</title>
+<meta name="description" content="How prepaid OpenAI API credits run out, expire or go negative, why auto-reload limits aren’t spend limits, and the guards that keep a product running.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#061A2E">
+<link rel="canonical" href="https://firstdeploy.ai/prepaid-ai-api-credits/">
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://agenthiveinc.com/fd-brand/fd-apple-touch-icon-20261106.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:title" content="Why our AI API credit balance hit zero | First Deploy">
+<meta property="og:description" content="How prepaid OpenAI API credits run out, expire or go negative, why auto-reload limits aren’t spend limits, and the guards that keep a product running.">
+<meta property="og:url" content="https://firstdeploy.ai/prepaid-ai-api-credits/">
+<meta property="og:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="First Deploy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why our AI API credit balance hit zero | First Deploy">
+<meta name="twitter:description" content="How prepaid OpenAI API credits run out, expire or go negative, why auto-reload limits aren’t spend limits, and the guards that keep a product running.">
+<meta name="twitter:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
+<link rel="stylesheet" href="/assets/styles.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Article",
+ "headline": "Why did our AI API credit balance suddenly hit zero?",
+ "description": "How prepaid OpenAI API credits run out, expire or go negative, why auto-reload limits aren’t spend limits, and the guards that keep a product running.",
+ "datePublished": "2026-11-10",
+ "dateModified": "2026-11-10",
+ "mainEntityOfPage": "https://firstdeploy.ai/prepaid-ai-api-credits/",
+ "author": {
+  "@type": "Person",
+  "name": "Daniel Graham"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "AgentHive Inc",
+  "url": "https://agenthiveinc.com/"
+ },
+ "image": "https://firstdeploy.ai/assets/factory-hero.jpg"
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Why did our AI API credit balance suddenly hit zero?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Usually a runaway job, an expired purchase, or auto-reload not firing. OpenAI says purchased credits expire after a year, that a recharge limit controls automatic purchases rather than usage, and that the balance is not an instant spending cutoff. Put your own caps and alerts in front of the API. Start with a free 30-minute Architecture & Spend Triage."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can we get expired credits back?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "OpenAI says it can’t extend expiry and lists narrow exceptions for refunds. Ask their support if you think one applies."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does this apply to other providers?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Rules differ by provider. Check your provider’s billing docs; the guards above work everywhere."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can you find what drained ours?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Often, from your usage exports by key, model and day. That is what the sprint looks at."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "First Deploy",
+   "item": "https://firstdeploy.ai/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Why our AI API credit balance hit zero",
+   "item": "https://firstdeploy.ai/prepaid-ai-api-credits/"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Service",
+ "name": "First Deploy AI operator",
+ "serviceType": "Done-for-you AI operations",
+ "audience": {
+  "@type": "BusinessAudience",
+  "name": "Funded teams of 30–200 people"
+ },
+ "provider": {
+  "@type": "Organization",
+  "name": "AgentHive Inc",
+  "url": "https://agenthiveinc.com/"
+ },
+ "areaServed": "US",
+ "offers": [
+  {
+   "@type": "Offer",
+   "name": "Free 30-minute Architecture & Spend Triage",
+   "price": "0",
+   "priceCurrency": "USD",
+   "url": "https://firstdeploy.ai/triage",
+   "description": "A 30-minute call. Bring last month's AI bill; we tell you where the money is most likely going and whether the sprint will pay for itself."
+  },
+  {
+   "@type": "Offer",
+   "name": "Agent Audit & Stabilization Sprint",
+   "price": "2500",
+   "priceCurrency": "USD",
+   "url": "https://firstdeploy.ai/consult",
+   "description": "Fixed price, delivered in 5 business days. We inventory your agents, routines and seats, cut wasted spend, stop loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report."
+  },
+  {
+   "@type": "Offer",
+   "name": "Fractional AI Ops Retainer",
+   "price": "3500",
+   "priceCurrency": "USD",
+   "url": "https://agenthiveinc.com/concierge",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "3500",
+    "priceCurrency": "USD",
+    "unitCode": "MON",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 1,
+     "unitCode": "MON"
+    }
+   },
+   "description": "Monthly. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help."
+  }
+ ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+<link rel="stylesheet" href="/assets/brand/fd-audit-polish-20261110.css">
+</head>
+<body class="fd-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="prepaid-ai-api-credits-index-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="prepaid-ai-api-credits-index-html-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="prepaid-ai-api-credits-index-html-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="prepaid-ai-api-credits-index-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap" style="padding-top:3rem">
+    <article class="post">
+      <div class="section-head fd-pagehead">
+        <p class="eyebrow"><a href="/#pay">For founders running products on AI APIs</a></p>
+        <h1>Why did our AI API credit balance suddenly hit zero?</h1>
+        <p class="byline">First Deploy (AgentHive Inc). Updated November 10, 2026.</p>
+      </div>
+<p><strong>Short answer:</strong> Usually a runaway job, an expired purchase, or auto-reload not firing. OpenAI says purchased credits expire after a year, that a recharge limit controls automatic purchases rather than usage, and that the balance is not an instant spending cutoff. Put your own caps and alerts in front of the API. Start with a free 30-minute Architecture &amp; Spend Triage.</p>
+<h2>What OpenAI’s billing rules say</h2>
+<ul><li><strong>Expiry.</strong> Per <a href="https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing" rel="noopener">OpenAI’s prepaid API billing article</a>, purchased credits expire after one year and OpenAI can’t extend them. Credits are non-refundable except in the cases the article lists.</li><li><strong>Auto-reload.</strong> It is on by default during setup, with a threshold, a restore balance and an optional monthly reload limit. Manual purchases don’t count toward that limit.</li><li><strong>Not a usage cap.</strong> The article says a recharge limit controls automatic purchases, not how much of your existing credits you can use.</li><li><strong>Negative balances.</strong> Access may not stop the moment credits run out; usage in that gap shows as a negative balance taken from your next purchase. OpenAI says not to rely on the balance as an instant cutoff.</li></ul>
+<h2>The usual causes</h2>
+<ol><li>An agent or retry loop sending the same large request again and again.</li><li>One key shared by several products, so one runaway drains all of them.</li><li>Credits bought more than a year ago expiring.</li><li>Auto-reload failing because of a payment method or a used-up monthly reload limit.</li></ol>
+<div class="fd-note" style="padding:1.25rem 1.4rem;margin:2rem 0">
+<p style="margin-top:0"><strong>Start with a free 30-minute Architecture &amp; Spend Triage.</strong> Bring last month’s AI bill. We tell you where the money is most likely going and whether the $2,500 sprint will pay for itself. <a href="/sample-audit/" data-ph-from="prepaid-ai-api-credits-mid">See a sample audit (example data)</a> or <a href="/burn-check/" data-ph-from="prepaid-ai-api-credits-mid">try the free burn check</a>.</p>
+<p style="display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0"><a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="prepaid-ai-api-credits-mid">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="/consult" data-ph-cta="sprint-info" data-ph-from="prepaid-ai-api-credits-mid">The $2,500 sprint</a><a class="btn btn-ghost" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="prepaid-ai-api-credits-mid">Fractional AI Ops — $3,500/mo</a></p>
+<p style="margin-bottom:0;font-size:.95em">The sprint is $2,500, fixed, delivered in 5 business days. The retainer is $3,500/mo. Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call our AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+</div>
+<h2>Guards that keep a product up</h2>
+<ul><li>A separate project and key per product, each with its own budget and alerts (<a href="https://developers.openai.com/api/docs/guides/spend-limits" rel="noopener">OpenAI’s spend limits guide</a>).</li><li>A per-task retry cap and a stop on repeated identical calls in your own code.</li><li>An alert when daily spend jumps above normal, checked by something other than the agent.</li><li>A written plan for what the product does when calls fail for billing reasons.</li></ul>
+<h2>The three ways to work with us</h2>
+<ol><li><strong>Free 30-minute Architecture &amp; Spend Triage.</strong> A short call. Bring the bill; we tell you where the money is most likely going and whether the sprint will pay for itself.</li>
+<li><strong>$2,500 Agent Audit &amp; Stabilization Sprint.</strong> Fixed price, 5 business days. We inventory your agents, routines and seats, fix loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report.</li>
+<li><strong>$3,500/mo Fractional AI Ops retainer.</strong> Active monitoring of agent spend and failures, a response within 1 business day, a monthly report, and async help. Month to month.</li></ol>
+<h2>Common questions</h2>
+<h3>Can we get expired credits back?</h3>
+<p>OpenAI says it can’t extend expiry and lists narrow exceptions for refunds. Ask their support if you think one applies.</p>
+<h3>Does this apply to other providers?</h3>
+<p>Rules differ by provider. Check your provider’s billing docs; the guards above work everywhere.</p>
+<h3>Can you find what drained ours?</h3>
+<p>Often, from your usage exports by key, model and day. That is what the sprint looks at.</p>
+<div class="fd-note" style="padding:1.25rem 1.4rem;margin:2rem 0">
+<p style="margin-top:0"><strong>Start with a free 30-minute Architecture &amp; Spend Triage.</strong> Bring last month’s AI bill. We tell you where the money is most likely going and whether the $2,500 sprint will pay for itself. <a href="/sample-audit/" data-ph-from="prepaid-ai-api-credits-end">See a sample audit (example data)</a> or <a href="/burn-check/" data-ph-from="prepaid-ai-api-credits-end">try the free burn check</a>.</p>
+<p style="display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0"><a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="prepaid-ai-api-credits-end">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="/consult" data-ph-cta="sprint-info" data-ph-from="prepaid-ai-api-credits-end">The $2,500 sprint</a><a class="btn btn-ghost" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="prepaid-ai-api-credits-end">Fractional AI Ops — $3,500/mo</a></p>
+<p style="margin-bottom:0;font-size:.95em">The sprint is $2,500, fixed, delivered in 5 business days. The retainer is $3,500/mo. Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call our AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+</div>
+<h2>Related</h2>
+<ul><li><a href="/ai-agent-spend-controls/" data-ph-from="prepaid-ai-api-credits-related">What spend controls should we put on our AI agents?</a></li><li><a href="/ai-routine-drift-and-loops/" data-ph-from="prepaid-ai-api-credits-related">How do we spot and stop AI routine drift, loops and redundant runs?</a></li><li><a href="/ai-cost-by-project-or-client/" data-ph-from="prepaid-ai-api-credits-related">How do we split our AI spend by project or client?</a></li><li><a href="/burn-check/" data-ph-from="prepaid-ai-api-credits-related">Free AI agent burn check</a></li></ul>
+<p style="font-size:.9em">Outside facts link to their sources and were checked in November 2026; product pricing and limits change, so confirm on the vendor’s page. First Deploy is built and run by Daniel Graham at AgentHive Inc, Palm Coast, Florida. We don’t promise a savings figure before we’ve seen your setup.</p>
+    </article>
+  </section>
+</main>
+<footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+
+
+</body>
+</html>
+

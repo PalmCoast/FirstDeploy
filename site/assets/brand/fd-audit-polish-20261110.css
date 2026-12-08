@@ -1,0 +1,62 @@
+/* Conversion polish for /burn-check/, /sample-audit/, /ai-agent-usage-audit/, and /grok-bot-usage-audit/ only.
+   Does not restyle header or footer chrome. */
+.fda-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.1rem 0 0;align-items:center}
+.fda-actions .btn{min-height:44px}
+.fda-actions a:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:0 .15rem;font-weight:600}
+.fd-pagehead .fda-actions{margin-top:1.35rem}
+.fd-pagehead .fda-lede{max-width:42rem;color:var(--mist,#D9E3EC);font-size:1.08rem;line-height:1.55;margin:.9rem 0 0}
+.fd-pagehead .fda-actions .btn-ghost{color:var(--shell,#FBF9F5);border:1px solid rgba(251,249,245,.4);background:transparent}
+.fd-pagehead .fda-actions .btn-ghost:hover{border-color:var(--shell,#FBF9F5);background:rgba(251,249,245,.06);color:var(--shell,#FBF9F5)}
+
+.fda-answer{margin:0 0 2rem;padding:1.2rem 1.35rem;border-radius:16px;background:#FBF9F5;border:1px solid rgba(10,37,64,.12);border-left:4px solid #1E6B66}
+.fda-answer p{margin:0;color:#2A3D52}
+.fda-answer strong{color:#0A2540}
+
+.fda-cover{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.85rem;padding:0;margin:1rem 0 2rem;list-style:none}
+.fda-cover li{list-style:none;margin:0;padding:1rem 1.1rem;border:1px solid rgba(10,37,64,.12);border-radius:14px;background:#FBF9F5;color:#2A3D52}
+.fda-cover li::before{content:none!important}
+.fda-cover b,.fda-cover strong{display:block;color:#0A2540;margin-bottom:.25rem}
+
+.fda-ways{list-style:none;padding:0;margin:1rem 0 2rem;display:grid;gap:.85rem}
+.fda-ways li{list-style:none;margin:0;padding:1.05rem 1.15rem;border:1px solid rgba(10,37,64,.12);border-radius:14px;background:#FBF9F5;color:#2A3D52}
+.fda-ways li::before{content:none!important}
+.fda-ways strong{color:#0A2540}
+
+.fda-cta{margin:2rem 0;padding:1.5rem 1.5rem 1.35rem;border-radius:18px;background:#0A2540;color:#FBF9F5}
+.fda-cta h2,.fda-cta h3{color:#FBF9F5!important;margin:0 0 .55rem;font-size:1.45rem}
+.fda-cta p{color:#D9E3EC!important;margin:.4rem 0}
+.fda-cta .fda-actions{margin-top:1rem}
+.fda-cta .btn-ghost{color:#FBF9F5;border-color:rgba(251,249,245,.5);background:transparent}
+.fda-cta .btn-ghost:hover{border-color:#FBF9F5;background:rgba(251,249,245,.08);color:#FBF9F5}
+.fda-cta .fda-fine{font-size:.9rem;color:#B4C6D6!important;margin-top:.9rem}
+/* Beat .fd-page .post a:not(.btn) { color: var(--glass-deep,#1E6B66) } on the navy CTA band. */
+.fd-page .fda-cta .fda-fine a:not(.btn),
+.fd-page .fda-cta .fda-fine a:not(.btn):link,
+.fd-page .fda-cta .fda-fine a:not(.btn):visited{
+  color:#8FD3C8;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 .12rem;
+}
+.fd-page .fda-cta .fda-fine a:not(.btn):hover,
+.fd-page .fda-cta .fda-fine a:not(.btn):focus-visible{
+  color:#FBF9F5;
+}
+
+.fda-qa{margin:.4rem 0 0}
+.fda-qa h3{margin:1.45rem 0 .35rem;font-size:1.15rem}
+.fda-qa h3:first-child{margin-top:.7rem}
+.fda-qa p{margin:0 0 .15rem}
+
+.fda-pending{margin:1.25rem 0 0;padding:1.15rem 1.25rem;border-radius:14px;border:1px dashed rgba(10,37,64,.28);background:rgba(251,249,245,.85);color:#2A3D52}
+.fda-pending p{margin:0}
+
+a[href^="tel:"]:not(.fdx-call){display:inline-flex;align-items:center;min-height:44px;padding:0 .1rem}
+
+@media (max-width:700px){
+  .fda-actions .btn{width:100%;justify-content:center}
+  .fd-pagehead .fda-lede{font-size:1.02rem}
+  .fda-cta{padding:1.25rem 1.15rem 1.15rem}
+  .fda-cta h2,.fda-cta h3{font-size:1.28rem}
+}

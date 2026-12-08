@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed Call Cost Calculator for Funded Teams | First Deploy</title>
+<meta name="description" content="Free calculator for sales-led and client-service teams. Enter your own missed inbound calls, qualified share, close rate and deal value to see the revenue at stake each month.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#061A2E">
+<link rel="canonical" href="https://firstdeploy.ai/missed-call-cost-calculator/">
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://agenthiveinc.com/fd-brand/fd-apple-touch-icon-20261106.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:title" content="Missed Call Cost Calculator for Funded Teams | First Deploy">
+<meta property="og:description" content="Free calculator for sales-led and client-service teams. Enter your own missed inbound calls, qualified share, close rate and deal value to see the revenue at stake each month.">
+<meta property="og:url" content="https://firstdeploy.ai/missed-call-cost-calculator/">
+<meta property="og:image" content="https://firstdeploy.ai/og-20261020.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="First Deploy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Missed Call Cost Calculator for Funded Teams | First Deploy">
+<meta name="twitter:description" content="Free calculator for sales-led and client-service teams. Enter your own missed inbound calls, qualified share, close rate and deal value to see the revenue at stake each month.">
+<meta name="twitter:image" content="https://firstdeploy.ai/og-20261020.png">
+<link rel="stylesheet" href="/assets/styles.css">
+<style>
+.mcc{margin:1.5rem 0;padding:1.25rem;border:1px solid rgba(125,211,252,.22);border-radius:12px;background:rgba(11,23,54,.55)}
+.mcc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem}
+.mcc label{display:block;font-weight:600;color:#f8fafc;margin-bottom:.3rem}
+.mcc input{width:100%;box-sizing:border-box;font-size:1.05rem;padding:.6rem .7rem;border-radius:8px;border:1px solid rgba(125,211,252,.45);background:#020617;color:#f8fafc;min-height:44px}
+.mcc input:focus{outline:3px solid #7dd3fc;outline-offset:1px}
+.mcc .hint{display:block;font-size:.85rem;opacity:.85;margin-top:.25rem}
+.mcc-results{margin-top:1.25rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.75rem}
+.mcc-results div{padding:.75rem;border-radius:10px;border:1px solid rgba(125,211,252,.22)}
+.mcc-results b{display:block;font-size:1.5rem;color:#f8fafc}
+.mcc-err{color:#fbbf24;font-weight:600}
+.mcc-presets{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.mcc-presets button{min-height:44px;padding:.5rem .9rem;border-radius:999px;border:1px solid rgba(125,211,252,.45);background:#020617;color:#f8fafc;font:inherit;cursor:pointer}
+.mcc-presets button[aria-pressed="true"]{background:#7dd3fc;color:#020617;font-weight:700}
+.mcc-presets button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+</style><script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebPage",
+ "url": "https://firstdeploy.ai/missed-call-cost-calculator/",
+ "name": "Missed Call Cost Calculator for Funded Teams | First Deploy",
+ "description": "Free calculator for sales-led and client-service teams. Enter your own missed inbound calls, qualified share, close rate and deal value to see the revenue at stake each month.",
+ "inLanguage": "en-US",
+ "dateModified": "2026-11-02",
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "First Deploy",
+  "url": "https://firstdeploy.ai/"
+ },
+ "author": {
+  "@type": "Person",
+  "name": "Daniel Graham",
+  "url": "https://agenthiveinc.com/about"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Where do the numbers come from?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "From you. Every box starts empty, and the presets only change the labels to fit your business. There are no industry averages or benchmarks built in."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do we count missed calls?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pull a normal week from your phone system or call-tracking report and count inbound calls to your main and sales lines that rang out or went to voicemail."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What if some callers call back or book online?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Then they aren't lost. Lower the qualified share to count only the callers who never reached anyone, or subtract the ones you know came back."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is the lifetime multiplier?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "It lets you count more than the first deal. If a typical new account is worth about three first-year deals over its life, enter 3. Leave it at 1 to count only the first deal."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How does this compare with what First Deploy costs?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "See current pricing at https://firstdeploy.ai/#pay. The break-even line under the result shows how many recovered deals a month would cover the monthly price."
+   }
+  }
+ ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+</head>
+<body class="fd-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="missed-call-cost-calculator-index-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="missed-call-cost-calculator-index-html-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="missed-call-cost-calculator-index-html-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="missed-call-cost-calculator-index-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap" style="padding-top:3rem">
+    <article class="post">
+      <div class="section-head fd-pagehead">
+        <p class="eyebrow">Free calculator · For funded teams and the executives who run them</p>
+        <h1>What do missed buyer calls cost your team?</h1>
+        <p class="byline">By Daniel Graham, First Deploy (AgentHive Inc), Palm Coast, Florida. Updated November 2, 2026.</p>
+      </div>
+<p class="lede">When a qualified buyer calls and nobody picks up, that deal can go to whoever answers next. Pick the closest fit, enter your own numbers, and see what's at stake each week, month and year.</p>
+<p>It runs in your browser, uses only what you type, and nothing you enter is sent anywhere. There are no built-in averages: every box starts empty.</p>
+<form class="mcc" id="mcc-form" novalidate>
+<p style="margin-top:0"><strong>Pick the closest fit.</strong> Presets change the wording only; you enter every number.</p>
+<div class="mcc-presets" role="group" aria-label="Team type">
+  <button type="button" data-preset="saas" aria-pressed="true">Sales-led SaaS team</button>
+  <button type="button" data-preset="agency" aria-pressed="false">Agency or professional-services firm</button>
+  <button type="button" data-preset="other" aria-pressed="false">Other funded team</button>
+</div>
+<div class="mcc-grid">
+<div><label for="mcc-calls" id="mcc-calls-label">Missed inbound calls per week</label><input id="mcc-calls" name="mcc-calls" type="number" inputmode="decimal" min="0" step="any"  aria-describedby="mcc-calls-hint"><span class="hint" id="mcc-calls-hint">From your phone system or call-tracking report.</span></div>
+<div><label for="mcc-new" id="mcc-new-label">Share that were qualified buyers (%)</label><input id="mcc-new" name="mcc-new" type="number" inputmode="decimal" min="0" step="any" max="100" aria-describedby="mcc-new-hint"><span class="hint" id="mcc-new-hint">Leave out spam, vendors and existing customers.</span></div>
+<div><label for="mcc-win" id="mcc-win-label">Share you would normally close (%)</label><input id="mcc-win" name="mcc-win" type="number" inputmode="decimal" min="0" step="any" max="100" aria-describedby="mcc-win-hint"><span class="hint" id="mcc-win-hint">Your close rate when a qualified buyer does reach you.</span></div>
+<div><label for="mcc-value" id="mcc-value-label">Average first-year deal value ($)</label><input id="mcc-value" name="mcc-value" type="number" inputmode="decimal" min="0" step="any"  aria-describedby="mcc-value-hint"><span class="hint" id="mcc-value-hint">What a typical new account is worth in year one.</span></div>
+<div><label for="mcc-mult" id="mcc-mult-label">Lifetime multiplier (optional)</label><input id="mcc-mult" name="mcc-mult" type="number" inputmode="decimal" min="0" step="any" value="1" aria-describedby="mcc-mult-hint"><span class="hint" id="mcc-mult-hint">Leave at 1 to count year one only.</span></div>
+</div>
+<p id="mcc-error" class="mcc-err" role="alert" hidden>Enter a number of 0 or more in each box (shares must be 100 or less).</p>
+<div class="mcc-results" aria-live="polite">
+  <div><span id="mcc-unit-lost">Lost deals per week</span><b><output id="mcc-out-lost">–</output></b></div>
+  <div>Revenue at stake per week<b><output id="mcc-out-week">–</output></b></div>
+  <div>Revenue at stake per month<b><output id="mcc-out-month">–</output></b></div>
+  <div>Revenue at stake per year<b><output id="mcc-out-year">–</output></b></div>
+</div>
+<p id="mcc-empty" style="margin-top:.6rem;font-size:.9rem;opacity:.85">Fill in the four boxes above to see your numbers.</p>
+<p style="margin-top:1rem"><strong>The math, in plain words:</strong> missed calls per week × the qualified share × your close rate = lost <span class="mcc-unit">deals</span> per week. Lost <span class="mcc-unit">deals</span> × <span class="mcc-unit">deal</span> value × the lifetime multiplier = revenue at stake per week. Per month is the weekly figure × 52 ÷ 12. Per year is the weekly figure × 52. That's about <output id="mcc-out-jobsmonth">–</output> lost <span class="mcc-unit">deals</span> a month.</p>
+<p><strong>How this compares with First Deploy:</strong> see current pricing on the <a href="/#pay">First Deploy homepage</a>.</p>
+<noscript><p class="mcc-err">The calculator needs JavaScript. Without it, use the formula above with your own numbers.</p></noscript>
+</form>
+<script id="mcc-math">
+function missedCallCost(i){
+  var calls=+i.calls, pNew=+i.pNew, pWin=+i.pWin, value=+i.value, mult=(i.mult===''||i.mult==null)?1:+i.mult;
+  var bad=[calls,pNew,pWin,value,mult].some(function(x){return !isFinite(x)||x<0;})||pNew>100||pWin>100;
+  if(bad) return null;
+  var lostPerWeek=calls*(pNew/100)*(pWin/100);
+  var revWeek=lostPerWeek*value*mult;
+  var revMonth=revWeek*52/12, revYear=revWeek*52;
+  var jobsMonth=lostPerWeek*52/12;
+  var breakEvenJobs=value>0?Math.ceil(100/value):null;
+  var setupJobs=value>0?Math.ceil(250/value):null;
+  return {lostPerWeek:lostPerWeek,jobsMonth:jobsMonth,revWeek:revWeek,revMonth:revMonth,revYear:revYear,breakEvenJobs:breakEvenJobs,setupJobs:setupJobs};
+}
+if(typeof module!=='undefined'){module.exports={missedCallCost:missedCallCost};}
+</script>
+<script>
+(function(){
+  var f=document.getElementById('mcc-form'); if(!f) return;
+  var $=function(id){return document.getElementById(id);};
+  var P={saas:{u:'deal',us:'deals',win:'Share you would normally close (%)',winh:'Your close rate when a qualified buyer does reach you.',val:'Average first-year deal value ($)',valh:'What a typical new account is worth in year one.',mult:'Lifetime multiplier (optional)',multh:'Leave at 1 to count year one only.'},
+         agency:{u:'engagement',us:'engagements',win:'Share you would normally sign (%)',winh:'How often a qualified caller becomes a client when they reach you.',val:'Average first engagement value ($)',valh:'What a typical first project or retainer is worth.',mult:'Repeat-work multiplier (optional)',multh:'Leave at 1 to count the first engagement only.'},
+         other:{u:'deal',us:'deals',win:'Share you would normally close (%)',winh:'How often a qualified caller buys when they reach you.',val:'Average first-sale value ($)',valh:'What a typical first sale is worth.',mult:'Lifetime multiplier (optional)',multh:'Leave at 1 to count the first sale only.'}};
+  var cur=P.saas;
+  function setPreset(k){cur=P[k]||P.saas;
+    [].forEach.call(f.querySelectorAll('[data-preset]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-preset')===k?'true':'false');});
+    $('mcc-win-label').textContent=cur.win;$('mcc-win-hint').textContent=cur.winh;$('mcc-value-label').textContent=cur.val;$('mcc-value-hint').textContent=cur.valh;$('mcc-mult-label').textContent=cur.mult;$('mcc-mult-hint').textContent=cur.multh;
+    $('mcc-unit-lost').textContent='Lost '+cur.us+' per week';
+    [].forEach.call(f.querySelectorAll('.mcc-unit'),function(s){s.textContent=/s$/.test(s.getAttribute('data-n')||'')?cur.us:cur.u;});
+    run();}
+  [].forEach.call(f.querySelectorAll('.mcc-unit'),function(s){s.setAttribute('data-n',s.textContent);});
+  function money(x){return '$'+Math.round(x).toLocaleString('en-US');}
+  function num(x){return (Math.round(x*10)/10).toLocaleString('en-US');}
+  function clear(){['mcc-out-lost','mcc-out-week','mcc-out-month','mcc-out-year','mcc-out-jobsmonth','mcc-out-be','mcc-out-setup'].forEach(function(id){var el=$(id);if(el)el.textContent='–';});}
+  function run(){
+    var v=function(id){return $(id).value;};
+    var empty=v('mcc-calls')===''||v('mcc-new')===''||v('mcc-win')===''||v('mcc-value')==='';
+    var r=missedCallCost({calls:v('mcc-calls'),pNew:v('mcc-new'),pWin:v('mcc-win'),value:v('mcc-value'),mult:v('mcc-mult')});
+    $('mcc-empty').hidden=!empty;
+    if(empty){$('mcc-error').hidden=true;clear();return;}
+    if(!r){$('mcc-error').hidden=false;clear();return;}
+    $('mcc-error').hidden=true;
+    $('mcc-out-lost').textContent=num(r.lostPerWeek);
+    $('mcc-out-week').textContent=money(r.revWeek);
+    $('mcc-out-month').textContent=money(r.revMonth);
+    $('mcc-out-year').textContent=money(r.revYear);
+    $('mcc-out-jobsmonth').textContent=num(r.jobsMonth);
+    var lab=function(n){return n===null?'(enter a value above $0)':String(n)+' '+(n===1?cur.u:cur.us);};
+    if($('mcc-out-be'))$('mcc-out-be').textContent=lab(r.breakEvenJobs);
+    if($('mcc-out-setup'))$('mcc-out-setup').textContent=lab(r.setupJobs);
+  }
+  f.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-preset]');if(b){setPreset(b.getAttribute('data-preset'));}});
+  f.addEventListener('input',run); f.addEventListener('submit',function(ev){ev.preventDefault();run();}); setPreset('saas');
+})();
+</script>
+<p>The result is an estimate built from your own inputs, so treat it as a range. If you're unsure of a number, try a low and a high figure and compare.</p>
+<div class="cta-band" style="margin:2rem 0;padding:1.25rem;border:1px solid rgba(125,211,252,.22);border-radius:12px">
+<h2 style="margin-top:0">Never miss a buyer again</h2>
+<p>First Deploy builds and runs a front desk that answers in your company's name and voice and sends the details to the right person right away. <strong>See current pricing on the <a href="/#pay">First Deploy homepage</a>.</strong></p>
+<div class="hero-actions" style="margin:1rem 0">
+  <a class="btn btn-primary" href="/#pay" data-ph-cta="pricing" data-ph-from="calc-mid">See pricing</a>
+  <a class="btn btn-ghost" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="calc-mid">Hear the AI desk demo: (320) 335-6186</a>
+</div>
+</div>
+<h2>Questions</h2>
+<div class="faq-list">
+  <details class="qa"><summary>Where do the numbers come from?</summary><p>From you. Every box starts empty, and the presets only change the labels to fit your business. There are no industry averages or benchmarks built in.</p></details>
+  <details class="qa"><summary>How do we count missed calls?</summary><p>Pull a normal week from your phone system or call-tracking report and count inbound calls to your main and sales lines that rang out or went to voicemail.</p></details>
+  <details class="qa"><summary>What if some callers call back or book online?</summary><p>Then they aren't lost. Lower the qualified share to count only the callers who never reached anyone, or subtract the ones you know came back.</p></details>
+  <details class="qa"><summary>What is the lifetime multiplier?</summary><p>It lets you count more than the first deal. If a typical new account is worth about three first-year deals over its life, enter 3. Leave it at 1 to count only the first deal.</p></details>
+  <details class="qa"><summary>How does this compare with what First Deploy costs?</summary><p>See current pricing on the <a href="/#pay">First Deploy homepage</a>. The break-even line under the result shows how many recovered deals a month would cover the monthly price.</p></details>
+</div>
+<p>More: <a href="/">First Deploy home</a>, <a href="/#pay">current pricing</a>, <a href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="page">the retainer</a>.</p>
+    </article>
+  </section>
+</main>
+<footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+</body>
+</html>

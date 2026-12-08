@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why multi-agent setups burn so many tokens | First Deploy</title>
+<meta name="description" content="Why sub-agents and multi-agent teams cost far more than one agent, what Anthropic measured, and how to keep parallel agents for the work that earns it.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#061A2E">
+<link rel="canonical" href="https://firstdeploy.ai/multi-agent-token-costs/">
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://agenthiveinc.com/fd-brand/fd-apple-touch-icon-20261106.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:title" content="Why multi-agent setups burn so many tokens | First Deploy">
+<meta property="og:description" content="Why sub-agents and multi-agent teams cost far more than one agent, what Anthropic measured, and how to keep parallel agents for the work that earns it.">
+<meta property="og:url" content="https://firstdeploy.ai/multi-agent-token-costs/">
+<meta property="og:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="First Deploy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Why multi-agent setups burn so many tokens | First Deploy">
+<meta name="twitter:description" content="Why sub-agents and multi-agent teams cost far more than one agent, what Anthropic measured, and how to keep parallel agents for the work that earns it.">
+<meta name="twitter:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
+<link rel="stylesheet" href="/assets/styles.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Article",
+ "headline": "Why do sub-agents and multi-agent setups burn so many tokens?",
+ "description": "Why sub-agents and multi-agent teams cost far more than one agent, what Anthropic measured, and how to keep parallel agents for the work that earns it.",
+ "datePublished": "2026-11-10",
+ "dateModified": "2026-11-10",
+ "mainEntityOfPage": "https://firstdeploy.ai/multi-agent-token-costs/",
+ "author": {
+  "@type": "Person",
+  "name": "Daniel Graham"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "AgentHive Inc",
+  "url": "https://agenthiveinc.com/"
+ },
+ "image": "https://firstdeploy.ai/assets/factory-hero.jpg"
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Why do sub-agents and multi-agent setups burn so many tokens?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Because every agent carries its own context and tool calls, and the lead agent has to read what each one sends back. Anthropic measured agents at about 4× the tokens of a chat and multi-agent systems at about 15×. Keep parallel agents for broad, high-value work and run the rest as one agent on a cheaper model. Start with a free 30-minute Architecture & Spend Triage."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Should we stop using sub-agents?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Use them where the work really splits into independent parts. Run sequential work, like most coding, with one agent."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do we see which agent spent what?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Log tokens per agent and per task. Our cost-per-workflow guide covers the steps."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is 15× true for our setup?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "It is Anthropic’s figure for its own systems. Yours will differ, which is why we measure your runs in the audit."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "First Deploy",
+   "item": "https://firstdeploy.ai/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Why multi-agent setups burn so many tokens",
+   "item": "https://firstdeploy.ai/multi-agent-token-costs/"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Service",
+ "name": "First Deploy AI operator",
+ "serviceType": "Done-for-you AI operations",
+ "audience": {
+  "@type": "BusinessAudience",
+  "name": "Funded teams of 30–200 people"
+ },
+ "provider": {
+  "@type": "Organization",
+  "name": "AgentHive Inc",
+  "url": "https://agenthiveinc.com/"
+ },
+ "areaServed": "US",
+ "offers": [
+  {
+   "@type": "Offer",
+   "name": "Free 30-minute Architecture & Spend Triage",
+   "price": "0",
+   "priceCurrency": "USD",
+   "url": "https://firstdeploy.ai/triage",
+   "description": "A 30-minute call. Bring last month's AI bill; we tell you where the money is most likely going and whether the sprint will pay for itself."
+  },
+  {
+   "@type": "Offer",
+   "name": "Agent Audit & Stabilization Sprint",
+   "price": "2500",
+   "priceCurrency": "USD",
+   "url": "https://firstdeploy.ai/consult",
+   "description": "Fixed price, delivered in 5 business days. We inventory your agents, routines and seats, cut wasted spend, stop loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report."
+  },
+  {
+   "@type": "Offer",
+   "name": "Fractional AI Ops Retainer",
+   "price": "3500",
+   "priceCurrency": "USD",
+   "url": "https://agenthiveinc.com/concierge",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "3500",
+    "priceCurrency": "USD",
+    "unitCode": "MON",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 1,
+     "unitCode": "MON"
+    }
+   },
+   "description": "Monthly. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help."
+  }
+ ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+</head>
+<body class="fd-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="multi-agent-token-costs-index-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="multi-agent-token-costs-index-html-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="multi-agent-token-costs-index-html-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="multi-agent-token-costs-index-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap" style="padding-top:3rem">
+    <article class="post">
+      <div class="section-head fd-pagehead">
+        <p class="eyebrow"><a href="/#pay">For teams running agent swarms</a></p>
+        <h1>Why do sub-agents and multi-agent setups burn so many tokens?</h1>
+        <p class="byline">First Deploy (AgentHive Inc). Updated November 10, 2026.</p>
+      </div>
+<p><strong>Short answer:</strong> Because every agent carries its own context and tool calls, and the lead agent has to read what each one sends back. Anthropic measured agents at about 4× the tokens of a chat and multi-agent systems at about 15×. Keep parallel agents for broad, high-value work and run the rest as one agent on a cheaper model. Start with a free 30-minute Architecture &amp; Spend Triage.</p>
+<h2>What Anthropic measured</h2>
+<p>In <a href="https://www.anthropic.com/research/multi-agent-research-system" rel="noopener">Anthropic’s write-up of its multi-agent research system</a>, Anthropic reports that in its data agents typically use about 4× more tokens than chat interactions, and multi-agent systems about 15× more. It found multi-agent setups worth it for valuable tasks with heavy parallel work, such as broad research, and a poor fit where every agent needs the same context or the parts depend on each other. It notes that most coding tasks have fewer truly parallel pieces than research.</p>
+<h2>Where the extra tokens go</h2>
+<ul><li><strong>Fan-out.</strong> One prompt spawns many sub-agents, and each starts by reading files and instructions.</li><li><strong>Overlap.</strong> Several agents read the same large files or search the same ground.</li><li><strong>Hand-backs.</strong> Long reports from each sub-agent land in the lead agent’s context, which it re-reads on every later turn.</li><li><strong>Agents waking agents.</strong> Bots that message each other can trigger rounds of work nobody asked for.</li></ul>
+<div class="fd-note" style="padding:1.25rem 1.4rem;margin:2rem 0">
+<p style="margin-top:0"><strong>Start with a free 30-minute Architecture &amp; Spend Triage.</strong> Bring last month’s AI bill. We tell you where the money is most likely going and whether the $2,500 sprint will pay for itself. <a href="/sample-audit/" data-ph-from="multi-agent-token-costs-mid">See a sample audit (example data)</a> or <a href="/burn-check/" data-ph-from="multi-agent-token-costs-mid">try the free burn check</a>.</p>
+<p style="display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0"><a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="multi-agent-token-costs-mid">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="/consult" data-ph-cta="sprint-info" data-ph-from="multi-agent-token-costs-mid">The $2,500 sprint</a><a class="btn btn-ghost" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="multi-agent-token-costs-mid">Fractional AI Ops — $3,500/mo</a></p>
+<p style="margin-bottom:0;font-size:.95em">The sprint is $2,500, fixed, delivered in 5 business days. The retainer is $3,500/mo. Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call our AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+</div>
+<h2>How to keep the benefit and cut the bill</h2>
+<ol><li>Cap how many sub-agents a task may start, and say so in the instructions.</li><li>Ask sub-agents for short summaries, not full transcripts.</li><li>Run search and small edits on a cheaper model and keep the best model for planning.</li><li>Use prompt caching where your tool supports it. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" rel="noopener">Anthropic’s prompt caching docs</a> prices cache reads at a fraction of normal input.</li><li>Measure cost per finished task for the swarm against one agent on the same work for a week.</li></ol>
+<h2>The three ways to work with us</h2>
+<ol><li><strong>Free 30-minute Architecture &amp; Spend Triage.</strong> A short call. Bring the bill; we tell you where the money is most likely going and whether the sprint will pay for itself.</li>
+<li><strong>$2,500 Agent Audit &amp; Stabilization Sprint.</strong> Fixed price, 5 business days. We inventory your agents, routines and seats, fix loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report.</li>
+<li><strong>$3,500/mo Fractional AI Ops retainer.</strong> Active monitoring of agent spend and failures, a response within 1 business day, a monthly report, and async help. Month to month.</li></ol>
+<h2>Common questions</h2>
+<h3>Should we stop using sub-agents?</h3>
+<p>No. Use them where the work really splits into independent parts. Run sequential work, like most coding, with one agent.</p>
+<h3>How do we see which agent spent what?</h3>
+<p>Log tokens per agent and per task. Our cost-per-workflow guide covers the steps.</p>
+<h3>Is 15× true for our setup?</h3>
+<p>It is Anthropic’s figure for its own systems. Yours will differ, which is why we measure your runs in the audit.</p>
+<div class="fd-note" style="padding:1.25rem 1.4rem;margin:2rem 0">
+<p style="margin-top:0"><strong>Start with a free 30-minute Architecture &amp; Spend Triage.</strong> Bring last month’s AI bill. We tell you where the money is most likely going and whether the $2,500 sprint will pay for itself. <a href="/sample-audit/" data-ph-from="multi-agent-token-costs-end">See a sample audit (example data)</a> or <a href="/burn-check/" data-ph-from="multi-agent-token-costs-end">try the free burn check</a>.</p>
+<p style="display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0"><a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="multi-agent-token-costs-end">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="/consult" data-ph-cta="sprint-info" data-ph-from="multi-agent-token-costs-end">The $2,500 sprint</a><a class="btn btn-ghost" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="multi-agent-token-costs-end">Fractional AI Ops — $3,500/mo</a></p>
+<p style="margin-bottom:0;font-size:.95em">The sprint is $2,500, fixed, delivered in 5 business days. The retainer is $3,500/mo. Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call our AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+</div>
+<h2>Related</h2>
+<ul><li><a href="/ai-agent-context-bloat/" data-ph-from="multi-agent-token-costs-related">Why do agents that re-read long histories burn so much usage?</a></li><li><a href="/ai-model-routing-for-teams/" data-ph-from="multi-agent-token-costs-related">Which AI agent work should run on cheaper models, and which needs the best one?</a></li><li><a href="/ai-routine-drift-and-loops/" data-ph-from="multi-agent-token-costs-related">How do we spot and stop AI routine drift, loops and redundant runs?</a></li><li><a href="/burn-check/" data-ph-from="multi-agent-token-costs-related">Free AI agent burn check</a></li></ul>
+<p style="font-size:.9em">Outside facts link to their sources and were checked in November 2026; product pricing and limits change, so confirm on the vendor’s page. First Deploy is built and run by Daniel Graham at AgentHive Inc, Palm Coast, Florida. We don’t promise a savings figure before we’ve seen your setup.</p>
+    </article>
+  </section>
+</main>
+<footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+
+
+</body>
+</html>

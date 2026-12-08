@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grok Bot usage audit: per-bot cost | First Deploy</title>
+<meta name="description" content="An independent usage audit for teams running 10–75 Grok Bot bots: cost per bot and routine, bot-to-bot loops, history re-reads, silent failures and fallbacks.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#061A2E">
+<link rel="canonical" href="https://firstdeploy.ai/grok-bot-usage-audit/">
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://agenthiveinc.com/fd-brand/fd-apple-touch-icon-20261106.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:title" content="Grok Bot usage audit: per-bot cost | First Deploy">
+<meta property="og:description" content="An independent usage audit for teams running 10–75 Grok Bot bots: cost per bot and routine, bot-to-bot loops, history re-reads, silent failures and fallbacks.">
+<meta property="og:url" content="https://firstdeploy.ai/grok-bot-usage-audit/">
+<meta property="og:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="First Deploy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grok Bot usage audit: per-bot cost | First Deploy">
+<meta name="twitter:description" content="An independent usage audit for teams running 10–75 Grok Bot bots: cost per bot and routine, bot-to-bot loops, history re-reads, silent failures and fallbacks.">
+<meta name="twitter:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
+<link rel="stylesheet" href="/assets/styles.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Article",
+ "headline": "Hitting weekly Grok Bot limits? Start with a usage audit",
+ "description": "An independent usage audit for teams running 10–75 Grok Bot bots: cost per bot and routine, bot-to-bot loops, history re-reads, silent failures and fallbacks.",
+ "datePublished": "2026-11-10",
+ "dateModified": "2026-11-10",
+ "mainEntityOfPage": "https://firstdeploy.ai/grok-bot-usage-audit/",
+ "author": {
+  "@type": "Person",
+  "name": "Daniel Graham"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "AgentHive Inc",
+  "url": "https://agenthiveinc.com/"
+ },
+ "image": "https://firstdeploy.ai/assets/factory-hero.jpg"
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Running 10–75 Grok Bot bots and hitting weekly limits? Start with a usage audit",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "If your team runs dozens of Grok Bot bots and keeps hitting weekly limits or paying for extra usage, the cause is usually on your side of the account: a few bots and routines doing most of the spending, bots messaging each other in loops, long chats re-reading their history, and scheduled runs that fail silently and retry. A usage audit maps cost per bot and per routine and hands back a cut list. Ours is a $2,500 sprint, delivered in 5 business days."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Are you part of xAI or Grok?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. First Deploy is an independent operator run by AgentHive Inc. We have no special access and can’t change limits, plans or billing."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can you get our extra usage refunded?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Billing questions go to the platform. We find and cut the waste on your side so the next week costs less."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What access do you need?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "A screen-share with someone who can see your bots, routines and usage views, plus the people who set them up. The audit is read-only."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How many bots is too many for one sprint?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The sprint covers the top spenders and the patterns across the rest. Very large setups may need the retainer to work through every bot."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "First Deploy",
+   "item": "https://firstdeploy.ai/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Grok Bot usage audit: per-bot and per-routine cost",
+   "item": "https://firstdeploy.ai/grok-bot-usage-audit/"
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Service",
+ "name": "First Deploy AI operator",
+ "serviceType": "Done-for-you AI operations",
+ "audience": {
+  "@type": "BusinessAudience",
+  "name": "Funded teams of 30–200 people"
+ },
+ "provider": {
+  "@type": "Organization",
+  "name": "AgentHive Inc",
+  "url": "https://agenthiveinc.com/"
+ },
+ "areaServed": "US",
+ "offers": [
+  {
+   "@type": "Offer",
+   "name": "Free 30-minute Architecture & Spend Triage",
+   "price": "0",
+   "priceCurrency": "USD",
+   "url": "https://firstdeploy.ai/triage",
+   "description": "A 30-minute call. Bring last month's AI bill; we tell you where the money is most likely going and whether the sprint will pay for itself."
+  },
+  {
+   "@type": "Offer",
+   "name": "Agent Audit & Stabilization Sprint",
+   "price": "2500",
+   "priceCurrency": "USD",
+   "url": "https://firstdeploy.ai/consult",
+   "description": "Fixed price, delivered in 5 business days. We inventory your agents, routines and seats, cut wasted spend, stop loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report."
+  },
+  {
+   "@type": "Offer",
+   "name": "Fractional AI Ops Retainer",
+   "price": "3500",
+   "priceCurrency": "USD",
+   "url": "https://agenthiveinc.com/concierge",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "3500",
+    "priceCurrency": "USD",
+    "unitCode": "MON",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 1,
+     "unitCode": "MON"
+    }
+   },
+   "description": "Monthly. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help."
+  }
+ ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+<link rel="stylesheet" href="/assets/brand/fd-audit-polish-20261110.css">
+</head>
+<body class="fd-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="grok-bot-usage-audit-index-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="grok-bot-usage-audit-index-html-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="grok-bot-usage-audit-index-html-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="grok-bot-usage-audit-index-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap" style="padding-top:3rem">
+    <article class="post">
+      <div class="section-head fd-pagehead">
+        <p class="eyebrow"><a href="/#pay">Grok Bot teams</a></p>
+        <h1>Hitting weekly Grok Bot limits? Start with a usage audit</h1>
+        <p class="byline">First Deploy (AgentHive Inc). Updated November 10, 2026.</p>
+        <p class="fda-lede">For teams running 10–75 Grok Bot bots. A $2,500 sprint maps cost per bot and per routine, and cuts what should go.</p>
+        <div class="fda-actions">
+          <a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="grok-bot-usage-audit-hero">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="/burn-check/" data-ph-cta="burn-check" data-ph-from="grok-bot-usage-audit-hero">Run the free burn check</a>
+          <a class="btn btn-ghost" href="/sample-audit/" data-ph-cta="sample-audit" data-ph-from="grok-bot-usage-audit-hero">See a sample report</a>
+        </div>
+      </div>
+<div class="fda-answer"><p><strong>Short answer:</strong> If your team runs dozens of Grok Bot bots and keeps hitting weekly limits or paying for extra usage, the cause is usually on your side of the account: a few bots and routines doing most of the spending, bots messaging each other in loops, long chats re-reading their history, and scheduled runs that fail silently and retry. A usage audit maps cost per bot and per routine and hands back a cut list. Ours is a $2,500 sprint, delivered in 5 business days.</p></div>
+<h2>What teams are describing</h2>
+<p>Public posts on X this month from owners running large bot setups describe the same pattern: whole teams stalled before the week was out, extra-usage bills in the thousands, and team rollouts paused until someone could explain where the usage went. The platform’s limits are the platform’s call. What’s usually fixable is how the bots are set up.</p><p><strong>Independent.</strong> First Deploy is not affiliated with, endorsed by or a partner of xAI or Grok. We can’t change platform limits, plans or billing, and we don’t have any back-end access. We work on your side of the account: which bots and routines you run, how they’re built, and what they spend.</p>
+<h2>What the audit covers</h2>
+<ul class="fda-cover"><li><strong>Cost per bot and per routine.</strong> Which bots, scheduled routines and event triggers use the most, ranked, so you’re not guessing from the weekly total.</li><li><strong>Bot-to-bot loops.</strong> Bots that hand work back and forth, re-check each other’s output, or wake each other up with nothing new to do.</li><li><strong>Long-history re-reads.</strong> Long-running chats and routines that re-read a growing history every run. Starting fresh threads or summarizing context is often the single biggest saving.</li><li><strong>Silent failed runs.</strong> Routines that fail, retry and fail again without anyone being told, spending usage on nothing.</li><li><strong>No-op runs.</strong> Routines on a timer that check, find nothing, and still run the full job.</li><li><strong>Overlap.</strong> Several bots doing the same job for different people.</li></ul>
+<div class="fda-cta">
+<h2>Start with a free 30-minute Architecture &amp; Spend Triage</h2>
+<p>One hour with an operator. You leave with a written map of the jobs, tokens and flows to cut or rebuild. Book a time; there is nothing to pay.</p>
+<div class="fda-actions">
+  <a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="grok-bot-usage-audit-mid">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="btn btn-ghost" href="/burn-check/" data-ph-cta="burn-check" data-ph-from="grok-bot-usage-audit-mid">Run the free burn check</a>
+  <a class="btn btn-ghost" href="/sample-audit/" data-ph-cta="sample-audit" data-ph-from="grok-bot-usage-audit-mid">See a sample report</a>
+</div>
+<div class="fda-actions">
+  <a class="btn btn-ghost" href="/consult" data-ph-cta="sprint-info" data-ph-from="grok-bot-usage-audit-mid">The $2,500 sprint</a>
+  <a class="btn btn-ghost" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="grok-bot-usage-audit-mid">Fractional AI Ops — $3,500/mo</a>
+</div>
+<p class="fda-fine">The sprint is $2,500, fixed, delivered in 5 business days. The retainer is $3,500/mo. Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call the AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+</div>
+<h2>Fallbacks for when a seat runs dry</h2>
+<p>When one person’s usage runs out, the scheduled work tied to their seat can stop with it. We list which routines depend on which seat, flag the ones the business can’t lose, and write a fallback for each: move it, slow it down, or make sure a person is told when it stops. We can’t add usage or change limits; we make sure a dry seat doesn’t silently stop critical work.</p>
+<h2>Before you add more people</h2>
+<p>If a rollout is paused, fix the setup before adding seats. More people on the same leaky routines adds cost faster than it adds output. See our <a href="/grok-bot-team-rollout/">Grok Bot team rollout plan</a> for the order we recommend.</p>
+<h2>The three ways to work with us</h2>
+<ol class="fda-ways"><li><strong>Free 30-minute Architecture &amp; Spend Triage.</strong> A short call. Bring the bill; we tell you where the money is most likely going and whether the sprint will pay for itself.</li>
+<li><strong>$2,500 Agent Audit &amp; Stabilization Sprint.</strong> Fixed price, 5 business days. We inventory your agents, routines and seats, fix loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report.</li>
+<li><strong>$3,500/mo Fractional AI Ops retainer.</strong> Active monitoring of agent spend and failures, a response within 1 business day, a monthly report, and async help. Month to month.</li></ol>
+<h2>Common questions</h2>
+<div class="fda-qa">
+<h3>Are you part of xAI or Grok?</h3>
+<p>No. First Deploy is an independent operator run by AgentHive Inc. We have no special access and can’t change limits, plans or billing.</p>
+<h3>Can you get our extra usage refunded?</h3>
+<p>No. Billing questions go to the platform. We find and cut the waste on your side so the next week costs less.</p>
+<h3>What access do you need?</h3>
+<p>A screen-share with someone who can see your bots, routines and usage views, plus the people who set them up. The audit is read-only.</p>
+<h3>How many bots is too many for one sprint?</h3>
+<p>The sprint covers the top spenders and the patterns across the rest. Very large setups may need the retainer to work through every bot.</p>
+</div>
+<div class="fda-cta">
+<h2>Start with a free 30-minute Architecture &amp; Spend Triage</h2>
+<p>One hour with an operator. You leave with a written map of the jobs, tokens and flows to cut or rebuild. Book a time; there is nothing to pay.</p>
+<div class="fda-actions">
+  <a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="grok-bot-usage-audit-end">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="btn btn-ghost" href="/burn-check/" data-ph-cta="burn-check" data-ph-from="grok-bot-usage-audit-end">Run the free burn check</a>
+  <a class="btn btn-ghost" href="/sample-audit/" data-ph-cta="sample-audit" data-ph-from="grok-bot-usage-audit-end">See a sample report</a>
+</div>
+<div class="fda-actions">
+  <a class="btn btn-ghost" href="/consult" data-ph-cta="sprint-info" data-ph-from="grok-bot-usage-audit-end">The $2,500 sprint</a>
+  <a class="btn btn-ghost" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="grok-bot-usage-audit-end">Fractional AI Ops — $3,500/mo</a>
+</div>
+<p class="fda-fine">The sprint is $2,500, fixed, delivered in 5 business days. The retainer is $3,500/mo. Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call the AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+</div>
+<h2>Related</h2>
+<ul><li><a href="/grok-bot-team-rollout/" data-ph-from="grok-bot-usage-audit-related">How to roll out Grok Bot to a team without running out of usage</a></li><li><a href="/ai-routine-drift-and-loops/" data-ph-from="grok-bot-usage-audit-related">How do we spot and stop AI routine drift, loops and redundant runs?</a></li><li><a href="/ai-agent-context-bloat/" data-ph-from="grok-bot-usage-audit-related">Why do agents that re-read long histories burn so much usage?</a></li><li><a href="/burn-check/" data-ph-from="grok-bot-usage-audit-related">Free AI agent burn check</a></li></ul>
+<h2>More AI operator guides</h2>
+<p><strong>AI spend and usage</strong></p>
+<ul><li><a href="/ai-agent-usage-audit/" data-ph-from="grok-bot-usage-audit-cluster">AI agent usage audit for teams: what it covers</a></li><li><a href="/cut-ai-agent-spend/" data-ph-from="grok-bot-usage-audit-cluster">How to cut AI agent spend without breaking what works</a></li><li><a href="/ai-on-demand-usage-spike/" data-ph-from="grok-bot-usage-audit-cluster">Why AI on-demand usage spikes, and how to find the cause</a></li><li><a href="/ai-usage-top-offs/" data-ph-from="grok-bot-usage-audit-cluster">Buying AI top-offs every month? Check this first</a></li><li><a href="/ai-routine-drift-and-loops/" data-ph-from="grok-bot-usage-audit-cluster">AI routine drift, loops and redundant runs: how to stop them</a></li><li><a href="/scheduled-ai-workflow-fallback/" data-ph-from="grok-bot-usage-audit-cluster">Scheduled AI workflow fallback: when a seat runs dry</a></li><li><a href="/ai-seat-continuity/" data-ph-from="grok-bot-usage-audit-cluster">AI seats as a business-continuity risk: a plan for teams</a></li><li><a href="/onboard-staff-onto-ai-bots/" data-ph-from="grok-bot-usage-audit-cluster">Onboarding staff onto AI bots safely: a rollout plan</a></li><li><a href="/ai-agent-cost-per-workflow/" data-ph-from="grok-bot-usage-audit-cluster">How to measure AI agent cost per workflow</a></li><li><a href="/fractional-ai-operator-vs-hiring/" data-ph-from="grok-bot-usage-audit-cluster">Fractional AI operator vs hiring an AI ops person</a></li><li><a href="/ai-ops-for-leadership-teams/" data-ph-from="grok-bot-usage-audit-cluster">AI ops for leadership teams: who owns the agents</a></li><li><a href="/ai-agent-context-bloat/" data-ph-from="grok-bot-usage-audit-cluster">Agents re-reading long histories: why it burns usage</a></li><li><a href="/ai-agent-spend-controls/" data-ph-from="grok-bot-usage-audit-cluster">AI agent spend controls: budgets, alerts and limits</a></li><li><a href="/ai-model-routing-for-teams/" data-ph-from="grok-bot-usage-audit-cluster">AI model routing for teams: right model for each task</a></li><li><a href="/ai-agent-inventory/" data-ph-from="grok-bot-usage-audit-cluster">How to build an inventory of your team’s AI agents</a></li></ul>
+<p><strong>By team and role</strong></p>
+<ul><li><a href="/ai-operator-for-agencies/" data-ph-from="grok-bot-usage-audit-cluster">AI operator for agencies: client AI work, run properly</a></li><li><a href="/ai-operator-for-ecommerce-teams/" data-ph-from="grok-bot-usage-audit-cluster">AI operator for e-commerce teams: catalog, support, content</a></li><li><a href="/ai-operator-for-saas-teams/" data-ph-from="grok-bot-usage-audit-cluster">AI operator for SaaS teams: coding agents, support, GTM</a></li><li><a href="/ai-agent-rollout-for-ops-leaders/" data-ph-from="grok-bot-usage-audit-cluster">AI agent rollout plan for ops leaders: pilot to team-wide</a></li><li><a href="/fractional-ai-ops-for-founders/" data-ph-from="grok-bot-usage-audit-cluster">Fractional AI ops for founders of funded teams</a></li><li><a href="/ai-agent-governance-for-teams/" data-ph-from="grok-bot-usage-audit-cluster">AI agent governance for teams: owners, access, limits, logs</a></li><li><a href="/claude-code-team-spend/" data-ph-from="grok-bot-usage-audit-cluster">Claude Code team spend: what it costs and how to cap it</a></li><li><a href="/cursor-team-ai-spend/" data-ph-from="grok-bot-usage-audit-cluster">Cursor team AI spend: seats, shared usage and limits</a></li><li><a href="/ai-implementation-consultant/" data-ph-from="grok-bot-usage-audit-cluster">Hiring an AI implementation consultant: what to expect</a></li><li><a href="/ai-pilot-to-production/" data-ph-from="grok-bot-usage-audit-cluster">Moving an AI pilot to production: why pilots stall</a></li><li><a href="/grok-bot-team-rollout/" data-ph-from="grok-bot-usage-audit-cluster">Grok Bot team rollout: plan it before adding people</a></li></ul>
+<p style="font-size:.9em">Outside facts link to their sources and were checked in November 2026; product pricing and limits change, so confirm on the vendor’s page. First Deploy is built and run by Daniel Graham at AgentHive Inc, Palm Coast, Florida. We don’t promise a savings figure before we’ve seen your setup.</p>
+    </article>
+  </section>
+</main>
+<footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+</body>
+</html>
+<script async id="netlify-rum-container" src="/.netlify/scripts/rum" data-netlify-rum-site-id="59a673be-0880-43e0-a443-756e22cbf4ec" data-netlify-deploy-branch="" data-netlify-deploy-context="deploy-preview" data-netlify-cwv-token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzaXRlX2lkIjoiNTlhNjczYmUtMDg4MC00M2UwLWE0NDMtNzU2ZTIyY2JmNGVjIiwiYWNjb3VudF9pZCI6IjY5MThhNjNlNDFkM2JlNmQ3NDI1MTQwYyIsImRlcGxveV9pZCI6IjZhZjM2Y2YyNzRkMDA4MDk5MWEyZmFjNCIsImlzcyI6Im5ldGxpZnkifQ.a_FJRxdCcNAP1jnCZVHcz3cVkwqHklInkbWK2H0qq4w"></script>

@@ -1,0 +1,103 @@
+User-agent: GPTBot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Applebot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: Twitterbot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: LinkedInBot
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: *
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+Sitemap: https://firstdeploy.ai/sitemap-index.xml

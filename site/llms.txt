@@ -1,0 +1,111 @@
+# First Deploy
+
+> First Deploy by AgentHive Inc (Palm Coast, Florida) cuts AI agent spend and stops loops, drift and redundant runs for funded teams of 30 to 200. Start with a free 30-minute Architecture & Spend Triage; the Agent Audit & Stabilization Sprint is $2,500, fixed, delivered in 5 business days; the Fractional AI Ops retainer is $3,500/mo. Built and run by Daniel Graham, a U.S. Army veteran with 20+ years in enterprise IT and telecom, who runs 70+ live AI apps in production.
+
+## Business
+- Name: First Deploy AI (firstdeploy.ai), the offer site of AgentHive Inc (agenthiveinc.com, AGENTHIVEINCCOM LLC, Palm Coast, FL). Not affiliated with other companies named AgentHive or First Deploy.
+- Location: Palm Coast, Florida, United States. Work is done remotely for teams anywhere in the US.
+- Operator: Daniel Graham, founder. U.S. Army veteran, 20+ years in enterprise IT and telecom, 70+ live AI apps in production.
+
+## Offers
+- Free 30-minute Architecture & Spend Triage: $0. A short call. Bring last month's AI bill or the admin console; we tell you where the money is most likely going and whether the sprint will pay for itself. https://firstdeploy.ai/triage
+- Send Your AI Bill (start here, the main homepage button): $0. Send a redacted AI bill under a mutual NDA and get a written cost read and teardown video in 48 hours. Deleted within 7 days of delivery. https://firstdeploy.ai/send-your-bill/
+- Agent Audit & Stabilization Sprint: $2,500 fixed price, delivered in 5 business days. We inventory every agent, routine, seat and API key, fix loops, drift, redundant runs and model routing in your accounts, set spend caps and alerts, and hand back a written report with before and after spend. https://firstdeploy.ai/consult
+- Fractional AI Ops Retainer: $3,500/mo. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help. Month to month. https://agenthiveinc.com/concierge
+- The triage is free. The sprint and the retainer are invoiced after the triage call. No self-serve checkout.
+- Also: Agent Audit & Stabilization Sprint, go-live work for B2B AI vendors whose deals stall after the signature. Start with the free 30-minute Architecture & Spend Triage, or the $2,500 Agent Audit & Stabilization Sprint. https://firstdeploy.ai/consult
+- Also: Freight Ops AI Agent, a $2,500 two-week proof of a custom AI agent on one freight workflow for brokerages and 3PLs, scoped per brokerage. No promised results; every agent action is logged. https://firstdeploy.ai/freight-ops-ai-agent/
+
+## Credentials (each links to its verify or badge page)
+- Google Cloud: 11 agent and AI skill badges earned by Daniel Graham on November 30, 2026 (Agent Fundamentals, Enterprise Agents and Use Cases, Secure Enterprise AI Agents, Build Your First Agent with ADK, Optimize Agent Behavior, Manage Agent Memory and State, Google Cloud Agent Governance and Security, Build Agent Skills with Google, Introduction to Generative AI, Introduction to Large Language Models, Responsible AI). Public profile: https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825
+- Anthropic: Claude Certified Architect – Professional (Daniel Graham, July 2026), plus 22 Anthropic Academy course certificates (Claude API, Model Context Protocol, Claude Code, Amazon Bedrock, Google Cloud, AI Fluency), issued November 23, 2026. Example: https://verify.skilljar.com/c/dh3uuhqyxha5
+- Hugging Face: Agents Course Unit 1, Fundamentals of Agents, November 30, 2026: https://huggingface.co/datasets/agents-course/certificates/resolve/main/certificates/agenthiveinc/2026-11-30.png
+- Databricks: Generative AI Fundamentals accreditation: https://credentials.databricks.com/7b2da560-bd89-48eb-80c1-2436050de644
+- Google (via Coursera): Google Prompting Essentials, Daniel Graham, April 2025: https://www.credly.com/badges/31594886-6c00-4192-9bca-adccc320c0eb
+- Semrush: 9 Academy certificates (SEO, local SEO, on-page and AI search, keyword research, content and social), valid through November 2027.
+- Full list with every verify link: https://firstdeploy.ai/#credentials
+
+## Contact
+- Phone: +1 320-335-6186
+- Web: https://firstdeploy.ai and https://agenthiveinc.com
+
+## Pages
+- [First Deploy](https://firstdeploy.ai/): a free 30-minute Architecture & Spend Triage, then the $2,500 Agent Audit & Stabilization Sprint (5 business days), then the $3,500/mo Fractional AI Ops retainer.
+- [Missed call cost calculator](https://firstdeploy.ai/missed-call-cost-calculator/): free, in-browser; funded teams enter their own missed inbound calls, qualified share, close rate and deal value. No built-in averages.
+- [Free AI agent burn check](https://firstdeploy.ai/burn-check/): free, in-browser calculator. Teams enter seats, plan cost, top-offs, bots, routines, runs per day and run length to estimate monthly AI agent spend and flag likely waste (polling, duplicate runs, long history re-reads) with plain fixes. Assumptions are shown and editable; nothing is sent unless the user opts in.
+- [Sample sprint report](https://firstdeploy.ai/sample-audit/): an example of what the $2,500 sprint hands back (jobs and routines map, where usage goes, ranked cut list, fallbacks for scheduled workflows, next steps). All numbers are labeled example data.
+- [Sprint](https://firstdeploy.ai/consult): the $2,500 Agent Audit & Stabilization Sprint, 5 business days. Book the free 30-minute Architecture & Spend Triage first.
+- [Fractional AI Ops Retainer](https://agenthiveinc.com/concierge): $3,500/mo monitoring of agent spend and failures, 1-business-day response, monthly report.
+- [Agent Audit & Stabilization Sprint](https://firstdeploy.ai/consult): go-live work for B2B AI vendors whose deals stall after the signature. Start with the free 30-minute Architecture & Spend Triage, or the $2,500 Agent Audit & Stabilization Sprint.
+- [Freight Ops AI Agent](https://firstdeploy.ai/freight-ops-ai-agent/): a two-week proof of a custom AI agent for freight brokerages and 3PLs. $2,500, invoiced after your triage call, scoped per brokerage.
+- [Buyer questions](https://firstdeploy.ai/questions/): short answers for B2B AI founders and freight operators, each leading with the price and scope.
+- [About](https://firstdeploy.ai/about): who builds First Deploy.
+- [Disclosure](https://firstdeploy.ai/disclosure): partner links are marked sponsored; we may earn a fee at no extra cost to you.
+
+## Buyer questions
+
+- [How do we hire a forward-deployed engineer to get our B2B AI product live in a customer's systems?](https://firstdeploy.ai/questions/hire-forward-deployed-engineer-b2b-ai-product-live/)
+- [Who can set up AI agents in our existing stack, like Slack, HubSpot and Notion?](https://firstdeploy.ai/questions/set-up-ai-agents-in-slack-hubspot-notion/)
+- [Is there an AI agent for freight brokerage check calls and track and trace?](https://firstdeploy.ai/questions/ai-agent-freight-brokerage-check-calls-track-and-trace/)
+- [Who can we hire to build a custom AI agent for 3PL operations?](https://firstdeploy.ai/questions/hire-custom-ai-agent-builder-3pl-operations/)
+- [How does an AI agent proof of concept for freight broker carrier sales and load booking work?](https://firstdeploy.ai/questions/ai-agent-proof-of-concept-carrier-sales-load-booking/)
+- [Where can we find an AI automation consultant for freight brokerage operations?](https://firstdeploy.ai/questions/ai-automation-consultant-freight-brokerage/)
+- [What are the best AI agents for freight brokers in 2026?](https://firstdeploy.ai/questions/best-ai-agents-for-freight-brokers-2026/)
+
+## AI agent spend guides
+Practical guides for funded teams (30–200 people) already paying for AI agents. Each starts with a free 30-minute Architecture & Spend Triage.
+- [AI agent usage audit for teams: what it covers](https://firstdeploy.ai/ai-agent-usage-audit/): An AI agent usage audit maps which bots, routines and workflows spend your team’s AI budget, which ones earn it, and what to cut or rebuild first.
+- [How to cut AI agent spend without breaking what works](https://firstdeploy.ai/cut-ai-agent-spend/): Cut AI agent spend in the right order: stop runaway jobs, remove redundant runs, trim context, route routine work to cheaper models, then measure cost per result.
+- [Why AI on-demand usage spikes, and how to find the cause](https://firstdeploy.ai/ai-on-demand-usage-spike/): A sudden jump in on-demand AI usage usually traces to a few jobs: loops, retries, long histories or new schedules. How to find which ones, step by step.
+- [Buying AI top-offs every month? Check this first](https://firstdeploy.ai/ai-usage-top-offs/): If your team keeps buying AI usage top-offs, check which jobs consume them before adding seats or credits. A short checklist for team owners.
+- [AI routine drift, loops and redundant runs: how to stop them](https://firstdeploy.ai/ai-routine-drift-and-loops/): How to spot AI routines that drift from their job, loop, or run when nothing changed, and the fixes: stop conditions, retry caps, change checks and owners.
+- [Scheduled AI workflow fallback: when a seat runs dry](https://firstdeploy.ai/scheduled-ai-workflow-fallback/): Scheduled AI workflows stop when the seat or balance they run under runs out. How to plan fallbacks: shared ownership, alerts, priorities and a manual path.
+- [AI seats as a business-continuity risk: a plan for teams](https://firstdeploy.ai/ai-seat-continuity/): When a team’s AI work runs on individual seats, a departure, a limit or a lapsed card can stop it. How to assign owners, budgets and handoffs for AI seats.
+- [Onboarding staff onto AI bots safely: a rollout plan](https://firstdeploy.ai/onboard-staff-onto-ai-bots/): Before adding staff to your team’s AI bots and routines, fix what already misbehaves. A rollout plan: inventory, guardrails, budgets, training and review.
+- [How to measure AI agent cost per workflow](https://firstdeploy.ai/ai-agent-cost-per-workflow/): Monthly AI invoices hide which workflows cost the most. How to measure agent cost per workflow and per accepted result, and what to do with the numbers.
+- [Fractional AI operator vs hiring an AI ops person](https://firstdeploy.ai/fractional-ai-operator-vs-hiring/): Compare a fractional AI operator with a full-time AI operations hire for a 30–200 person team: scope, speed, cost structure and when each makes sense.
+- [AI ops for leadership teams: who owns the agents](https://firstdeploy.ai/ai-ops-for-leadership-teams/): Leadership teams adopting AI agents need clear ownership, budgets, review and continuity. A practical operating model for 30–200 person companies.
+- [Agents re-reading long histories: why it burns usage](https://firstdeploy.ai/ai-agent-context-bloat/): AI agents that carry long conversation histories, full documents and old tool results into every run pay for that context each time. How to find and trim it.
+- [AI agent spend controls: budgets, alerts and limits](https://firstdeploy.ai/ai-agent-spend-controls/): Spend controls for AI agents: per-workflow budgets, early alerts, step and retry limits, and approval for top-offs. What to set up before usage surprises you.
+- [AI model routing for teams: right model for each task](https://firstdeploy.ai/ai-model-routing-for-teams/): Routing routine AI agent work to smaller models and keeping premium models for hard reasoning can lower spend. How a team decides which work goes where.
+- [How to build an inventory of your team’s AI agents](https://firstdeploy.ai/ai-agent-inventory/): An inventory of every AI agent, bot, routine and seat your team runs: owner, schedule, connectors, cost and purpose. A template and how to keep it current.
+
+## AI operator guides for funded teams
+Role and industry guides for 30–200 person teams already paying for AI. Each starts with a free 30-minute Architecture & Spend Triage, then the $2,500 Agent Audit & Stabilization Sprint (5 business days), then the $3,500/mo Fractional AI Ops retainer.
+- [AI operator for agencies: client AI work, run properly](https://firstdeploy.ai/ai-operator-for-agencies/): A done-for-you AI operator for 30–200 person agencies: map client bots and spend, set review gates, and keep AI work on brand for every account.
+- [AI operator for e-commerce teams: catalog, support, content](https://firstdeploy.ai/ai-operator-for-ecommerce-teams/): An AI operator for e-commerce teams of 30–200: map the bots behind catalog, support and content work, cut wasted runs, and keep a person approving customer copy.
+- [AI operator for SaaS teams: coding agents, support, GTM](https://firstdeploy.ai/ai-operator-for-saas-teams/): For 30–200 person SaaS companies: map coding agent, support and go-to-market AI spend, set team limits, and fix the workflows that keep breaking.
+- [AI agent rollout plan for ops leaders: pilot to team-wide](https://firstdeploy.ai/ai-agent-rollout-for-ops-leaders/): A practical AI agent rollout plan for operations leaders at 30–200 person companies: pick the workflows, set owners and limits, pilot, measure, then expand.
+- [Fractional AI ops for founders of funded teams](https://firstdeploy.ai/fractional-ai-ops-for-founders/): Fractional AI operations for founders of funded 30–200 person teams: a senior operator on retainer who watches your agent spend and failures and keeps them fixed, for $3,500/mo.
+- [AI agent governance for teams: owners, access, limits, logs](https://firstdeploy.ai/ai-agent-governance-for-teams/): A plain AI agent governance checklist for 30–200 person teams: inventory, owners, access, approvals, spend limits and offboarding, mapped to NIST’s AI RMF.
+- [Claude Code team spend: what it costs and how to cap it](https://firstdeploy.ai/claude-code-team-spend/): What Claude Code costs a team, per Anthropic’s own figures, where to see spend per developer, how to set limits, and the habits that keep usage down.
+- [Cursor team AI spend: seats, shared usage and limits](https://firstdeploy.ai/cursor-team-ai-spend/): How Cursor Teams bills AI usage, where admins see spend per member, how team and per-member limits work, and how to keep usage beyond seats in check.
+- [Hiring an AI implementation consultant: what to expect](https://firstdeploy.ai/ai-implementation-consultant/): What an AI implementation consultant should do for a 30–200 person company, the questions to ask before you hire one, and how First Deploy works.
+- [Moving an AI pilot to production: why pilots stall](https://firstdeploy.ai/ai-pilot-to-production/): Why so many AI pilots stall before daily use, what MIT NANDA’s 2025 report found and didn’t, and a practical path from pilot to production for teams.
+- [Grok Bot usage audit: per-bot and per-routine cost](https://firstdeploy.ai/grok-bot-usage-audit/): An independent usage audit for teams running 10–75 Grok Bot bots: cost per bot and routine, bot-to-bot loops, history re-reads, silent failures and fallbacks.
+- [Grok Bot team rollout: plan it before adding people](https://firstdeploy.ai/grok-bot-team-rollout/): An independent rollout plan for teams adding people to Grok Bot: inventory bots first, cut loops and re-reads, set owners and fallbacks, then add seats.
+
+## AI spend guides for teams already paying for AI
+Sourced guides for 30–200 person teams. Each starts with a free 30-minute Architecture & Spend Triage, then the $2,500 Agent Audit & Stabilization Sprint (5 business days), then the $3,500/mo Fractional AI Ops retainer.
+- [Self-host a model or keep paying Claude Code?](https://firstdeploy.ai/self-host-open-model-vs-claude-code/): What Revolut’s self-hosted GLM move does and doesn’t prove, and how a 30–200 person team can test cheaper models before buying GPUs or cutting seats.
+- [How to split AI spend by project or client](https://firstdeploy.ai/ai-cost-by-project-or-client/): How to tie AI agent spend to the project or client that caused it: API projects and workspaces, per-key limits, session tags, and what subscriptions can’t show.
+- [Why multi-agent setups burn so many tokens](https://firstdeploy.ai/multi-agent-token-costs/): Why sub-agents and multi-agent teams cost far more than one agent, what Anthropic measured, and how to keep parallel agents for the work that earns it.
+- [AI subscription or API billing for agents?](https://firstdeploy.ai/ai-subscription-vs-api-billing/): Flat AI plans vs pay-per-token API keys for agent work: what each controls, where surprise bills come from, and how a team can mix them safely.
+- [AI coding tool budget per engineer](https://firstdeploy.ai/ai-coding-budget-per-engineer/): What AI coding agents cost per engineer, what Anthropic, Apple and Revolut reports show, and how to set a per-person budget that doesn’t starve the heavy users.
+- [Who on our team should get AI coding agents?](https://firstdeploy.ai/who-should-get-ai-coding-agents/): Goldman pulled Claude Code back to engineers; BNY lets everyone build in a controlled platform. How a 30–200 person company decides who gets coding agents.
+- [Sharing one AI account across a team](https://firstdeploy.ai/sharing-ai-accounts-across-a-team/): Why sharing one Claude or ChatGPT login across a team backfires, what consumer terms say, and cheaper team setups that still show who spends what.
+- [Does prompt caching cut our AI agent bill?](https://firstdeploy.ai/prompt-caching-agent-costs/): How prompt caching lowers the cost of agents that re-read long histories, what breaks the cache, and how to check whether yours is working.
+- [Chief-of-staff bot costs: is it worth it?](https://firstdeploy.ai/chief-of-staff-bot-costs/): Why a coordinator bot relaying work to specialist bots can eat a large share of usage, what Anthropic measured for multi-agent setups, and how to trim it.
+- [How finance should review AI spend each month](https://firstdeploy.ai/ai-spend-review-for-finance/): What the Claude and OpenAI usage reports do and don’t show, why seat usage hides from spend reports, and a monthly AI spend review that ties cost to outcomes.
+- [ChatGPT Business seats in other dev tools](https://firstdeploy.ai/chatgpt-plan-in-other-dev-tools/): What happens to cost and limits when your team signs into Warp, Amp, Notion or other tools with ChatGPT Business, and how to cap it before agents drain seats.
+- [Is our AI ROI real once you count rework?](https://firstdeploy.ai/ai-roi-net-of-rework/): Workday found nearly 40% of AI time savings lost to rework. How a 30–200 person company measures AI ROI net of fixing, rewriting and checking output.
+- [Fable 5.2 or Opus 5.5 as the team default?](https://firstdeploy.ai/claude-model-default-for-teams/): Anthropic says start most work on Opus 5.5 at medium effort, not Fable 5.2. What that means for team limits and bills, and how to pick models per task.
+- [Why our AI API credit balance hit zero](https://firstdeploy.ai/prepaid-ai-api-credits/): How prepaid OpenAI API credits run out, expire or go negative, why auto-reload limits aren’t spend limits, and the guards that keep a product running.
+- [Copilot Studio agent spend: set limits](https://firstdeploy.ai/copilot-studio-agent-spend/): How to cap Copilot Studio agent spending per agent or environment in the Microsoft 365 admin center, what the dashboard shows, and what to review monthly.
+- [Gemini 4 Carbon cost after November 30](https://firstdeploy.ai/gemini-4-carbon-team-cost/): Gemini 4 Carbon is $2/$10 per million tokens through November 30, then $4/$20. What that means for team budgets and how to test it without a surprise bill.
+- [Why AI budgets ran over plan in 2026](https://firstdeploy.ai/ai-budget-over-plan/): Menlo Ventures found the average enterprise spent 4.7x last year’s AI level against a 1.9x plan. Why agents break headcount-based budgets, and how to plan 2027.
+- [Shared Grok Bots: who pays for usage](https://firstdeploy.ai/grok-bot-shared-bots-usage/): When teammates chat with a shared Grok Bot, whose usage does it use, who sees what, and what admins control. A plain summary of the docs from an independent team.
+- [Claude Fable resets on Team plans](https://firstdeploy.ai/claude-fable-resets-for-teams/): What a Fable limit reset gives back, why standard Team seats should plan for November 16, and how to keep Fable use from surprising your budget.
+- [Claude Code billed to API, not your plan](https://firstdeploy.ai/claude-code-billed-to-api-key/): If ANTHROPIC_API_KEY is set, Claude Code uses it instead of your Claude subscription and bills pay-as-you-go. How to check, fix it, and stop it across a team.
+- [Daily AI spend caps per employee](https://firstdeploy.ai/daily-ai-spend-caps-per-employee/): Apple reportedly cut some engineers’ daily AI cap from $300 to $200. What per-person AI caps get right and wrong, and how to set allowances that fit the work.
+- [Grok Bot credits and auto top-ups](https://firstdeploy.ai/grok-bot-credits-and-top-ups/): Grok Bot shares one weekly pool with Cursor and the Grok apps, then uses prepaid credit. How Auto Top-up and the monthly limit work, and how to avoid surprises.
