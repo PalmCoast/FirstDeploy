@@ -1,0 +1,287 @@
+# Security headers batch (staged 2026-11-28, Atlas). Copied from agenthiveinc.com's live headers, plus HSTS includeSubDomains and CSP Report-Only.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com https://us.i.posthog.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://fazier.com https://launchaf.com https://twelve.tools https://agenthiveinc.com https://us.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com https://esnubozrjxrbegatzusu.supabase.co https://ingesteer.services-prod.nsvcs.net; frame-src 'self' https://js.stripe.com https://checkout.stripe.com https://calendar.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+/ai-receptionist
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist/
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist/*
+  X-Robots-Tag: noindex, nofollow
+
+/blog
+  X-Robots-Tag: noindex, nofollow
+
+/blog/
+  X-Robots-Tag: noindex, nofollow
+
+/blog/*
+  X-Robots-Tag: noindex, nofollow
+
+/answers
+  X-Robots-Tag: noindex, nofollow
+
+/answers/
+  X-Robots-Tag: noindex, nofollow
+
+/answers/*
+  X-Robots-Tag: noindex, nofollow
+
+/kit
+  X-Robots-Tag: noindex, nofollow
+
+/kit/
+  X-Robots-Tag: noindex, nofollow
+
+/kit/*
+  X-Robots-Tag: noindex, nofollow
+
+/firstdeploy
+  X-Robots-Tag: noindex, nofollow
+
+/firstdeploy/
+  X-Robots-Tag: noindex, nofollow
+
+/firstdeploy/*
+  X-Robots-Tag: noindex, nofollow
+
+/after-hours-phone-answering-script
+  X-Robots-Tag: noindex, nofollow
+
+/after-hours-phone-answering-script/
+  X-Robots-Tag: noindex, nofollow
+
+/after-hours-phone-answering-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/agency-consultant-ai-receptionist-script
+  X-Robots-Tag: noindex, nofollow
+
+/agency-consultant-ai-receptionist-script/
+  X-Robots-Tag: noindex, nofollow
+
+/agency-consultant-ai-receptionist-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-prompt-law-accounting-office
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-prompt-law-accounting-office/
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-prompt-law-accounting-office/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-prompt-small-business
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-prompt-small-business/
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-prompt-small-business/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-test-call-checklist
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-test-call-checklist/
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-test-call-checklist/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-vs-answering-service
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist-vs-answering-service.html
+  X-Robots-Tag: noindex, nofollow
+
+/ai-receptionist.html
+  X-Robots-Tag: noindex, nofollow
+
+/answering-service
+  X-Robots-Tag: noindex, nofollow
+
+/answering-service.html
+  X-Robots-Tag: noindex, nofollow
+
+/best-ai-receptionist-small-hvac
+  X-Robots-Tag: noindex, nofollow
+
+/best-ai-receptionist-small-hvac.html
+  X-Robots-Tag: noindex, nofollow
+
+/dental-office-phone-script
+  X-Robots-Tag: noindex, nofollow
+
+/dental-office-phone-script/
+  X-Robots-Tag: noindex, nofollow
+
+/dental-office-phone-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/done-for-you-ai-receptionist
+  X-Robots-Tag: noindex, nofollow
+
+/done-for-you-ai-receptionist.html
+  X-Robots-Tag: noindex, nofollow
+
+/electrical
+  X-Robots-Tag: noindex, nofollow
+
+/electrical.html
+  X-Robots-Tag: noindex, nofollow
+
+/electrician-phone-answering-script
+  X-Robots-Tag: noindex, nofollow
+
+/electrician-phone-answering-script/
+  X-Robots-Tag: noindex, nofollow
+
+/electrician-phone-answering-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/freelancer-ai-receptionist-script
+  X-Robots-Tag: noindex, nofollow
+
+/freelancer-ai-receptionist-script/
+  X-Robots-Tag: noindex, nofollow
+
+/freelancer-ai-receptionist-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/home-services-ai-receptionist-script
+  X-Robots-Tag: noindex, nofollow
+
+/home-services-ai-receptionist-script/
+  X-Robots-Tag: noindex, nofollow
+
+/home-services-ai-receptionist-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/hvac-ai-receptionist-script
+  X-Robots-Tag: noindex, nofollow
+
+/hvac-ai-receptionist-script/
+  X-Robots-Tag: noindex, nofollow
+
+/hvac-ai-receptionist-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/hvac
+  X-Robots-Tag: noindex, nofollow
+
+/hvac.html
+  X-Robots-Tag: noindex, nofollow
+
+/medical-office-phone-script
+  X-Robots-Tag: noindex, nofollow
+
+/medical-office-phone-script/
+  X-Robots-Tag: noindex, nofollow
+
+/medical-office-phone-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/missed-call-text-back-script
+  X-Robots-Tag: noindex, nofollow
+
+/missed-call-text-back-script/
+  X-Robots-Tag: noindex, nofollow
+
+/missed-call-text-back-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/plumber-phone-answering-script
+  X-Robots-Tag: noindex, nofollow
+
+/plumber-phone-answering-script/
+  X-Robots-Tag: noindex, nofollow
+
+/plumber-phone-answering-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/plumbing
+  X-Robots-Tag: noindex, nofollow
+
+/plumbing.html
+  X-Robots-Tag: noindex, nofollow
+
+/pricing
+  X-Robots-Tag: noindex, nofollow
+
+/pricing.html
+  X-Robots-Tag: noindex, nofollow
+
+/real-estate-ai-receptionist-script
+  X-Robots-Tag: noindex, nofollow
+
+/real-estate-ai-receptionist-script/
+  X-Robots-Tag: noindex, nofollow
+
+/real-estate-ai-receptionist-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/restaurant-phone-answering-script
+  X-Robots-Tag: noindex, nofollow
+
+/restaurant-phone-answering-script/
+  X-Robots-Tag: noindex, nofollow
+
+/restaurant-phone-answering-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/retail-store-phone-script
+  X-Robots-Tag: noindex, nofollow
+
+/retail-store-phone-script/
+  X-Robots-Tag: noindex, nofollow
+
+/retail-store-phone-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/roofing-company-phone-script
+  X-Robots-Tag: noindex, nofollow
+
+/roofing-company-phone-script/
+  X-Robots-Tag: noindex, nofollow
+
+/roofing-company-phone-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/roofing
+  X-Robots-Tag: noindex, nofollow
+
+/roofing.html
+  X-Robots-Tag: noindex, nofollow
+
+/salon-receptionist-phone-script
+  X-Robots-Tag: noindex, nofollow
+
+/salon-receptionist-phone-script/
+  X-Robots-Tag: noindex, nofollow
+
+/salon-receptionist-phone-script/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/compare
+  X-Robots-Tag: noindex, nofollow
+
+/compare.html
+  X-Robots-Tag: noindex, nofollow
+
+/vs
+  X-Robots-Tag: noindex, nofollow
+
+/vs/*
+  X-Robots-Tag: noindex, nofollow
+
+/go/*
+  X-Robots-Tag: noindex, nofollow

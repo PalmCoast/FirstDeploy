@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thanks — First Deploy</title>
+<meta name="description" content="We have the note. First Deploy will follow up. Setup $500. Then $100/month.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#100F0D">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://firstdeploy.ai/thanks">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Thanks — First Deploy">
+<meta property="og:description" content="We have the note. First Deploy will follow up.">
+<meta property="og:url" content="https://firstdeploy.ai/thanks">
+<meta property="og:image" content="https://firstdeploy.ai/og-20261018.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thanks — First Deploy">
+<meta name="twitter:description" content="We have the note. First Deploy will follow up.">
+<meta name="twitter:image" content="https://firstdeploy.ai/og-20261018.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<!-- Page Pulse Tracking Script -->
+<script>
+(function(){
+  if(window.self!==window.top)return;
+  var pid="a840e3ae-107f-4b2f-ae99-292822f67fe4";
+  var tk="83d4ebe3-2319-4779-8d4a-9f7c30bd62f8";
+  var ep="https://esnubozrjxrbegatzusu.supabase.co/functions/v1/track";
+  var sid=sessionStorage.getItem("_pp_sid")||Math.random().toString(36).slice(2);
+  sessionStorage.setItem("_pp_sid",sid);
+  var vid=localStorage.getItem("_pp_vid")||Math.random().toString(36).slice(2);
+  localStorage.setItem("_pp_vid",vid);
+  var lastUrl=location.href;
+  function send(t,n){
+    fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({page_id:pid,token:tk,url:location.href,referrer:document.referrer,
+        user_agent:navigator.userAgent,screen_width:screen.width,
+        session_id:sid,visitor_id:vid,event_type:t,element_name:n||null})});
+  }
+  send("pageview");
+  document.addEventListener("click",function(e){
+    var el=e.target.closest("a,button,[role='button'],input[type='submit']");
+    if(!el)return;
+    var p=el;while(p){var s=getComputedStyle(p);if(s.position==="fixed"||s.position==="sticky"){var r=p.getBoundingClientRect();if(r.width>window.innerWidth*0.4&&r.height>window.innerHeight*0.3)return;}p=p.parentElement;}
+    var name=el.getAttribute("data-pp")||el.innerText||el.getAttribute("aria-label")||el.tagName;
+    if(name)send("click",name.trim().substring(0,100));
+  });
+  function checkUrl(){if(location.href!==lastUrl){lastUrl=location.href;send("pageview");}}
+  var origPush=history.pushState;history.pushState=function(){origPush.apply(this,arguments);checkUrl();};
+  var origReplace=history.replaceState;history.replaceState=function(){origReplace.apply(this,arguments);checkUrl();};
+  window.addEventListener("popstate",checkUrl);
+  setInterval(function(){if(!document.hidden)send("ping");},15000);
+  var _cc={};
+  function trackConversion(label){var k=label||"_";if(_cc[k])return;_cc[k]=1;send("conversion",label||null);}
+  window.PagePulse=window.PagePulse||{};
+  window.PagePulse.trackConversion=trackConversion;
+  window.pagePulse=window.PagePulse;
+  /* Web Vitals: LCP, CLS, INP, page load time */
+  var _v={cls:0,inp:0};
+  try{
+    if(window.PerformanceObserver){
+      try{new PerformanceObserver(function(l){var e=l.getEntries();if(e.length)_v.lcp=Math.round(e[e.length-1].startTime);}).observe({type:"largest-contentful-paint",buffered:true});}catch(e){}
+      try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)_v.cls+=e.value;});}).observe({type:"layout-shift",buffered:true});}catch(e){}
+      try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>_v.inp)_v.inp=Math.round(e.duration);});}).observe({type:"event",buffered:true,durationThreshold:40});}catch(e){}
+    }
+  }catch(e){}
+  function flushVitals(){
+    if(_v._sent)return;_v._sent=1;
+    try{var nt=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nt&&nt.loadEventEnd)_v.load=Math.round(nt.loadEventEnd);}catch(e){}
+    var dt=(screen.width&&screen.width<768)?"mobile":"desktop";
+    var payload={page_id:pid,token:tk,url:location.href,session_id:sid,event_type:"vitals",vitals:{lcp:_v.lcp||null,cls:_v.cls?Math.round(_v.cls*1000)/1000:null,inp:_v.inp||null,load_time:_v.load||null,device_type:dt}};
+    try{if(navigator.sendBeacon){navigator.sendBeacon(ep,new Blob([JSON.stringify(payload)],{type:"application/json"}));}else{fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),keepalive:true});}}catch(e){}
+  }
+  addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushVitals();});
+  addEventListener("pagehide",flushVitals);
+})();
+</script>
+<!-- End Page Pulse Tracking Script -->
+</head>
+<body>
+  <a class="skip" href="#thanks">Skip to thanks</a>
+  <div class="page">
+    <header class="masthead">
+      <p class="eyebrow"><a href="/">First Deploy</a></p>
+      <nav class="secondary-nav" aria-label="Site">
+        <a href="/consult">Audit</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="thanks">
+      <p class="eyebrow">Thanks</p>
+      <h1>We have it.</h1>
+      <p class="sub">If you booked time, the calendar invite is next. If you called, we will call back. The offer stays the same: setup $500 (50% to start, the balance at completion or split over two monthly payments), then $100/month.</p>
+      <div class="cta-block">
+        <a class="btn" href="/">Back to First Deploy</a>
+        <a class="btn-ghost" href="tel:+13203356186">+1 320-335-6186</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="page foot">
+      <div>
+        <div>First Deploy · Palm Coast</div>
+        <div class="phones" style="margin-top:10px">
+          <a href="tel:+13203356186">First Deploy +1 320-335-6186</a>
+        </div>
+        <nav class="legal-nav" aria-label="Legal">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/about">About</a>
+        </nav>
+        <div style="margin-top:14px;opacity:.78;line-height:0"><a href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="200" height="56" /></a></div>
+        <div style="margin-top:14px;opacity:.78;line-height:0"><a href="https://twelve.tools" target="_blank" rel="noopener"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="200" height="54"></a></div>
+        <div style="margin-top:14px;opacity:.78;line-height:0"><a href="https://fazier.com" target="_blank"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width="120" alt="Fazier badge" /></a></div>
+      </div>
+      <div>
+        <p class="eyebrow">Get started</p>
+        <nav class="phones" aria-label="Get started">
+          <a href="/go/start?from=fd-thanks-footer">Get started</a>
+          <a href="mailto:daniel@agenthiveinc.com?subject=First%20Deploy%20call">Book a call</a>
+          <a href="https://firstdeploy.ai/consult">Consult</a>
+          <a href="/go/start?from=fd-thanks-setup">Setup checkout ($500 + $100/mo)</a>
+          <a href="https://indexme.lol/">IndexMe</a>
+        </nav>
+        <nav class="legal-nav" aria-label="More">
+          <a href="/hive">Sister sites</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/site.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+</body>
+</html>

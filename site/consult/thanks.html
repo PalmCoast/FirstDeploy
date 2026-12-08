@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment received — book your time | AgentHive Inc</title>
+  <meta name="description" content="Your payment was received. Book your session with Daniel Graham next.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://firstdeploy.ai/consult/thanks">
+  <style>
+    :root {
+      --ink: #102033;
+      --muted: #4b5a6b;
+      --line: #d5dde6;
+      --paper: #f7f4ee;
+      --card: #fffdf8;
+      --accent: #16355a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    body {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(36rem, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
+    .mark {
+      margin: 0 0 1rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.7rem, 7vw, 2.25rem);
+      line-height: 1.15;
+    }
+    .lede, .note, p { margin: 0 0 1rem; }
+    .lede { font-size: 1.05rem; }
+    .note, .meta, footer { color: var(--muted); font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.15rem 1.2rem;
+      margin: 1.25rem 0;
+    }
+    .card ol { margin: 0; padding-left: 1.2rem; }
+    .card li + li { margin-top: 0.45rem; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin: 1.25rem 0 1.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      min-width: min(100%, 16rem);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+    .meta { word-break: break-all; }
+    footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+    @media (max-width: 390px) {
+      .wrap { width: calc(100% - 1.5rem); padding-top: 1.4rem; }
+      .btn { width: 100%; }
+    }
+  </style>
+  <script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+</head>
+<body>
+  <main class="wrap">
+    <p class="mark">AgentHive Inc</p>
+    <h1 id="headline">Payment received. Book your time next.</h1>
+    <p class="lede" id="lede">Stripe has your payment and will email a receipt. This page is the booking step — pick a time below so the session is actually on the calendar.</p>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="book" href="mailto:daniel@agenthiveinc.com?subject=Book%20my%20paid%20consult">Email to book your session</a>
+      <a class="btn btn-secondary" href="tel:+13203356186">Hear our AI desk demo: (320) 335-6186</a>
+    </div>
+
+    <section class="card" aria-label="What happens next">
+      <ol>
+        <li id="step1">Email Daniel with a few times that work, or call the shop line.</li>
+        <li>Watch for a confirmation from daniel@agenthiveinc.com.</li>
+        <li id="step3">The session runs by video, in your accounts.</li>
+      </ol>
+    </section>
+
+    <p class="meta" id="session" hidden></p>
+    <footer>AgentHive Inc · Palm Coast, Florida · daniel@agenthiveinc.com</footer>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var offer = (params.get("offer") || "").toLowerCase();
+      var session = params.get("session_id") || "";
+      var copy = {
+        "30min": {
+          headline: "Payment received. Daniel will email you to schedule.",
+          lede: "Stripe has your payment and will email a receipt. Email a few times that work, and Daniel will put the session on the calendar.",
+          subject: "Book my consult",
+          step3: "The session runs by video."
+        },
+        "60min": {
+          headline: "Your 1-hour consult is paid. Book the time next.",
+          lede: "Stripe has the $150 payment and will email a receipt. Email a few times that work, and Daniel will put the 1-hour session on the calendar.",
+          subject: "Book my 1-hour paid consult",
+          step3: "The 1-hour session runs by video, in your accounts."
+        },
+        "10hr": {
+          headline: "Your 10-hour pack deposit is in. Book the kickoff next.",
+          lede: "Stripe has the $625 deposit (half of the $1,250 pack) and will email a receipt. Book a kickoff so the hours can start. The remaining $625 is billed when the work begins.",
+          subject: "Book kickoff for the 10-hour pack",
+          step3: "Kickoff is by video. The remaining $625 is billed when the hours start."
+        },
+        "sprint": {
+          headline: "The $2,500 sprint is paid. Daniel will email you within 1 business day.",
+          lede: "Stripe has the $2,500 payment and will email a receipt. Daniel Graham will email you within 1 business day to book the kickoff and get read access. The 5 business days start at kickoff.",
+          subject: "Kickoff for the $2,500 Agent Audit sprint",
+          step3: "Kickoff is by video. The 5 business days start at kickoff."
+        },
+        "retainer": {
+          headline: "You are on the $3,500/mo retainer. Daniel will email you within 1 business day.",
+          lede: "Stripe has the first retainer payment and will email a receipt. Daniel Graham will email you within 1 business day to connect monitoring and set the monthly report date.",
+          subject: "Start the $3,500/mo Fractional AI Ops retainer",
+          step3: "Setup is by video, in your accounts."
+        }
+      };
+      var picked = copy[offer];
+      if (picked) {
+        document.getElementById("headline").textContent = picked.headline;
+        document.getElementById("lede").textContent = picked.lede;
+        document.getElementById("book").href = "mailto:daniel@agenthiveinc.com?subject=" + encodeURIComponent(picked.subject);
+        document.getElementById("step3").textContent = picked.step3;
+      }
+      if (session) {
+        var el = document.getElementById("session");
+        el.hidden = false;
+        el.textContent = "Checkout reference: " + session;
+      }
+    })();
+  </script>
+</body>
+</html>

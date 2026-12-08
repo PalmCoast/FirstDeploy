@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Audit &amp; Stabilization Sprint: $2,500, 5 business days | First Deploy</title>
+<meta name="description" content="A $2,500 fixed-price sprint for funded teams of 30 to 200. We cut AI agent spend and stop loops, drift and redundant runs in 5 business days. Free 30-minute Architecture &amp; Spend Triage first.">
+<meta name="theme-color" content="#061A2E">
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="https://agenthiveinc.com/fd-brand/fd-apple-touch-icon-20261106.png">
+<link rel="canonical" href="https://firstdeploy.ai/consult">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Agent Audit &amp; Stabilization Sprint: $2,500, 5 business days | First Deploy">
+<meta property="og:description" content="A $2,500 fixed-price sprint for funded teams of 30 to 200. We cut AI agent spend and stop loops, drift and redundant runs in 5 business days. Free 30-minute Architecture &amp; Spend Triage first.">
+<meta property="og:url" content="https://firstdeploy.ai/consult">
+<meta property="og:image" content="https://firstdeploy.ai/og-20261020.png">
+<meta property="og:image:secure_url" content="https://firstdeploy.ai/og-20261020.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agent Audit &amp; Stabilization Sprint: $2,500, 5 business days | First Deploy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Audit &amp; Stabilization Sprint: $2,500, 5 business days | First Deploy">
+<meta name="twitter:description" content="A $2,500 fixed-price sprint for funded teams of 30 to 200. We cut AI agent spend and stop loops, drift and redundant runs in 5 business days. Free 30-minute Architecture &amp; Spend Triage first.">
+<meta name="twitter:image" content="https://firstdeploy.ai/og-20261020.png">
+<meta name="twitter:image:alt" content="Agent Audit &amp; Stabilization Sprint: $2,500, 5 business days | First Deploy">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="describedby" href="/llms.txt">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://agenthiveinc.com/#organization",
+   "name": "AgentHive Inc",
+   "url": "https://agenthiveinc.com/",
+   "telephone": [
+    "+1-320-335-6186"
+   ],
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Palm Coast",
+    "addressRegion": "FL",
+    "addressCountry": "US"
+   },
+   "sameAs": [
+    "https://www.linkedin.com/in/daniel-graham-92057a15"
+   ],
+   "description": "AgentHive Inc (agenthiveinc.com, Palm Coast, Florida) is AI ops for funded teams of 30 to 200. First Deploy AI (firstdeploy.ai) is its offer site.",
+   "alternateName": [
+    "AgentHive",
+    "agenthiveinc.com"
+   ],
+   "brand": {
+    "@type": "Brand",
+    "name": "First Deploy AI",
+    "url": "https://firstdeploy.ai/"
+   },
+   "founder": {
+    "@id": "https://agenthiveinc.com/about#daniel-graham"
+   }
+  },
+  {
+   "@type": "ProfessionalService",
+   "name": "Agent Audit & Stabilization Sprint",
+   "url": "https://firstdeploy.ai/consult",
+   "image": "https://firstdeploy.ai/og-20261020.png",
+   "provider": {
+    "@id": "https://agenthiveinc.com/#organization"
+   },
+   "description": "A $2,500 fixed-price sprint, delivered in 5 business days, that cuts AI agent spend and stops loops, drift and redundant runs. Free 30-minute Architecture & Spend Triage first; $3,500/mo retainer after.",
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Free 30-minute Architecture & Spend Triage",
+     "price": "0",
+     "priceCurrency": "USD",
+     "url": "https://firstdeploy.ai/triage",
+     "description": "A 30-minute call. Bring last month's AI bill; we tell you where the money is most likely going and whether the sprint will pay for itself."
+    },
+    {
+     "@type": "Offer",
+     "name": "Agent Audit & Stabilization Sprint",
+     "price": "2500",
+     "priceCurrency": "USD",
+     "url": "https://firstdeploy.ai/consult",
+     "description": "Fixed price, delivered in 5 business days. We inventory your agents, routines and seats, cut wasted spend, stop loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report."
+    },
+    {
+     "@type": "Offer",
+     "name": "Fractional AI Ops Retainer",
+     "price": "3500",
+     "priceCurrency": "USD",
+     "url": "https://firstdeploy.ai/consult",
+     "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "3500",
+      "priceCurrency": "USD",
+      "unitCode": "MON",
+      "referenceQuantity": {
+       "@type": "QuantitativeValue",
+       "value": 1,
+       "unitCode": "MON"
+      }
+     },
+     "description": "Monthly. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help."
+    }
+   ]
+  },
+  {
+   "@type": "Person",
+   "@id": "https://agenthiveinc.com/about#daniel-graham",
+   "name": "Daniel Graham",
+   "jobTitle": "Founder, AgentHive Inc",
+   "url": "https://agenthiveinc.com/about",
+   "worksFor": {
+    "@id": "https://agenthiveinc.com/#organization"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Palm Coast",
+    "addressRegion": "FL",
+    "addressCountry": "US"
+   },
+   "sameAs": [
+    "https://www.linkedin.com/in/daniel-graham-92057a15"
+   ],
+   "hasCredential": [
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Introduction to Generative AI",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031781"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Introduction to Large Language Models",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031837"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Responsible AI: Applying AI Principles with Google Cloud",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031853"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Agent Fundamentals",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031951"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Enterprise Agents and Use Cases",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031971"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Secure Enterprise AI Agents",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032011"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Build Your First Agent with Agent Development Kit (ADK)",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032094"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Optimize Agent Behavior",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032138"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Manage Agent Memory and State",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032179"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Google Cloud Agent Governance and Security",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032305"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Build Agent Skills with Google",
+     "credentialCategory": "Google Cloud skill badge",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google Cloud",
+      "url": "https://cloud.google.com/"
+     },
+     "dateCreated": "2026-11-30",
+     "url": "https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032372"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Claude Certified Architect – Professional",
+     "credentialCategory": "professional certification",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Anthropic",
+      "url": "https://www.anthropic.com/"
+     },
+     "dateCreated": "2026-07"
+    },
+    {
+     "@type": "EducationalOccupationalCredential",
+     "name": "Google Prompting Essentials",
+     "credentialCategory": "certificate",
+     "recognizedBy": {
+      "@type": "Organization",
+      "name": "Google (via Coursera)",
+      "url": "https://www.coursera.org/"
+     },
+     "dateCreated": "2025-04-18",
+     "url": "https://www.credly.com/badges/31594886-6c00-4192-9bca-adccc320c0eb"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- Page Pulse Tracking Script -->
+<script>
+(function(){
+  if(window.self!==window.top)return;
+  var pid="a840e3ae-107f-4b2f-ae99-292822f67fe4";
+  var tk="83d4ebe3-2319-4779-8d4a-9f7c30bd62f8";
+  var ep="https://esnubozrjxrbegatzusu.supabase.co/functions/v1/track";
+  var sid=sessionStorage.getItem("_pp_sid")||Math.random().toString(36).slice(2);
+  sessionStorage.setItem("_pp_sid",sid);
+  var vid=localStorage.getItem("_pp_vid")||Math.random().toString(36).slice(2);
+  localStorage.setItem("_pp_vid",vid);
+  var lastUrl=location.href;
+  function send(t,n){
+    fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({page_id:pid,token:tk,url:location.href,referrer:document.referrer,
+        user_agent:navigator.userAgent,screen_width:screen.width,
+        session_id:sid,visitor_id:vid,event_type:t,element_name:n||null})});
+  }
+  send("pageview");
+  document.addEventListener("click",function(e){
+    var el=e.target.closest("a,button,[role='button'],input[type='submit']");
+    if(!el)return;
+    var p=el;while(p){var s=getComputedStyle(p);if(s.position==="fixed"||s.position==="sticky"){var r=p.getBoundingClientRect();if(r.width>window.innerWidth*0.4&&r.height>window.innerHeight*0.3)return;}p=p.parentElement;}
+    var name=el.getAttribute("data-pp")||el.innerText||el.getAttribute("aria-label")||el.tagName;
+    if(name)send("click",name.trim().substring(0,100));
+  });
+  function checkUrl(){if(location.href!==lastUrl){lastUrl=location.href;send("pageview");}}
+  var origPush=history.pushState;history.pushState=function(){origPush.apply(this,arguments);checkUrl();};
+  var origReplace=history.replaceState;history.replaceState=function(){origReplace.apply(this,arguments);checkUrl();};
+  window.addEventListener("popstate",checkUrl);
+  setInterval(function(){if(!document.hidden)send("ping");},15000);
+  var _cc={};
+  function trackConversion(label){var k=label||"_";if(_cc[k])return;_cc[k]=1;send("conversion",label||null);}
+  window.PagePulse=window.PagePulse||{};
+  window.PagePulse.trackConversion=trackConversion;
+  window.pagePulse=window.PagePulse;
+  /* Web Vitals: LCP, CLS, INP, page load time */
+  var _v={cls:0,inp:0};
+  try{
+    if(window.PerformanceObserver){
+      try{new PerformanceObserver(function(l){var e=l.getEntries();if(e.length)_v.lcp=Math.round(e[e.length-1].startTime);}).observe({type:"largest-contentful-paint",buffered:true});}catch(e){}
+      try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(!e.hadRecentInput)_v.cls+=e.value;});}).observe({type:"layout-shift",buffered:true});}catch(e){}
+      try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){if(e.duration>_v.inp)_v.inp=Math.round(e.duration);});}).observe({type:"event",buffered:true,durationThreshold:40});}catch(e){}
+    }
+  }catch(e){}
+  function flushVitals(){
+    if(_v._sent)return;_v._sent=1;
+    try{var nt=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nt&&nt.loadEventEnd)_v.load=Math.round(nt.loadEventEnd);}catch(e){}
+    var dt=(screen.width&&screen.width<768)?"mobile":"desktop";
+    var payload={page_id:pid,token:tk,url:location.href,session_id:sid,event_type:"vitals",vitals:{lcp:_v.lcp||null,cls:_v.cls?Math.round(_v.cls*1000)/1000:null,inp:_v.inp||null,load_time:_v.load||null,device_type:dt}};
+    try{if(navigator.sendBeacon){navigator.sendBeacon(ep,new Blob([JSON.stringify(payload)],{type:"application/json"}));}else{fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),keepalive:true});}}catch(e){}
+  }
+  addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flushVitals();});
+  addEventListener("pagehide",flushVitals);
+})();
+</script>
+<!-- End Page Pulse Tracking Script -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+<style>
+.billform{display:grid;gap:.6rem;max-width:30rem;margin-top:1.4rem;padding:1rem 1.1rem;border:1px solid rgba(127,127,127,.35);border-radius:12px;font-size:.95rem}
+.billform label{display:grid;gap:.3rem;font-weight:600}
+.billform input[type=email],.billform input[type=file]{font:inherit;font-weight:400;padding:.55rem .65rem;border:1px solid rgba(127,127,127,.5);border-radius:8px;background:#fff;color:#0b1b2b;width:100%;box-sizing:border-box}
+.billform .bf-check{display:flex;gap:.5rem;align-items:center;font-weight:500}
+.billform .bf-fine{margin:0;font-size:.85rem;opacity:.8}
+.billform button{justify-self:start;cursor:pointer}
+.billform .bf-ok{margin:0;font-weight:600}.billform .bf-err{margin:0;color:#b42318}
+.bf-dark .bf-err{color:#fda29b}
+</style>
+<style>
+.cx{max-width:62rem}.cx h2{margin-top:0}.cx h3{margin:2rem 0 .6rem}.cx h4{margin:1.3rem 0 .4rem}
+.cx p,.cx li{line-height:1.6}.cx ul,.cx ol{padding-left:1.3rem}
+.cx-label{display:block;padding:.7rem .9rem;border-left:4px solid #c8902e;background:rgba(200,144,46,.12);border-radius:6px;margin:0 0 1rem}
+.cx-sub{font-size:1.08rem;opacity:.9}
+.cx-table{width:100%;border-collapse:collapse;margin:1rem 0 1.4rem;font-size:.95rem;display:block;overflow-x:auto}
+.cx-table caption{caption-side:top;text-align:left;font-weight:700;padding:.3rem 0;font-size:.9rem}
+.cx-table th,.cx-table td{border:1px solid rgba(127,127,127,.35);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.cx-table th{background:rgba(127,127,127,.1)}
+.cx-ctas{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+.cx blockquote{margin:1rem 0;padding:.8rem 1rem;border-left:3px solid rgba(127,127,127,.5);background:rgba(127,127,127,.07)}
+.cx details{border-top:1px solid rgba(127,127,127,.3);padding:.7rem 0}.cx summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body class="fd-page has-sticky-cta">
+  <a class="skip" href="#book">Skip to booking</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="consult-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="consult-html-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="consult-html-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="consult-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+  <div class="page">
+
+    <section class="hero fd-pagehead">
+      <p class="eyebrow">Agent Audit &amp; Stabilization Sprint</p>
+      <h1>Cut agent spend and stop the loops. $2,500, 5 business days.</h1>
+      <p class="sub">A fixed-price sprint for funded teams of 30 to 200. Daniel Graham audits your agents, routines and seats, fixes what is burning money in your accounts, and hands back a before-and-after report.</p>
+      <p class="keep-line">70+ live AI apps in production.</p>
+      <div class="cta-block">
+        <a class="btn" href="/go/triage?from=consult-hero" data-ph-cta="triage" data-ph-from="consult-hero">Book a free 30-minute triage</a>
+      </div>
+      <form class="billform" id="bill" name="ai-bill" method="POST" action="/?bill=sent" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" data-ph-from="consult-hero">
+<input type="hidden" name="form-name" value="ai-bill"><input type="hidden" name="is_test" value="0"><input type="hidden" name="from" value="consult-hero">
+<p hidden><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<label>Work email<input type="email" name="email" required autocomplete="email"></label>
+<label>Last month&rsquo;s AI bill<input type="file" name="bill" required accept=".pdf,.csv,.txt,.png,.jpg,.jpeg,.xlsx"></label>
+<label class="bf-check"><input type="checkbox" name="nda" value="yes" required> Put a mutual NDA in place.</label>
+<p class="bf-fine">Redact org IDs, API keys and account numbers first. Used only for your teardown and deleted within 7 days of delivery.</p>
+<button type="submit" class="btn btn-primary">Send My Bill for Teardown</button>
+<p class="bf-ok" role="status" hidden>Got it. Your teardown video and savings estimate will arrive at <span class="bf-em">your email</span> within 48 hours. If we need anything else, we will ask within one business day. Want to talk it through? <a href="/go/triage?from=bill-confirm" data-ph-cta="triage" data-ph-from="bill-confirm">Book a Free Triage</a></p><p class="bf-err" role="alert" hidden></p>
+</form>
+      <p class="consult-aside">Questions first? Email <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+    </section>
+  </div>
+
+  <section class="band" id="rates">
+    <div class="page">
+      <h2>What happens in the 5 days</h2>
+      <ol class="lead">
+        <li><strong>Day 1.</strong> Kickoff call and scoped access you grant and can revoke. We inventory every agent, routine, seat and API key: owner, schedule, model, cost.</li>
+        <li><strong>Days 2 to 4.</strong> We fix what is burning money: loops and runaway retries, routines that drifted from their job, redundant runs, long histories re-read on every call, and frontier models doing sorting work. Spend caps and alerts go in.</li>
+        <li><strong>Day 5.</strong> You get a written report: what we changed, before and after spend, what still needs an owner, and the alerts we left running.</li>
+      </ol>
+      <p class="note">Fixed price. The sprint and retainer are invoiced after the call. The 5 business days start at kickoff. If the free triage says the sprint won’t pay for itself, we tell you.</p>
+    </div>
+  </section>
+
+  <section class="band" id="after">
+    <div class="page">
+      <h2>After the sprint</h2>
+      <p class="lead">Most teams keep it fixed with the Fractional AI Ops retainer: $3,500/mo for active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help. Month to month after the first 3 months.</p>
+      <div class="ledger">
+        <a class="row" href="/go/triage?from=consult-after" data-ph-cta="triage" data-ph-from="consult-after">Book a free 30-minute triage</a>
+        <a class="row" href="https://agenthiveinc.com/concierge" data-ph-cta="retainer" data-ph-from="consult-after">What the retainer covers</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="ladder">
+    <div class="page cx">
+<h2>The Offer Ladder</h2>
+<p>Three stages. Each one earns the next. You can stop at any step.</p>
+<h3>Stage A: Free Architecture &amp; Spend Triage / AI Bill Teardown</h3>
+<p><strong>Price:</strong> Free. No obligation.<br />
+<strong>Format:</strong> 30-minute video call. <em>(Daniel may shorten this to 15 minutes if the bill and notes arrive ahead of time and the picture is already clear.)</em><br />
+<strong>Optional add-on:</strong> Send your bill and get the written teardown within 48 hours, with or without the call.</p>
+<p><strong>What you get</strong></p>
+<ol>
+<li>A 30-minute review of how your agents are wired: which models, which tools, where the loops and retries live.</li>
+<li>A recorded teardown video (Loom-style) walking through your bill line by line, delivered within 48 hours of receiving it.</li>
+<li>A written savings estimate in dollars: low, likely and high cases, per month.</li>
+<li>The top 3 fixes ranked by dollars saved per hour of engineering effort.</li>
+<li>A straight answer on whether you need us. If your team can fix it alone, we will say so.</li>
+</ol>
+<p><strong>Timeline:</strong> Book today. Call within the week. Teardown within 48 hours of receiving your bill.</p>
+<p><strong>ROI framing</strong><br />
+You spend 30 minutes. You leave with a number.</p>
+<ul>
+<li>Monthly AI spend = <strong>S</strong></li>
+<li>Typical waste from loops, repeat calls and oversized models = <strong>20% to 40% of S</strong> (use your own estimate)</li>
+<li>What the triage tells you: whether your number is closer to 20% or 40%, and where it sits.</li>
+<li>If S = $8,000/mo, a 20% to 40% waste range is <strong>$1,600 to $3,200 a month</strong> you may be paying for nothing.</li>
+</ul>
+<p class="cx-ctas"><a class="btn btn-primary" href="/go/triage?from=ladder1-1" data-ph-cta="triage" data-ph-from="ladder1-1">Book a Free Triage</a> <a class="btn btn-secondary" href="/send-your-bill/#bill" data-ph-cta="send-bill">Send Your AI Bill</a></p>
+
+<h3>Stage B: Fixed-Scope 5-Day Agent Audit &amp; Stabilization Sprint</h3>
+<p><strong>Price:</strong> $2,500, fixed. No hourly billing. No scope creep.<br />
+<strong>How to buy:</strong> Book a triage first. If the sprint fits, we send a SOW and a Stripe invoice (card or ACH). Work starts when the SOW is signed.</p>
+<p><strong>Exact deliverables</strong></p>
+<ol>
+<li><strong>Spend map.</strong> Every agent, workflow and routine, with its model, call volume, token count and monthly cost.</li>
+<li><strong>Loop and drift report.</strong> Where agents call themselves, retry without limits, or wander off task. Each finding has a trace, a cost and a fix.</li>
+<li><strong>Redundant call report.</strong> Identical or near-identical calls that should be cached or removed.</li>
+<li><strong>Fixes shipped or handed off.</strong> Applied in your repo by pull request, or written as ready-to-merge changes for your team. Typical fixes:<ul>
+<li>Prompt caching on stable system prompts, tool schemas and reference docs</li>
+<li>Model routing: small models for simple steps, large models only where they earn it</li>
+<li>Context trimming: stop sending full histories and whole files when a summary or diff will do</li>
+<li>Retry caps, step limits, timeouts and per-run token budgets</li>
+<li>Loop detection that stops a run and alerts a human</li>
+</ul>
+</li>
+<li><strong>Guardrail config.</strong> Spend alerts and hard limits per agent, per team or per key.</li>
+<li><strong>Before/after cost model.</strong> Projected monthly spend after fixes, with the math shown.</li>
+<li><strong>Handoff call (60 minutes).</strong> Walkthrough for your engineers, plus a written runbook.</li>
+</ol>
+<p><strong>Timeline</strong></p>
+<ul>
+<li>Day 1: Access, logs and billing exports. Build the spend map.</li>
+<li>Day 2: Trace loops, retries and redundant calls.</li>
+<li>Day 3: Ship caching, routing and context fixes.</li>
+<li>Day 4: Ship retry caps, budgets, loop detection and alerts.</li>
+<li>Day 5: Measure, write the report, run the handoff call.</li>
+</ul>
+<p><strong>ROI framing (plug in your numbers)</strong></p>
+<ul>
+<li>Monthly spend = <strong>S</strong></li>
+<li>Waste rate = <strong>W</strong> (often 20% to 40%)</li>
+<li>Share of that waste the sprint removes = <strong>R</strong> (assume 50% to 80% to be conservative)</li>
+<li><strong>Monthly savings = S × W × R</strong></li>
+<li><strong>Payback in months = $2,500 ÷ (S × W × R)</strong></li>
+</ul>
+<table class="cx-table">
+<thead>
+<tr>
+<th>Monthly spend (S)</th>
+<th>W = 20%, R = 50%</th>
+<th>W = 40%, R = 80%</th>
+<th>Payback range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$5,000</td>
+<td>$500/mo</td>
+<td>$1,600/mo</td>
+<td>1.6 to 5 months</td>
+</tr>
+<tr>
+<td>$10,000</td>
+<td>$1,000/mo</td>
+<td>$3,200/mo</td>
+<td>0.8 to 2.5 months</td>
+</tr>
+<tr>
+<td>$25,000</td>
+<td>$2,500/mo</td>
+<td>$8,000/mo</td>
+<td>0.3 to 1 month</td>
+</tr>
+</tbody>
+</table>
+<p>These are formulas, not promises. The triage tells you which row you are in before you spend anything.</p>
+<p class="cx-ctas"><a class="btn btn-primary" href="/go/triage?from=ladder2-1" data-ph-cta="triage" data-ph-from="ladder2-1">Book a Triage to Scope Your Sprint</a></p>
+
+<h3>Stage C: Fractional AI Ops &amp; Guardrail Retainer</h3>
+<p><strong>Price:</strong> $3,500/month. Month to month after the first 3 months.<br />
+<strong>How to buy:</strong> Book a triage. We send a SOW and a monthly Stripe invoice (card or ACH).<br />
+<strong>Best after:</strong> the 5-Day Sprint, so we start from a clean baseline.</p>
+<p><strong>Exact deliverables, every month</strong></p>
+<ol>
+<li><strong>Weekly spend review.</strong> Cost by agent, model and workflow. Anything that jumped gets flagged with a cause.</li>
+<li><strong>Drift watch.</strong> We check that routines still do what they did last month after model updates, prompt edits and new tools.</li>
+<li><strong>Guardrail upkeep.</strong> Budgets, retry caps and alerts tuned as your usage grows.</li>
+<li><strong>New agent review.</strong> Before a new agent or workflow ships, we review it for loop risk, caching and model choice.</li>
+<li><strong>Model change reviews.</strong> When a provider ships a new model or price, we tell you whether to switch and what it saves.</li>
+<li><strong>Incident response.</strong> If an agent runs away, we help stop it, find the cause and keep it from coming back.</li>
+<li><strong>Monthly report and 45-minute call</strong> with your CTO, VP of Engineering or COO.</li>
+<li><strong>Async access</strong> by email for your engineering leads.</li>
+</ol>
+<p><strong>ROI framing (plug in your numbers)</strong></p>
+<ul>
+<li>Spend kept from drifting back up each month = <strong>D</strong> (without review, savings tend to erode as teams add agents and prompts)</li>
+<li>Engineer hours you no longer spend chasing AI cost and agent bugs = <strong>H</strong></li>
+<li>Loaded hourly cost of an engineer = <strong>E</strong></li>
+<li>One avoided runaway incident = <strong>I</strong> (the cost of a weekend loop on a large model)</li>
+<li><strong>Monthly value = D + (H × E) + I</strong> (I only in months it happens)</li>
+<li><strong>Break-even: D + (H × E) ≥ $3,500</strong></li>
+</ul>
+<p>Example to test your own case: if D = $2,000 and your team saves 15 hours at E = $120, monthly value is $2,000 + $1,800 = $3,800, before any avoided incident.</p>
+<p class="cx-ctas"><a class="btn btn-primary" href="/go/triage?from=ladder3-1" data-ph-cta="triage" data-ph-from="ladder3-1">Book a Triage to Talk Retainer</a></p>
+
+<h3>Ladder summary table</h3>
+<table class="cx-table">
+<thead>
+<tr>
+<th></th>
+<th>Stage A: Triage</th>
+<th>Stage B: Sprint</th>
+<th>Stage C: Retainer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Price</td>
+<td>Free</td>
+<td>$2,500 fixed</td>
+<td>$3,500/mo</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>30 min call (may be 15) + 48-hr teardown</td>
+<td>5 business days</td>
+<td>Ongoing</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Video teardown + dollar estimate</td>
+<td>Fixes shipped + report + runbook</td>
+<td>Weekly review, guardrails, incident help</td>
+</tr>
+<tr>
+<td>How to start</td>
+<td>Book or send bill</td>
+<td>After triage: SOW + Stripe invoice or ACH</td>
+<td>After triage: SOW + monthly Stripe invoice or ACH</td>
+</tr>
+</tbody>
+</table>
+
+      <p><a href="/send-your-bill/" data-ph-cta="send-bill" data-ph-from="consult-ladder">Send your AI bill for a free teardown</a></p>
+    </div>
+  </section>
+
+<!-- Credentials -->
+<section class="band band--shell certs-band" id="credentials">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Credentials</p>
+      <h2>Certified by the platforms we work in.</h2>
+      <p>Course and skill credentials, with a link to each badge or certificate. We list only what we can show.</p>
+    </div>
+
+    <div class="certs-grid">
+
+      <article class="cert-card">
+      <div class="certs-badges" aria-hidden="true">
+        <img src="/assets/certs/google-introduction-to-generative-ai.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-introduction-to-large-language-models.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-responsible-ai-applying-ai-principles.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-agent-fundamentals.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-enterprise-agents-and-use-cases.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-secure-enterprise-ai-agents.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-build-first-agent-adk.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-optimize-agent-behavior.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-manage-agent-memory-and-state.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-agent-governance-and-security.png" alt="" width="40" height="40">
+        <img src="/assets/certs/google-build-agent-skills-with-google.png" alt="" width="40" height="40">
+      </div>
+        <p class="cert-by">Certified by Google Cloud</p>
+        <h3>11 agent and AI badges</h3>
+        <p class="cert-meta">Earned November 30, 2026 · Daniel Graham</p>
+        <p>Includes the Gemini Enterprise Agent Ready set: agent fundamentals, enterprise use cases, security, ADK, behavior, memory, governance, and agent skills, plus introductory generative AI, LLMs, and responsible AI.</p>
+        <p><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825">View the public Google Skills profile</a></p>
+        <details class="cert-list">
+          <summary>See all 11 badges</summary>
+          <ul>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031781">Introduction to Generative AI</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031837">Introduction to Large Language Models</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031853">Responsible AI: Applying AI Principles with Google Cloud</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031951">Agent Fundamentals</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30031971">Enterprise Agents and Use Cases</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032011">Secure Enterprise AI Agents</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032094">Build Your First Agent with Agent Development Kit (ADK)</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032138">Optimize Agent Behavior</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032179">Manage Agent Memory and State</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032305">Google Cloud Agent Governance and Security</a></li>
+            <li><a class="tlink" href="https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825/badges/30032372">Build Agent Skills with Google</a></li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="cert-card">
+      <div class="certs-badges" aria-hidden="true">
+        <img src="/assets/certs/anthropic-building-with-the-claude-api.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-claude-101.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-claude-platform-101.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-claude-code-101.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-claude-code-in-action.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-introduction-to-model-context-protocol.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-model-context-protocol-advanced-topics.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-introduction-to-agent-skills.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-introduction-to-subagents.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-introduction-to-claude-cowork.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-claude-in-amazon-bedrock.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-claude-with-google-vertex.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-deploying-claude-enterprise-with-confidence.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-framework-foundations.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-capabilities-and-limitations.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-for-builders.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-for-small-businesses.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-for-creative-work.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-for-nonprofits.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-for-educators.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-ai-fluency-for-students.png" alt="" width="40" height="40">
+        <img src="/assets/certs/anthropic-teaching-ai-fluency.png" alt="" width="40" height="40">
+      </div>
+        <p class="cert-by">Certified by Anthropic</p>
+        <h3>Claude Certified Architect – Professional</h3>
+        <p class="cert-meta">Issued July 2026 · Daniel Graham</p>
+        <p>Plus 22 Claude, MCP, Claude Code, Bedrock, Google Cloud, and AI Fluency course certificates issued November 23, 2026.</p>
+        <details class="cert-list">
+          <summary>See the course certificates</summary>
+          <ul>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/dh3uuhqyxha5">Building with the Claude API</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/f8saugjfedrt">Claude 101</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/xsk7ap8q5vej">Claude Platform 101</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/v2zfcdhtw8fg">Claude Code 101</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/gy9yaaj829px">Claude Code in Action</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/ycfm7u7b9evi">Introduction to Model Context Protocol</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/9xvmydbiu9cn">Model Context Protocol: Advanced Topics</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/pdzf6q44mf3h">Introduction to agent skills</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/qndzevvfruxa">Introduction to subagents</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/t4kco8d4b3ot">Introduction to Claude Cowork</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/qjxhgjshr56e">Claude with Amazon Bedrock</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/2be6pqec56xz">Claude on Google Cloud</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/5e8xz6yo6zn8">Deploying Claude Enterprise with Confidence</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/7qsj4oi9s7fw">AI Fluency: Framework &amp; Foundations</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/8mq32qqrp54t">AI Capabilities and Limitations</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/w8of52mw44pg">AI Fluency for Builders</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/ayh5hjoo6dh3">AI Fluency for Small Businesses</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/3un3eup5spxs">AI Fluency for Creative Work</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/ccrrya6htvvm">AI Fluency for nonprofits</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/54jyrpcdneen">AI Fluency for educators</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/2cg4qx6y68i5">AI Fluency for students</a></li>
+            <li><a class="tlink" href="https://verify.skilljar.com/c/ug7ge29zkwpo">Teaching AI Fluency</a></li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="cert-card">
+      <img class="cert-lead" src="/assets/certs/huggingface-fundamentals-of-agents-official.png" alt="Hugging Face Agents Course Unit 1 certificate" width="120" height="120">
+        <p class="cert-by">Certified by Hugging Face</p>
+        <h3>Agents Course Unit 1: Fundamentals of Agents</h3>
+        <p class="cert-meta">Issued November 30, 2026</p>
+        <p><a class="tlink" href="https://huggingface.co/datasets/agents-course/certificates/resolve/main/certificates/agenthiveinc/2026-11-30.png">View the certificate</a></p>
+      </article>
+
+      <article class="cert-card">
+      <img class="cert-lead" src="/assets/certs/databricks-generative-ai-fundamentals.png" alt="Databricks Generative AI Fundamentals badge" width="120" height="120">
+        <p class="cert-by">Certified by Databricks</p>
+        <h3>Generative AI Fundamentals</h3>
+        <p class="cert-meta">Academy Accreditation · November 2026</p>
+        <p><a class="tlink" href="https://credentials.databricks.com/7b2da560-bd89-48eb-80c1-2436050de644">Verify this credential</a></p>
+      </article>
+
+      <article class="cert-card">
+      <img class="cert-lead" src="/assets/certs/coursera-google-prompting-essentials.png" alt="Google Prompting Essentials badge on Credly" width="120" height="120">
+        <p class="cert-by">Certified by Google, through Coursera</p>
+        <h3>Google Prompting Essentials</h3>
+        <p class="cert-meta">Issued April 18, 2025 · Daniel Graham</p>
+        <p><a class="tlink" href="https://www.credly.com/badges/31594886-6c00-4192-9bca-adccc320c0eb">Verify this badge on Credly</a></p>
+      </article>
+
+      <article class="cert-card">
+      <div class="certs-badges" aria-hidden="true">
+        <img src="/assets/certs/semrush-seo-essentials.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-local-seo-essentials.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-on-page-seo-essentials.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-keyword-research-essentials.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-cert-1.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-ai-search-os.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-content-marketing-principles-for-business.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-social-media-marketing-crash-course.png" alt="" width="40" height="40">
+        <img src="/assets/certs/semrush-getting-started-with-semrush.png" alt="" width="40" height="40">
+      </div>
+        <p class="cert-by">Certified by Semrush</p>
+        <h3>9 Academy certificates</h3>
+        <p class="cert-meta">Issued November 2026 · valid through November 2027</p>
+        <details class="cert-list">
+          <summary>See all 9 certificates</summary>
+          <ul>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/f60563eea0/agenthive-ai-agent_25.pdf">SEO Essentials with Semrush</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/1860ffa306/agenthive-ai-agent_25.pdf">Local SEO Essentials with Semrush</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/221ffb24e5/agenthive-ai-agent_25.pdf">On-Page SEO and AI Search Essentials with Semrush</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/cafb9356c6/agenthive-ai-agent_25.pdf">Keyword Research Essentials with Semrush</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/683042eea1/agenthive-ai-agent_2.pdf">Semrush SEO Crash Course with Brian Dean</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/d780d7975c/agenthive-ai-agent_37.pdf">AI Search Operating System</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/2614ac6bf2/agenthive-ai-agent_11.pdf">Content Marketing Principles for Business</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/e6d3cf3264/agenthive-ai-agent_13.pdf">Social Media Marketing Crash Course</a></li>
+            <li><a class="tlink" href="https://static.semrush.com/academy/certificates/3779dc47cf/agenthive-ai-agent_25.pdf">Getting Started with Semrush</a></li>
+          </ul>
+        </details>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .certs-band .certs-grid{
+    display:grid;
+    gap:24px;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    margin-top:40px;
+  }
+  .certs-band .cert-card{
+    background:var(--sand);
+    border:1px solid var(--line-light);
+    border-radius:var(--radius);
+    padding:28px 28px 24px;
+    box-shadow:var(--shadow-1);
+  }
+  .certs-band .cert-by{
+    margin:0 0 10px;
+    font-family:var(--font-body);
+    font-size:.75rem;
+    font-weight:800;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--glass-deep);
+  }
+  .certs-band .cert-card h3{
+    margin:0 0 8px;
+    font-size:clamp(1.35rem,2vw,1.7rem);
+  }
+  .certs-band .cert-meta{
+    margin:0 0 12px;
+    color:var(--slate);
+    font-size:.9375rem;
+  }
+  .certs-band .cert-card p{margin:0 0 12px}
+  .certs-band .cert-list{margin-top:8px}
+  .certs-band .cert-list summary{
+    cursor:pointer;
+    font-weight:700;
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+  }
+  .certs-band .cert-list ul{
+    margin:12px 0 0;
+    padding:0;
+    list-style:none;
+    display:grid;
+    gap:10px;
+  }
+  .certs-band .cert-list li{font-size:.975rem}
+  .certs-band .certs-badges{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:0 0 14px;
+  }
+  .certs-band .certs-badges img,
+  .certs-band .cert-lead{
+    object-fit:contain;
+    background:#fff;
+    border-radius:8px;
+  }
+  .certs-band .cert-lead{
+    display:block;
+    width:auto;
+    max-height:88px;
+    margin:0 0 14px;
+  }
+</style>
+
+
+  <section class="band" id="book">
+    <div class="page">
+      <h2>Not sure yet?</h2>
+      <p class="lead">Book the free 30-minute Architecture &amp; Spend Triage. Bring last month’s AI bill or share the admin console, and you’ll know where the money is most likely going before you spend anything.</p>
+      <div class="ledger"><a class="row" href="/triage" data-ph-cta="triage" data-ph-from="consult-book">Book the free triage</a></div>
+    </div>
+  </section>
+
+
+
+
+  <footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a><a href="https://agenthiveinc.com/post-quantum?from=fd-footer" data-ph-cta="pq-entry" data-ph-from="fd-footer">Stay safe: post-quantum readiness</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Grok Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<div class="sticky-cta" aria-label="Get started">
+  <a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="sticky">Book the free 30-minute Architecture &amp; Spend Triage</a>
+</div>
+
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+<script src="/assets/buy-link-helper.js" defer></script>
+<form name="fd-lead" data-netlify="true" netlify-honeypot="bot-field" hidden><input type="hidden" name="form-name" value="fd-lead"><input name="name"><input name="business"><input name="phone"><input name="email"><input name="target"><input name="from"><input name="page"><input name="bot-field"></form>
+<script src="/assets/lead.js" defer></script>
+<script src="/assets/bill.js" defer></script>
+</body>
+</html>

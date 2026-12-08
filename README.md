@@ -1,12 +1,9 @@
-# First Deploy
+# First Deploy (firstdeploy.ai)
 
-Marketing site for https://firstdeploy.ai
+Netlify site `first-deploy-ai`, built from this repo (main) since 2026-12-08.
 
-**Publish tree:** the repo root (deployed with the Netlify CLI). The old `firstdeploy/` copy is stale and is 301-redirected to `/` in netlify.toml; `README.md` is blocked (404). One offer page. Setup $1,750 (50% deposit to start, live this week on a written plan), then $250/month from go-live. Consult on `/consult`. Sister sites only on `/hive`.
+- `site/` – published static files, including `_redirects` and `_headers`.
+- `functions/` – `go` (/go/:name), `stripe-webhook` (/api/stripe/webhook), `go-stats` (/go-stats).
+- `edge-functions/analytics-filter.ts` – bot/analytics filter.
 
-```bash
-node firstdeploy/scripts/check-clean.mjs
-netlify deploy --prod --dir . --site 59a673be-0880-43e0-a443-756e22cbf4ec
-```
-
-Netlify site `first-deploy-ai` (id `59a673be-0880-43e0-a443-756e22cbf4ec`). See `firstdeploy/README.md` for the page list and guards.
+Before this repo took over, the site was deployed by API; the last API deploy was `6b16cae3eeef60831ed7ebea` (rollback target).

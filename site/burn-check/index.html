@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI burn check: free AI cost check for startups and funded teams | First Deploy</title>
+<meta name="description" content="Free in-browser calculator for funded teams. Enter seats, bots, routines, runs and top-offs to estimate your monthly AI agent burn and flag likely waste like polling, duplicate runs and long history re-reads, with plain fixes.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#061A2E">
+<link rel="canonical" href="https://firstdeploy.ai/burn-check/">
+<meta name="theme-color" content="#061A2E">
+
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:title" content="Free AI Agent Burn Check: Estimate Your Team's Monthly AI Spend | First Deploy">
+<meta property="og:description" content="Free in-browser calculator for funded teams. Enter seats, bots, routines, runs and top-offs to estimate your monthly AI agent burn and flag likely waste like polling, duplicate runs and long history re-reads, with plain fixes.">
+<meta property="og:url" content="https://firstdeploy.ai/burn-check/">
+<meta property="og:image" content="https://agenthiveinc.com/share/firstdeploy-20261106.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="First Deploy by AgentHive Inc. A done-for-you AI operator for funded teams.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free AI Agent Burn Check: Estimate Your Team's Monthly AI Spend | First Deploy">
+<meta name="twitter:description" content="Free in-browser calculator for funded teams. Enter seats, bots, routines, runs and top-offs to estimate your monthly AI agent burn and flag likely waste like polling, duplicate runs and long history re-reads, with plain fixes.">
+<meta name="twitter:image" content="https://agenthiveinc.com/share/firstdeploy-20261106.png">
+<link rel="stylesheet" href="/assets/styles.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "@id": "https://firstdeploy.ai/burn-check/#app",
+   "name": "First Deploy AI agent burn check",
+   "url": "https://firstdeploy.ai/burn-check/",
+   "description": "Free in-browser calculator for funded teams. Enter seats, bots, routines, runs and top-offs to estimate your monthly AI agent burn and flag likely waste like polling, duplicate runs and long history re-reads, with plain fixes.",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Any (runs in the browser)",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "provider": {
+    "@id": "https://agenthiveinc.com/#organization"
+   },
+   "author": {
+    "@type": "Person",
+    "name": "Daniel Graham",
+    "url": "https://agenthiveinc.com/about"
+   }
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://firstdeploy.ai/burn-check/#webpage",
+   "url": "https://firstdeploy.ai/burn-check/",
+   "name": "Free AI Agent Burn Check: Estimate Your Team's Monthly AI Spend | First Deploy",
+   "description": "Free in-browser calculator for funded teams. Enter seats, bots, routines, runs and top-offs to estimate your monthly AI agent burn and flag likely waste like polling, duplicate runs and long history re-reads, with plain fixes.",
+   "inLanguage": "en-US",
+   "dateModified": "2026-11-10",
+   "isPartOf": {
+    "@id": "https://firstdeploy.ai/#website"
+   },
+   "mainEntity": {
+    "@id": "https://firstdeploy.ai/burn-check/#app"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is this a free AI cost check for startups and funded teams?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. This AI burn check is a free, in-browser AI cost check for startups and funded teams. Enter your seats, bots, routines and top-offs to estimate monthly spend and flag waste. Want a person to read the real bill? Send your AI bill for a free 48-hour teardown at https://firstdeploy.ai/send-your-bill/ or book a free 30-minute triage."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is my data sent anywhere?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The calculator runs in your browser. We record an anonymous event with rough ranges and which flags showed. Your email and exact numbers are only sent if you fill in the optional form and tick the box."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where do the default assumptions come from?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "They're our working assumptions for a first pass, not published benchmarks. Every one is editable, and the page shows exactly how each is used."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why does polling waste usage?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A routine that checks every few minutes pays for each check, even when nothing changed. Triggering on the event itself means the agent only runs when there's work."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is a history re-read?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "When a bot works inside one long thread, each run can load the whole history before doing a small job. Starting from a short summary or state file keeps runs small."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What does the sprint add?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Your real numbers instead of assumptions: a map of every bot and routine, where usage goes, a ranked cut list and fallbacks for scheduled workflows."
+     }
+    }
+   ]
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "First Deploy",
+     "item": "https://firstdeploy.ai/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Free AI agent burn check",
+     "item": "https://firstdeploy.ai/burn-check/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+<link rel="stylesheet" href="/assets/brand/fd-audit-polish-20261110.css">
+<style>
+.fdc-wide{max-width:60rem!important}
+.fdc-sample{display:inline-flex;align-items:center;gap:.45rem;padding:.35rem .8rem;border-radius:999px;background:#FFF4D6;color:#5A3E00;border:1px solid #E7C66A;font-weight:700;font-size:.85rem;letter-spacing:.02em}
+.fd-pagehead .fdc-tagrow{margin:0 0 1rem}
+.fd-pagehead .fdc-tagrow .fdc-sample{color:#5A3E00!important}
+.fdc-flags,.fdc-bars,.fdc-steps{padding-left:0!important;margin-left:0!important}
+.fdc-flags li,.fdc-bars li{list-style:none}
+.fdc-flags li::before,.fdc-bars li::before{content:none!important}
+.fdc-swipe{display:none;font-size:.82rem;color:#475B6E;margin:-.4rem 0 0}
+@media (max-width:700px){.fdc-swipe{display:block}}
+.fdc-ex{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7A5A00;background:#FFF4D6;border:1px solid #E7C66A;border-radius:6px;padding:.05rem .35rem;margin-left:.35rem;white-space:nowrap;vertical-align:middle}
+.fdc-card{margin:1.5rem 0;padding:1.25rem;border:1px solid rgba(10,37,64,.14);border-radius:16px;background:#FBF9F5}
+.fdc-card h3{margin-top:0}
+.fdc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1rem 0;border:1px solid rgba(10,37,64,.14);border-radius:12px;background:#FBF9F5}
+.fdc-scroll:focus-visible{outline:3px solid #2F6FA8}
+.fdc-table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem}
+.fdc-table th,.fdc-table td{padding:.6rem .7rem;text-align:left;border-bottom:1px solid rgba(10,37,64,.1);vertical-align:top;color:#2A3D52}
+.fdc-table th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#0A2540;background:#F1EADD}
+.fdc-table td.n,.fdc-table th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fdc-table caption{caption-side:top;text-align:left;padding:.7rem .7rem .2rem;font-weight:700;color:#0A2540}
+.fdc-v{display:inline-block;font-weight:700;font-size:.8rem;padding:.1rem .5rem;border-radius:999px;white-space:nowrap}
+.fdc-v.keep{background:#DDEFE9;color:#14524D}.fdc-v.cut{background:#FBE2DC;color:#8A2A12}.fdc-v.merge{background:#E3ECF7;color:#1F4E80}.fdc-v.rebuild{background:#FFF0CC;color:#6B4A00}
+.fdc-bars{list-style:none;padding:0;margin:1rem 0}
+.fdc-bars li{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr) 3.2rem;gap:.6rem;align-items:center;margin:.45rem 0;font-size:.92rem}
+.fdc-bars .b{height:12px;border-radius:999px;background:#E6DFD2;overflow:hidden}
+.fdc-bars .b i{display:block;height:100%;background:linear-gradient(90deg,#1E6B66,#2F6FA8);border-radius:999px}
+.fdc-bars .p{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:#0A2540}
+.fdc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.75rem;margin:1rem 0}
+.fdc-kpis div{padding:.85rem;border-radius:12px;border:1px solid rgba(10,37,64,.14);background:#FBF9F5;color:#2A3D52;font-size:.9rem}
+.fdc-kpis b{display:block;font-family:var(--font-display);font-weight:400;font-size:1.7rem;color:#0A2540;line-height:1.1;margin-top:.2rem;overflow-wrap:anywhere}
+.fdc-cta{margin:2rem 0;padding:1.5rem;border-radius:18px;background:#0A2540;color:#FBF9F5}
+.fdc-cta h2,.fdc-cta h3{color:#FBF9F5!important;margin-top:0}
+.fdc-cta p{color:#D9E3EC!important}
+.fdc-cta a:not(.btn){color:#8FD3C8!important}
+.fdc-cta .hero-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.fdc-cta .btn-ghost,.fdc-cta .btn-secondary{color:#FBF9F5!important;border-color:rgba(251,249,245,.5)!important}
+.fdc-steps{counter-reset:s;list-style:none;padding:0}
+.fdc-steps li{counter-increment:s;position:relative;padding-left:2.4rem;margin:.9rem 0}
+.fdc-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:1.7rem;height:1.7rem;border-radius:50%;background:#0A2540;color:#FBF9F5;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.fdc-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+.fdc-fine{font-size:.86rem;color:#475B6E}
+.fdc-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem}
+.fdc-in label{display:block;font-weight:700;color:#0A2540;margin-bottom:.3rem}
+.fdc-in input,.fdc-form input[type=email],.fdc-form input[type=text],.fdc-form textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:.6rem .7rem;border-radius:10px;border:1px solid rgba(10,37,64,.3);background:#fff;color:#0A2540;min-height:44px}
+.fdc-in input:focus,.fdc-form input:focus,.fdc-form textarea:focus{outline:3px solid #2F6FA8;outline-offset:1px}
+.fdc-in .hint{display:block;font-size:.84rem;color:#475B6E;margin-top:.25rem}
+.fdc-err{color:#8A2A12;font-weight:700}
+.fdc-flags{list-style:none;padding:0;margin:1rem 0}
+.fdc-flags li{border:1px solid rgba(10,37,64,.14);border-left:5px solid #C9862B;border-radius:12px;padding:.9rem 1rem;margin:.75rem 0;background:#FFFBF2}
+.fdc-flags li.ok{border-left-color:#1E6B66;background:#F3FAF7}
+.fdc-flags b{color:#0A2540}
+.fdc-btnrow{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1rem}
+.fdc-btnrow button{min-height:44px;padding:.5rem 1rem;border-radius:999px;border:1px solid rgba(10,37,64,.3);background:#fff;color:#0A2540;font:inherit;font-weight:600;cursor:pointer}
+.fdc-btnrow button:focus-visible{outline:3px solid #2F6FA8;outline-offset:2px}
+.fdc-assume summary{cursor:pointer;font-weight:700;color:#0A2540;min-height:44px;display:flex;align-items:center}
+.fdc-form label{display:block;font-weight:700;color:#0A2540;margin:.6rem 0 .3rem}
+.fdc-form .chk{display:flex;gap:.6rem;align-items:flex-start;font-weight:500;color:#2A3D52}
+.fdc-form .chk input{width:22px;height:22px;min-height:0;margin-top:.1rem;flex:none}
+.fdc-form button{margin-top:1rem}
+.fdc-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+@media (max-width:520px){.fdc-bars li{grid-template-columns:minmax(0,1fr) 3rem}.fdc-bars li .b{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body class="fd-page">
+<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="burn-check-index-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="burn-check-index-html-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="burn-check-index-html-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="burn-check-index-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap" style="padding-top:3rem">
+    <article class="post fdc-wide">
+
+      <div class="section-head fd-pagehead">
+        <p class="eyebrow">Free burn check · For funded teams running AI agents</p>
+        <h1>What is your team's AI agent spend <em>actually buying?</em></h1>
+<p>Want the cut list from your real run history? The sprint is $2,500, fixed, 5 business days.</p>
+<p class="fine">70+ live AI apps in production. 14 of them at a commercial earth mover.</p>
+<div class="hero-actions" style="margin:0 0 1.25rem">
+  <a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="burn-check-hero">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div>
+        <p class="byline">By Daniel Graham, First Deploy (AgentHive Inc), Palm Coast, Florida. Updated November 10, 2026.</p>
+      </div>
+<p class="lede">This AI burn check is a free AI cost check for startups and funded teams. Enter your seats, bots, routines and top-offs. You'll get your monthly burn, what each routine run costs, and the patterns that usually waste usage, each with a plain fix.</p>
+<p class="fdc-fine">Want a person to read the real bill? <a href="/send-your-bill/" data-ph-cta="send-bill" data-ph-from="burn-check">Send your AI bill</a> for a free 48-hour teardown, or <a href="/go/triage?from=burn-check-fine" data-ph-cta="triage" data-ph-from="burn-check-fine">book a free 30-minute triage</a>.</p>
+<p class="fdc-fine">It runs in your browser. Nothing you type is sent anywhere unless you choose to send it at the bottom of the page. The waste estimate rests on assumptions you can see and change, not on benchmarks.</p>
+
+<details class="fdc-calc-wrap">
+<summary>Estimate your burn</summary>
+<div class="fdc-card" id="bc">
+<div class="fdc-btnrow"><button type="button" id="bc-example">Load example numbers</button><button type="button" id="bc-reset">Clear</button></div>
+<div class="fdc-in">
+<div><label for="bc-seats">Paid AI seats</label><input id="bc-seats" name="bc-seats" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-seats-h"><span class="hint" id="bc-seats-h">People on a paid plan.</span></div>
+<div><label for="bc-plan">Plan cost per seat ($/month)</label><input id="bc-plan" name="bc-plan" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-plan-h"><span class="hint" id="bc-plan-h">What one seat costs each month.</span></div>
+<div><label for="bc-topoffs">Top-offs per month ($)</label><input id="bc-topoffs" name="bc-topoffs" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-topoffs-h"><span class="hint" id="bc-topoffs-h">Extra usage bought on top of plans. Enter 0 if none.</span></div>
+<div><label for="bc-bots">Bots / agents</label><input id="bc-bots" name="bc-bots" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-bots-h"><span class="hint" id="bc-bots-h">Every bot or agent your team runs.</span></div>
+<div><label for="bc-routines">Scheduled routines</label><input id="bc-routines" name="bc-routines" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-routines-h"><span class="hint" id="bc-routines-h">Digests, monitors, syncs and anything else on a schedule or trigger.</span></div>
+<div><label for="bc-runs">Runs per routine per day (average)</label><input id="bc-runs" name="bc-runs" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-runs-h"><span class="hint" id="bc-runs-h">Hourly is 24. Every 15 minutes is 96.</span></div>
+<div><label for="bc-len">Average run length (minutes)</label><input id="bc-len" name="bc-len" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-len-h"><span class="hint" id="bc-len-h">From the run history, or your best guess.</span></div>
+</div>
+<details class="fdc-assume" style="margin-top:1.25rem">
+<summary>Assumptions (change any of them)</summary>
+<p class="fdc-fine">These are our working assumptions for a first estimate, not industry benchmarks. If you know better numbers for your team, use them.</p>
+<div class="fdc-in">
+<div><label for="bc-a-share">Share of usage from routines (%)</label><input id="bc-a-share" name="bc-a-share" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-a-share-h" value="70"><span class="hint" id="bc-a-share-h">The rest is people chatting with bots.</span></div>
+<div><label for="bc-a-pollt">Polling line: runs per day</label><input id="bc-a-pollt" name="bc-a-pollt" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-a-pollt-h" value="12"><span class="hint" id="bc-a-pollt-h">Routines running more often than this are flagged as likely polling.</span></div>
+<div><label for="bc-a-empty">Polling runs that find nothing new (%)</label><input id="bc-a-empty" name="bc-a-empty" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-a-empty-h" value="50"><span class="hint" id="bc-a-empty-h">Applies only to runs above the polling line.</span></div>
+<div><label for="bc-a-longt">Long-run line (minutes)</label><input id="bc-a-longt" name="bc-a-longt" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-a-longt-h" value="8"><span class="hint" id="bc-a-longt-h">Runs this long or longer are flagged for history re-reads.</span></div>
+<div><label for="bc-a-trim">Long-run cost that trimming history can save (%)</label><input id="bc-a-trim" name="bc-a-trim" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-a-trim-h" value="30"><span class="hint" id="bc-a-trim-h">Applies to what's left after the polling cut.</span></div>
+<div><label for="bc-a-dup">Duplicate share when routines are 2x seats or more (%)</label><input id="bc-a-dup" name="bc-a-dup" type="number" inputmode="decimal" min="0" step="any" aria-describedby="bc-a-dup-h" value="15"><span class="hint" id="bc-a-dup-h">Applies to what's left after the polling cut.</span></div>
+</div>
+</details>
+<p id="bc-error" class="fdc-err" role="alert" hidden>Enter a number of 0 or more in each box. Percentages must be 100 or less.</p>
+<div id="bc-empty" class="fda-pending"><p>Your estimate will show up here. Fill in the seven boxes above, or load the example numbers.</p></div>
+<div id="bc-res" aria-live="polite" hidden>
+<h3 style="margin-top:1.5rem">Your burn</h3>
+<div class="fdc-kpis">
+  <div>Monthly AI spend<b><output id="bc-o-spend">–</output></b></div>
+  <div>Per year at this rate<b><output id="bc-o-annual">–</output></b></div>
+  <div>Routine runs per month<b><output id="bc-o-runs">–</output></b></div>
+  <div>Routine run-hours per month<b><output id="bc-o-hours">–</output></b></div>
+  <div>Cost per routine run<b><output id="bc-o-cpr">–</output></b></div>
+  <div>Cost per routine run-hour<b><output id="bc-o-cph">–</output></b></div>
+</div>
+<h3>Likely waste</h3>
+<div class="fdc-kpis">
+  <div>Estimated reducible spend<b><output id="bc-o-waste">–</output>/mo</b></div>
+  <div>Share of monthly spend<b><output id="bc-o-wpct">–</output></b></div>
+  <div>From polling<b><output id="bc-o-poll">–</output></b></div>
+  <div>From duplicate runs<b><output id="bc-o-dup">–</output></b></div>
+  <div>From history re-reads<b><output id="bc-o-reread">–</output></b></div>
+</div>
+<ul class="fdc-flags" id="bc-flags"></ul>
+<p class="fdc-fine">This is an estimate built from your inputs and the assumptions above, so treat it as a starting point. The sprint replaces the assumptions with your real run history.</p>
+</div>
+<noscript><p class="fdc-err">The calculator needs JavaScript. Without it, use the formulas below with your own numbers.</p></noscript>
+</div>
+<script id="bc-math">
+function burnCheck(i){
+  var n=function(x){return (x===''||x==null)?NaN:+x;};
+  var S=n(i.seats),P=n(i.plan),T=n(i.topoffs),B=n(i.bots),R=n(i.routines),D=n(i.runs),L=n(i.len);
+  var a1=n(i.aShare),a2=n(i.aPollT),a3=n(i.aEmpty),a4=n(i.aLongT),a5=n(i.aTrim),a6=n(i.aDup);
+  var all=[S,P,T,B,R,D,L,a1,a2,a3,a4,a5,a6];
+  if(all.some(function(x){return !isFinite(x)||x<0;})||a1>100||a3>100||a5>100||a6>100) return null;
+  var spend=S*P+T, runsMonth=R*D*30, minutesMonth=runsMonth*L, routineSpend=spend*a1/100;
+  var costPerRun=runsMonth>0?routineSpend/runsMonth:null;
+  var costPerHour=minutesMonth>0?routineSpend/(minutesMonth/60):null;
+  var flags=[];
+  var poll=0; if(R>0&&D>a2&&D>0){poll=routineSpend*(1-a2/D)*(a3/100);flags.push('poll');}
+  var rem1=routineSpend-poll;
+  var dup=0; if(S>=2&&R>=2*S){dup=rem1*(a6/100);flags.push('dup');}
+  var rem2=rem1-dup;
+  var reread=0; if(R>0&&L>=a4){reread=rem2*(a5/100);flags.push('reread');}
+  if(S>0&&P>0&&T>0.25*S*P) flags.push('topoff');
+  if(B>0&&S>0&&B>2*S) flags.push('sprawl');
+  if(R>0&&T>0) flags.push('fallback');
+  var waste=poll+dup+reread;
+  return {spend:spend,annual:spend*12,runsMonth:runsMonth,minutesMonth:minutesMonth,routineSpend:routineSpend,costPerRun:costPerRun,costPerHour:costPerHour,poll:poll,dup:dup,reread:reread,waste:waste,wastePct:spend>0?waste/spend*100:0,flags:flags};
+}
+if(typeof module!=='undefined'){module.exports={burnCheck:burnCheck};}
+</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var root=$('bc'); if(!root) return;
+  var ids={seats:'bc-seats',plan:'bc-plan',topoffs:'bc-topoffs',bots:'bc-bots',routines:'bc-routines',runs:'bc-runs',len:'bc-len',aShare:'bc-a-share',aPollT:'bc-a-pollt',aEmpty:'bc-a-empty',aLongT:'bc-a-longt',aTrim:'bc-a-trim',aDup:'bc-a-dup'};
+  var req=['seats','plan','topoffs','bots','routines','runs','len'];
+  var DEF={aShare:70,aPollT:12,aEmpty:50,aLongT:8,aTrim:30,aDup:15};
+  var EXAMPLE={seats:12,plan:200,topoffs:1100,bots:7,routines:19,runs:20,len:4};
+  function money(x){return x==null?'n/a':'$'+Math.round(x).toLocaleString('en-US');}
+  function money2(x){return x==null?'n/a':'$'+(x<10?x.toFixed(2):Math.round(x).toLocaleString('en-US'));}
+  function num(x){return Math.round(x).toLocaleString('en-US');}
+  var FL={
+    poll:['Likely polling instead of event triggers','Your routines run more often than the polling line, and timed polls pay for every run, even the ones that find nothing. <b>Fix:</b> trigger on the event (new mail, record change, webhook) where the tool allows it. Otherwise run a cheap check first and wake the agent only when something changed.'],
+    dup:['Likely duplicate runs','You have at least twice as many routines as seats, which usually means several people built the same digest or monitor. <b>Fix:</b> keep one shared routine per job with a named owner, deliver its output to everyone who needs it, and retire the copies.'],
+    reread:['Likely long re-reads of history','Long runs usually mean each run loads a big thread or document history before doing a small job. <b>Fix:</b> start runs from a short state file or summary, cap the history window, keep stable instructions first so caching can reuse them, and load only the tools and files the job needs.'],
+    topoff:['Top-offs are outrunning the plan','Top-offs are more than a quarter of your plan spend, so usage is growing faster than anyone is watching it. <b>Fix:</b> set budget alerts per seat or bot before buying more, and agree who may buy top-offs and when.'],
+    sprawl:['Bot sprawl','You run more than two bots per seat. Unowned bots tend to keep running long after anyone reads their output. <b>Fix:</b> give every bot an owner, and pause anything nobody has opened in 30 days.'],
+    fallback:['Scheduled workflows can stop when a seat runs dry','You buy top-offs and run scheduled routines, so a routine on one person\'s seat can stop when that seat runs out. <b>Fix:</b> name a backup owner for each critical routine, add a heartbeat check that alerts when a routine didn\'t run, and set up a low-budget mode.']
+  };
+  function vals(){var o={};for(var k in ids){o[k]=$(ids[k]).value;}return o;}
+  var sent=false,timer=null,last=null;
+  function bucket(x){return x<500?'<500':x<2000?'500-2k':x<5000?'2k-5k':x<15000?'5k-15k':'15k+';}
+  function run(){
+    var v=vals();
+    var empty=req.some(function(k){return v[k]==='';});
+    $('bc-empty').hidden=!empty;
+    $('bc-res').hidden=empty;
+    if(empty){$('bc-error').hidden=true;last=null;return;}
+    var r=burnCheck(v);
+    if(!r){$('bc-error').hidden=false;$('bc-res').hidden=true;last=null;return;}
+    $('bc-error').hidden=true; last={v:v,r:r};
+    $('bc-o-spend').textContent=money(r.spend);
+    $('bc-o-annual').textContent=money(r.annual);
+    $('bc-o-runs').textContent=num(r.runsMonth);
+    $('bc-o-hours').textContent=num(r.minutesMonth/60);
+    $('bc-o-cpr').textContent=money2(r.costPerRun);
+    $('bc-o-cph').textContent=money2(r.costPerHour);
+    $('bc-o-waste').textContent=money(r.waste);
+    $('bc-o-wpct').textContent=Math.round(r.wastePct)+'%';
+    $('bc-o-poll').textContent=money(r.poll);
+    $('bc-o-dup').textContent=money(r.dup);
+    $('bc-o-reread').textContent=money(r.reread);
+    $('bc-o-rspend').textContent=money(r.routineSpend);
+    var ul=$('bc-flags'); ul.innerHTML='';
+    if(!r.flags.length){var li=document.createElement('li');li.className='ok';li.innerHTML='<b>No obvious waste flags at these numbers.</b> That doesn\'t mean nothing is burning. Per-routine usage usually only shows up in the run history, which is what the audit hour looks at.';ul.appendChild(li);}
+    r.flags.forEach(function(f){var li=document.createElement('li');li.innerHTML='<b>'+FL[f][0]+'.</b> '+FL[f][1];ul.appendChild(li);});
+    clearTimeout(timer);
+    timer=setTimeout(function(){if(!sent&&window.posthog&&posthog.capture){sent=true;posthog.capture('burn_check_estimate',{spend_bucket:bucket(r.spend),reducible_bucket:bucket(r.waste),flags:r.flags.join(','),flag_count:r.flags.length});}},2000);
+  }
+  root.addEventListener('input',run);
+  $('bc-example').addEventListener('click',function(){for(var k in EXAMPLE){$(ids[k]).value=EXAMPLE[k];}run();});
+  $('bc-reset').addEventListener('click',function(){req.forEach(function(k){$(ids[k]).value='';});for(var k in DEF){$(ids[k]).value=DEF[k];}run();});
+  run();
+  var f=$('bc-optin');
+  if(f){f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var st=$('bc-optin-status');
+    if(!f.checkValidity()){f.reportValidity();return;}
+    if(last){var v=last.v,r=last.r;$('bc-estimate').value='seats='+v.seats+'; plan=$'+v.plan+'; topoffs=$'+v.topoffs+'; bots='+v.bots+'; routines='+v.routines+'; runs/day='+v.runs+'; run min='+v.len+' | spend='+money(r.spend)+'/mo; est. reducible='+money(r.waste)+'/mo; flags='+r.flags.join(',')+' | assumptions share='+v.aShare+' pollLine='+v.aPollT+' empty='+v.aEmpty+' longLine='+v.aLongT+' trim='+v.aTrim+' dup='+v.aDup;}
+    else{$('bc-estimate').value='(no estimate entered)';}
+    var btn=f.querySelector('button[type=submit]');btn.disabled=true;st.textContent='Sending…';
+    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()})
+     .then(function(res){if(!res.ok)throw new Error(res.status);st.textContent='Sent. Daniel will reply from daniel@agenthiveinc.com.';f.reset();if(window.posthog&&posthog.capture){posthog.capture('burn_check_optin',{has_estimate:!!last,has_company:false});}})
+     .catch(function(){st.textContent='That didn\'t send. Email daniel@agenthiveinc.com instead.';btn.disabled=false;});
+  });}
+})();
+</script>
+</details>
+
+<div class="fdc-cta">
+<h2>Turn the estimate into a cut list</h2>
+<p>The $2,500 sprint maps every bot and routine you run, shows where the usage really goes, fixes the worst of it in 5 business days, and leaves fallbacks for your scheduled workflows.</p>
+<div class="hero-actions">
+  <a class="btn btn-primary" href="/triage" data-ph-cta="triage" data-ph-from="burn-check-cta">Book the free 30-minute Architecture &amp; Spend Triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="btn btn-ghost" href="/sample-audit/" data-ph-cta="sample-audit" data-ph-from="burn-check-cta">See a sample report</a>
+</div>
+<p class="fdc-fine" style="margin-top:1rem">The sprint and retainer are invoiced after the call.</p>
+</div>
+
+<details class="fdc-math"><summary>The math, in plain words</summary>
+<ul>
+<li><strong>Monthly spend</strong> = seats × plan cost per seat + top-offs.</li>
+<li><strong>Routine runs per month</strong> = routines × runs per routine per day × 30. <strong>Run-hours</strong> = runs × average minutes ÷ 60.</li>
+<li><strong>Routine spend</strong> = monthly spend × the share of usage from routines (default 70%). <strong>Cost per run</strong> = routine spend ÷ runs per month.</li>
+<li><strong>Polling</strong> (only if runs per day are above the polling line, default 12) = routine spend × (1 − polling line ÷ runs per day) × the share of those runs that find nothing new (default 50%).</li>
+<li><strong>Duplicates</strong> (only if you have 2 or more seats and at least twice as many routines as seats) = what's left after the polling cut × the duplicate share (default 15%).</li>
+<li><strong>History re-reads</strong> (only if the average run is at or above the long-run line, default 8 minutes) = what's left after the polling and duplicate cuts × the trimmable share (default 30%).</li>
+<li><strong>Estimated reducible spend</strong> = polling + duplicates + re-reads. Each cut is taken from what's left after the one before, so nothing is counted twice.</li>
+</ul>
+<p class="fdc-fine">At your numbers, routine spend is <output id="bc-o-rspend">–</output> a month. Top-offs, bot sprawl and fallback risk are flagged but not given a dollar figure.</p>
+
+</details>
+<h2>Want Daniel to look at your numbers?</h2>
+<p>Optional. Only if you want a reply about this estimate. We use your email to answer you and nothing else. No list, no newsletter.</p>
+<form action='/burn-check/' class='fdc-card fdc-form' id='bc-optin' method='POST' name='burn-check'>
+<input type="hidden" name="form-name" value="burn-check">
+<input type="hidden" name="estimate" id="bc-estimate" value="">
+<p class="fdc-hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<label for="bc-email">Work email</label>
+<input id="bc-email" name="email" type="email" autocomplete="email" required>
+<label for="bc-company">Company (optional)</label>
+<input id="bc-company" name="company" type="text" autocomplete="organization">
+<label for="bc-note">Anything we should know? (optional)</label>
+<textarea id="bc-note" name="note" rows="3"></textarea>
+<label class="chk" for="bc-consent"><input id="bc-consent" name="consent" type="checkbox" value="yes" required> <span>Send my email and the numbers above to First Deploy so Daniel can reply about this estimate.</span></label>
+<button class="btn btn-primary" type="submit">Send my numbers</button>
+<p id="bc-optin-status" class="fdc-fine" role="status" aria-live="polite"></p>
+</form>
+
+<h2>Questions</h2>
+<div class="faq-list">
+  <details class="qa"><summary>Is my data sent anywhere?</summary><p>No. The calculator runs in your browser. We record an anonymous event with rough ranges (for example "$2k–5k a month") and which flags showed, so we can see the tool is used. Your email and exact numbers are only sent if you fill in the optional form and tick the box.</p></details>
+  <details class="qa"><summary>Where do the default assumptions come from?</summary><p>They're our working assumptions for a first pass, not published benchmarks. Every one is editable, and the math above shows exactly how each is used.</p></details>
+  <details class="qa"><summary>Why does polling waste usage?</summary><p>A routine that checks every few minutes pays for each check, even when nothing changed. Triggering on the event itself (a new email, a changed record, a webhook) means the agent only runs when there's work.</p></details>
+  <details class="qa"><summary>What is a history re-read?</summary><p>When a bot works inside one long thread, each run can load the whole history before doing a small job. As the thread grows, every run costs more. Starting from a short summary or state file keeps runs small.</p></details>
+  <details class="qa"><summary>What does the sprint add?</summary><p>Your real numbers instead of assumptions: a map of every bot and routine, where usage goes, a ranked cut list and fallbacks for scheduled workflows. See the <a href="/sample-audit/">sample report</a>.</p></details>
+</div>
+<p>More: <a href="/">First Deploy home</a>, <a href="/#pay">pricing</a>, <a href="/sample-audit/">sample sprint report</a>. Questions? Call the AI front desk demo at <a href="tel:+13203356186">(320) 335-6186</a>.</p>
+<p class="fdc-fine">Related: <a href="/ai-agent-usage-audit/">what an AI agent usage audit covers</a>, <a href="/scheduled-ai-workflow-fallback/">fallbacks for scheduled AI workflows</a>, <a href="/ai-usage-top-offs/">AI usage top-offs</a>, <a href="/ai-agent-context-bloat/">context bloat</a>, <a href="/ai-routine-drift-and-loops/">routine drift and loops</a>.</p>
+
+    </article>
+  </section>
+</main>
+<footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+<script src="/assets/buy-link-helper.js" defer></script>
+</body>
+</html>
