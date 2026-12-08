@@ -202,7 +202,7 @@
         el("p", { text: "Want your prototype faster? Grab a 30-minute triage slot below to walk through your workflow with our lead engineer so we nail the edge cases on the first pass." }),
         iframe,
         done,
-        el("p", { text: "In a rush? Skip the call\u2014we'll email your prototype link within 48 hours." })
+        el("p", { text: "In a rush? Skip the call\u2014we'll email your prototype link as soon as it's ready." })
       ]));
       try { window.scrollTo(0, 0); } catch (e) {}
     }

@@ -64,8 +64,8 @@
 
     // 2026-12-01 identity stitch + 2026-12-02 intent-click fix. ONE capture-phase click handler (bound once, so nothing double-fires):
     //  1) same-site /go/* and /triage links: set a 2-minute /go cookie ph_stitch=<distinct_id>|<session_id>|<click_id>, so the
-    //     server go_click / triage_click joins this page's $pageview session (ids never ride in the redirect URL); plain /triage
-    //     links are routed through the tracked /go/triage hop and every /go link gets ?from=.
+    //     server go_click / triage_click joins this page's $pageview session (ids never ride in the redirect URL);
+    //     every /go link gets ?from=. Plain /triage links are NOT rewritten (2026-12-08): they open the on-site /triage page.
     //  2) client-side go_click (triage_click for triage) for those links and for same-site /send-your-bill links, sent over
     //     sendBeacon BEFORE navigation with { cta, from, source: "client", click_id }. The server /go capture stays and is
     //     tagged source: "server" with the same click_id (client_click_id), so the pair of one click is easy to dedupe.
@@ -79,11 +79,12 @@
           if (!a || !window.posthog || !posthog.__loaded) return;
           var u = new URL(a.href, location.href);
           if (u.host !== location.host) return;
-          // 2026-12-07: /triage is the prototype page now; only old plain-triage links hop through /go/triage.
-          if (/^\/triage\/?$/.test(u.pathname) && a.getAttribute("data-ph-cta") !== "prototype" && !/^\/triage\/?$/.test(location.pathname)) u.pathname = "/go/triage";
+          // 2026-12-08: plain same-site /triage links now open the on-site /triage scope page (no /go/triage hop to the calendar).
+          // They still log a client-side triage_click below; the link itself is never rewritten.
           var go = u.pathname.match(/^\/go\/([a-z0-9-]+)\/?$/i);
+          var triagePage = /^\/triage\/?$/.test(u.pathname) && !/^\/triage\/?$/.test(location.pathname);
           var bill = /^\/send-your-bill\/?$/.test(u.pathname) && !/^\/send-your-bill\/?$/.test(location.pathname);
-          if (!go && !bill) return;
+          if (!go && !bill && !triagePage) return;
           var from = u.searchParams.get("from") || a.getAttribute("data-ph-from") || (location.pathname.replace(/^\/+|\/+$/g, "").replace(/\//g, "-") || "home");
           var did = posthog.get_distinct_id && posthog.get_distinct_id();
           var ssid = posthog.get_session_id && posthog.get_session_id();
@@ -98,9 +99,9 @@
           var now = Date.now();
           if (key === lastIntentKey && now - lastIntentAt < 1000) return;
           lastIntentKey = key; lastIntentAt = now;
-          posthog.capture(go && /^triage$/i.test(go[1]) ? "triage_click" : "go_click", {
-            cta: a.getAttribute("data-ph-cta") || (go ? go[1].toLowerCase() : "send-your-bill"),
-            slug: go ? go[1].toLowerCase() : "send-your-bill",
+          posthog.capture((go && /^triage$/i.test(go[1])) || triagePage ? "triage_click" : "go_click", {
+            cta: a.getAttribute("data-ph-cta") || (go ? go[1].toLowerCase() : triagePage ? "triage" : "send-your-bill"),
+            slug: go ? go[1].toLowerCase() : triagePage ? "triage" : "send-your-bill",
             from: from,
             source: "client",
             via: "client_cta",
