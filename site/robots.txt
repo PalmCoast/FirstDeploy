@@ -94,6 +94,19 @@ Disallow: /go/
 Disallow: /go-stats
 Disallow: /.netlify/functions/
 
+User-agent: meta-externalagent
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+User-agent: meta-webindexer
+Allow: /
+Disallow: /go/
+Disallow: /go-stats
+Disallow: /.netlify/functions/
+
+# xAI (Grok) publishes no crawler user-agent token as of 2026-12-08; covered by the * group below.
 User-agent: *
 Allow: /
 Disallow: /go/
@@ -101,3 +114,4 @@ Disallow: /go-stats
 Disallow: /.netlify/functions/
 
 Sitemap: https://firstdeploy.ai/sitemap-index.xml
+Sitemap: https://firstdeploy.ai/sitemap.xml

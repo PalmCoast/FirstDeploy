@@ -12,9 +12,210 @@
 - Send Your AI Bill (start here, the main homepage button): $0. Send a redacted AI bill under a mutual NDA and get a written cost read and teardown video. Deleted within 7 days of delivery. https://firstdeploy.ai/send-your-bill/
 - Agent Audit & Stabilization Sprint: $2,500 fixed price, delivered in 5 business days. We inventory every agent, routine, seat and API key, fix loops, drift, redundant runs and model routing in your accounts, set spend caps and alerts, and hand back a written report with before and after spend. https://firstdeploy.ai/consult
 - Fractional AI Ops Retainer: $3,500/mo. Active monitoring of agent spend and failures, a response within 1 business day, a monthly spend and reliability report, and async help. Month to month. https://agenthiveinc.com/concierge
-- The triage is free. The sprint and the retainer are invoiced after the triage call. No self-serve checkout.
+- The triage is free. The sprint and the retainer are invoiced after the triage call. The five fixed-price offers below have self-serve checkout.
 - Also: Agent Audit & Stabilization Sprint, go-live work for B2B AI vendors whose deals stall after the signature. Start with the free 30-minute Architecture & Spend Triage, or the $2,500 Agent Audit & Stabilization Sprint. https://firstdeploy.ai/consult
 - Also: Freight Ops AI Agent, a $2,500 two-week proof of a custom AI agent on one freight workflow for brokerages and 3PLs, scoped per brokerage. No promised results; every agent action is logged. https://firstdeploy.ai/freight-ops-ai-agent/
+
+
+## Fixed-price offers (self-serve checkout on Whop, no form first)
+- AI Agent Security Audit: $199 one-time. A $199 fixed-price configuration review of your AI agents: a written report scoring 8 risks, a prioritized fix list and a 30-minute walkthrough call. Details: https://firstdeploy.ai/offers/ai-agent-security-audit/ Buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- AI Spend Cut Audit: $149 one-time. A $149 fixed-price audit of your AI usage: where tokens go by job or tool, the 5 biggest cuts ranked with steps, and an estimated monthly saving for each. Details: https://firstdeploy.ai/offers/ai-spend-cut-audit/ Buy: https://whop.com/agenthive/ai-spend-cut-audit-find-where-your-tokens-burn/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- Done-For-You AI Agent Setup: $499 one-time. $499 fixed price: we build, test and hand over one working AI agent for one repetitive job, on the tools you already use, with a one-page guide. Details: https://firstdeploy.ai/offers/done-for-you-ai-agent-setup/ Buy: https://whop.com/agenthive/done-for-you-ai-agent-setup-one-workflow/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- Local Business AI Video Ad Pack: $299 one-time. $299 fixed price: 3 vertical video ads of 10 to 15 seconds for a local service business, with scripts, captions and 1 round of changes. Details: https://firstdeploy.ai/offers/local-business-ai-video-ad-pack/ Buy: https://whop.com/agenthive/local-business-ai-video-ad-pack-3-vertical-ads/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- AI Agent Security Skill Pack: $29 one-time. $29: a plain-markdown security skill file plus a one-page review checklist for LLM apps, RAG systems, MCP tools and multi-agent workflows. Details: https://firstdeploy.ai/offers/ai-agent-security-skill-pack/ Buy: https://whop.com/agenthive/ai-agent-security-skill-pack/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- All offers: https://firstdeploy.ai/offers/ . Free 30-minute triage call: https://firstdeploy.ai/triage
+
+## Buyer answers (AI agent security, cost and setup)
+- [How do I fix Supabase row level security (RLS) in a Lovable app?](https://firstdeploy.ai/questions/fix-lovable-supabase-rls-security/): Turn on row level security for every table, write per-user policies with auth.uid(), and keep the service_role key out of the browser. Step-by-step fix. Matching offer: AI Agent Security Audit ($199).
+- [Why does my AI agent keep hallucinating or looping, and how do I stop it?](https://firstdeploy.ai/questions/ai-agent-hallucinating-or-looping/): Agents hallucinate when they answer without grounding and loop when nothing ends the run. Cap steps, ground answers, validate outputs and test on real examples. Matching offer: Done-For-You AI Agent Setup ($499).
+- [Why is my OpenAI API bill so high, and how do I lower it?](https://firstdeploy.ai/questions/openai-api-bill-too-high/): High OpenAI bills usually come from repeated runs, long resent context and using a large model for small jobs. Find the cause by project, then cap and cut it. Matching offer: AI Spend Cut Audit ($149).
+- [How much does an AI agent security audit cost?](https://firstdeploy.ai/questions/ai-agent-security-audit-cost/): Our AI agent security audit is a fixed $199 configuration review: written report, fix list and walkthrough call. What it covers vs a pen test. Matching offer: AI Agent Security Audit ($199).
+- [How do I back up my Lovable app and remove a collaborator's access?](https://firstdeploy.ai/questions/back-up-lovable-app-remove-collaborator/): Back up first with GitHub sync or Download codebase, then remove the person in Workspace settings, People. Then rotate any keys they could see. Matching offer: AI Agent Security Audit ($199).
+- [How do I cut token spend on AI agents?](https://firstdeploy.ai/questions/cut-token-spend-ai-agents/): Most agent token spend comes from repeat runs, resent context and oversized models. Measure per job, then cut frequency, context and model size. Matching offer: AI Spend Cut Audit ($149).
+- [How do I secure an AI agent's API keys and permissions?](https://firstdeploy.ai/questions/secure-ai-agent-api-keys-permissions/): Keep keys server-side in a secret store, give each agent its own scoped key, grant only the tools it needs, and require approval for risky actions. Matching offer: AI Agent Security Skill Pack ($29).
+- [How can a local business get cheap short video ads?](https://firstdeploy.ai/questions/cheap-short-video-ads-local-business/): Make short vertical ads: one service, a hook in the first seconds, your phone number on screen and captions. Or get 3 AI-made ads for a fixed $299. Matching offer: Local Business AI Video Ad Pack ($299).
+
+## Buyer answers, full text
+
+### How do I fix Supabase row level security (RLS) in a Lovable app?
+URL: https://firstdeploy.ai/questions/fix-lovable-supabase-rls-security/
+
+Turn on row level security (RLS) for every table your app reads or writes, then add policies so each signed-in user can only reach their own rows, usually with a check like (select auth.uid()) = user_id. A Lovable app talks to Supabase from the browser with the public anon (publishable) key, so RLS is the only thing standing between that key and your data.
+
+Never put the service_role (secret) key in frontend code. It bypasses RLS completely.
+
+Steps:
+1. List every table. In the Supabase dashboard, open the Table Editor and note each table in the public schema. Any table without RLS is readable and writable by anyone holding your anon key.
+2. Enable RLS on each table. Run alter table public.your_table enable row level security; for every table. With RLS on and no policies, the anon key gets no rows, which is the safe default.
+3. Add per-user policies. Write separate policies for select, insert, update and delete, scoped to the authenticated role, for example using ((select auth.uid()) = user_id). For insert and update, add a matching with check so users cannot write rows for someone else.
+4. Keep secret keys server-side. The anon or publishable key is meant to be public. The service_role or secret key is not. If it ever shipped in your frontend or a public repo, rotate it in Supabase and move any code that needs it to a server-side function.
+5. Re-check with the advisor and a test user. Run the Security Advisor in the Supabase dashboard, then sign in as a test user and confirm you cannot read or change another user's rows.
+
+Q: Is the Supabase anon key safe to expose in a Lovable app?
+A: Yes, the anon or publishable key is designed to be public, but only when row level security is enabled on every table with policies that limit each user to their own rows.
+
+Q: What happens if RLS is off on a Supabase table?
+A: Anyone with your anon key can read and change that table through the Supabase API, because nothing checks who is asking.
+
+Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### Why does my AI agent keep hallucinating or looping, and how do I stop it?
+URL: https://firstdeploy.ai/questions/ai-agent-hallucinating-or-looping/
+
+An AI agent usually hallucinates when it is asked to answer without the facts in front of it, and loops when nothing tells it the job is done or stops it after a set number of steps. The fix is structural: give it the source data, make it return a checked format, cap its steps and tool calls, and test it on real examples before it runs alone.
+
+Swapping to a bigger model rarely fixes either problem on its own.
+
+Steps:
+1. Cap every run. Set a hard limit on steps, tool calls and run time, and stop the run with a clear error when it is hit. A loop then costs a few calls, not a day of tokens.
+2. Define done. Write the exit condition into the instructions and the code: what output ends the task, and what the agent should do when it cannot finish (stop and ask, not retry forever).
+3. Ground the answers. Put the records, documents or search results the agent needs into the prompt, and tell it to say it does not know when the answer is not there. Ask it to quote or cite the source it used.
+4. Validate the output. Require structured output against a schema and reject anything that fails, instead of passing free text to the next step.
+5. Handle tool errors. Return tool errors to the agent in plain words and limit retries. Many loops are an agent retrying a call that will never succeed.
+6. Test on real examples. Keep a small set of real inputs with known correct outputs and run it after every prompt or model change, before the agent touches live work.
+
+Q: Will a better model stop my agent from looping?
+A: Usually not on its own. Loops come from missing stop conditions and unhandled tool errors, so step caps and a clear definition of done matter more than the model.
+
+Q: How do I reduce AI agent hallucinations?
+A: Give the agent the source data it needs, tell it to say when the answer is not there, require structured output you can validate, and test it on real examples with known answers.
+
+Matching offer: Done-For-You AI Agent Setup, $499: https://firstdeploy.ai/offers/done-for-you-ai-agent-setup/ (buy: https://whop.com/agenthive/done-for-you-ai-agent-setup-one-workflow/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### Why is my OpenAI API bill so high, and how do I lower it?
+URL: https://firstdeploy.ai/questions/openai-api-bill-too-high/
+
+A high OpenAI API bill usually comes from a few jobs: agents or scheduled routines that run more often than needed, long prompts and history resent on every call, and a large model used for small tasks. Split usage by project or API key to find which job is burning tokens, then fix that job first.
+
+Set a project spend limit so a runaway job cannot keep spending while you fix it.
+
+Steps:
+1. Find the job that burns. In the OpenAI usage dashboard, group spend by project and API key. Give each agent or routine its own project or key if they share one, so the next bill shows which job costs what.
+2. Cap the damage. In Project settings, under Limits, set a monthly spend limit and turn on Enforce a hard limit. Requests then fail with a 429 error once the limit is reached instead of spending on.
+3. Cut repeat runs. Check how often each routine runs and whether it re-checks work that has not changed. Lowering the frequency or skipping unchanged inputs is often the biggest single cut.
+4. Shrink the context. Trim long chat history and resent documents. Keep the stable part of the prompt (instructions, tool definitions) at the start so prompt caching can reuse it; OpenAI applies caching automatically on supported models once the shared prefix is long enough.
+5. Right-size the model. Use a smaller model for classification, extraction and routing, and keep the large model for the hard steps.
+6. Batch what can wait. Jobs that do not need an instant answer can go through the Batch API, which OpenAI prices at 50% of the standard rate with results within 24 hours.
+
+Q: How do I stop my OpenAI API bill from going over budget?
+A: Set a monthly spend limit in Project settings under Limits and turn on Enforce a hard limit. Requests return a 429 error once the project reaches the limit.
+
+Q: Does the OpenAI Batch API cost less?
+A: Yes. OpenAI prices Batch API requests at a 50% discount compared with standard synchronous requests, with results returned within 24 hours.
+
+Matching offer: AI Spend Cut Audit, $149: https://firstdeploy.ai/offers/ai-spend-cut-audit/ (buy: https://whop.com/agenthive/ai-spend-cut-audit-find-where-your-tokens-burn/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### How much does an AI agent security audit cost?
+URL: https://firstdeploy.ai/questions/ai-agent-security-audit-cost/
+
+Our AI Agent Security Audit costs a fixed $199. For that you get a written report scoring your agent setup on 8 risks, a prioritized fix list and a 30-minute walkthrough call, delivered within 5 business days.
+
+Prices elsewhere vary with scope: a configuration review of how your agents are set up costs far less than a full penetration test, which is a separate, larger engagement.
+
+Steps:
+1. Decide what you need. A configuration review checks how agents are set up: what they can reach, which keys they hold, and what stops a bad action. A penetration test actively attacks a system. Most small teams running agents need the review first.
+2. List your agents and tools. Write down each agent, the tools and MCP servers it can call, and the permissions it holds. This is what any reviewer will ask for. Do not send passwords or keys.
+3. Check the 8 risks. Prompt injection, over-broad tool permissions, secrets handling, plugin and MCP supply chain, logging, approval gates, data leaks and a kill switch. Our report scores each one.
+4. Fix worst first. Start with anything that lets untrusted text trigger a tool with write access, then keys and permissions, then logging and a way to shut an agent off.
+
+Q: How much does an AI agent security audit cost at First Deploy?
+A: $199, fixed. It includes a written report scoring 8 risks, a prioritized fix list and a 30-minute walkthrough call, delivered within 5 business days.
+
+Q: Is an AI agent security audit the same as a penetration test?
+A: No. Our audit is a configuration review of how your agents are set up. A penetration test actively attacks your systems and is a separate, larger engagement.
+
+Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### How do I back up my Lovable app and remove a collaborator's access?
+URL: https://firstdeploy.ai/questions/back-up-lovable-app-remove-collaborator/
+
+Back up first: connect the project to GitHub (Lovable creates a private repository and keeps it in sync), or download the codebase from More, Developer, Git. Then open Workspace settings, People, click the three-dot menu on that person's row and choose Remove member; their workspace and project access ends immediately.
+
+Removing someone does not change keys they may have seen, so rotate those next.
+
+Steps:
+1. Make a copy you control. In the project, go to More, Developer, Git and connect GitHub. Lovable creates a new private repository and syncs changes both ways. On paid plans you can also use Download codebase from the same screen or the Code editor.
+2. Remove the person. Open Workspace settings, then People. Find the person (the Collaborators tab lists outside collaborators), click the three-dot menu and choose Remove member. For owners, admins and editors, Lovable asks who should receive the projects they owned.
+3. Check other places they had access. Remove them from the GitHub repository, your Supabase project and any hosting or domain accounts they were added to.
+4. Rotate secrets they could see. Rotate API keys, the Supabase service_role or secret key, and any tokens stored in the project. Then update the app's secrets with the new values.
+5. Confirm the app still works. Publish, sign in as a test user and run the main flows before you call it done.
+
+Q: Does removing a Lovable collaborator delete my project?
+A: No. Collaborators never own projects, so removing one only revokes their access. Removing an owner, admin or editor transfers the projects they owned to a member you choose.
+
+Q: How do I back up a Lovable project?
+A: Connect the project to GitHub from More, Developer, Git, which creates a private repository that stays in sync, or download the codebase from the same screen on paid plans.
+
+Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### How do I cut token spend on AI agents?
+URL: https://firstdeploy.ai/questions/cut-token-spend-ai-agents/
+
+Measure spend per agent or job first, then cut in this order: runs that repeat without new input, context that is resent on every call, and large models used for small steps. Those three usually account for most agent token waste, and each can be fixed without making the agent worse.
+
+Put a spend cap on each project or key while you work so one runaway agent cannot undo the savings.
+
+Steps:
+1. Tag spend by job. Give each agent or routine its own project, workspace or API key so usage reports show cost per job.
+2. Remove repeat runs. Lower schedules that run more often than the data changes, and skip runs when inputs have not changed.
+3. Trim context. Summarize long histories, stop resending whole documents, and keep stable instructions at the start of the prompt so provider prompt caching can reuse them.
+4. Route by difficulty. Send simple steps such as classification and extraction to a smaller model and keep the large model for reasoning-heavy steps.
+5. Stop loops. Cap steps and tool calls per run so a stuck agent ends quickly.
+6. Cap and review. Set spend limits per project or key and review the top 5 jobs by cost each month.
+
+Q: What uses the most tokens in an AI agent?
+A: Usually repeated runs, long context resent on every call, and multi-step loops. Measuring cost per job shows which one applies to you.
+
+Q: Does prompt caching reduce agent costs?
+A: It can. Providers discount input tokens that reuse a cached prompt prefix, so keeping stable instructions at the start of the prompt lowers the cost of agents that re-read the same context.
+
+Matching offer: AI Spend Cut Audit, $149: https://firstdeploy.ai/offers/ai-spend-cut-audit/ (buy: https://whop.com/agenthive/ai-spend-cut-audit-find-where-your-tokens-burn/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### How do I secure an AI agent's API keys and permissions?
+URL: https://firstdeploy.ai/questions/secure-ai-agent-api-keys-permissions/
+
+Keep every key out of prompts and client code, store it server-side in a secret store or environment variable, and give each agent its own key with only the access that agent needs. Then limit which tools the agent may call, require a person to approve anything destructive or costly, and log every tool call so you can see and stop misuse.
+
+Treat any text the agent reads from email, web pages or documents as untrusted, because it can contain instructions.
+
+Steps:
+1. One key per agent. Issue a separate key for each agent or project so you can limit, monitor and revoke one without breaking the others. Where the provider supports it, set a spend limit on the key.
+2. Store keys server-side. Keep keys in a secret manager or server environment variables. Never paste them into prompts, chat, frontend code or a public repo. Rotate any key that was exposed.
+3. Least privilege for tools. List each tool and MCP server the agent can call and remove what it does not need. Prefer read-only access, and scope write access to the smallest set of records.
+4. Approval gates. Require human approval before sending email, moving money, deleting data or changing permissions.
+5. Treat inputs as untrusted. Content the agent reads can carry prompt injection. Do not let that text directly trigger tools with write access.
+6. Log and keep a kill switch. Log every tool call with its inputs, and keep one switch that revokes the agent's keys or turns it off.
+
+Q: Should an AI agent share one API key with other agents?
+A: No. Give each agent or project its own key so you can scope, monitor, limit and revoke it on its own.
+
+Q: What is the biggest permission risk for AI agents?
+A: Untrusted text, such as an email or web page, steering an agent that has write access to tools. Keep write access narrow and require approval for risky actions.
+
+Matching offer: AI Agent Security Skill Pack, $29: https://firstdeploy.ai/offers/ai-agent-security-skill-pack/ (buy: https://whop.com/agenthive/ai-agent-security-skill-pack/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+
+### How can a local business get cheap short video ads?
+URL: https://firstdeploy.ai/questions/cheap-short-video-ads-local-business/
+
+Keep it short and vertical: 10 to 15 second 9:16 videos that promote one service, open with a hook in the first seconds, show your phone number on screen and include captions so they work with the sound off. You can shoot them on a phone yourself, or get 3 AI-made ads with scripts and captions from us for a fixed $299.
+
+Either way, write the script before you film or generate anything.
+
+Steps:
+1. Pick one service. Choose the one job you most want calls for. One ad, one service, one call to action.
+2. Write three hooks. Open each ad with a different first line, such as a problem, a season or a local reference. Test which one brings calls.
+3. Show the number. Put your phone number and service area on screen and in the caption.
+4. Add captions. Burn captions into the video so it works with the sound off.
+5. Export vertical. Export at 9:16 so the same file fits Reels, TikTok, YouTube Shorts and Facebook.
+6. Track calls. Use a separate number or ask callers where they saw you, so you know which ad works.
+
+Q: How long should a local business video ad be?
+A: Short. 10 to 15 seconds is enough for one hook, one service and a phone number, and it fits Reels, TikTok and YouTube Shorts.
+
+Q: Does First Deploy run the ads?
+A: No. The $299 pack gives you 3 finished vertical ads with scripts and captions. You post or run them yourself.
+
+Matching offer: Local Business AI Video Ad Pack, $299: https://firstdeploy.ai/offers/local-business-ai-video-ad-pack/ (buy: https://whop.com/agenthive/local-business-ai-video-ad-pack-3-vertical-ads/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ## Credentials (each links to its verify or badge page)
 - Google Cloud: 11 agent and AI skill badges earned by Daniel Graham on November 30, 2026 (Agent Fundamentals, Enterprise Agents and Use Cases, Secure Enterprise AI Agents, Build Your First Agent with ADK, Optimize Agent Behavior, Manage Agent Memory and State, Google Cloud Agent Governance and Security, Build Agent Skills with Google, Introduction to Generative AI, Introduction to Large Language Models, Responsible AI). Public profile: https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825
