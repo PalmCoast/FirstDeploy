@@ -606,3 +606,32 @@ branding.
   here. Signature verification is unit-tested; preview probes (bad
   signature → 400, checkout validation) are in the PR comment. A true
   E2E needs test-mode keys on the preview (see PR comment steps).
+
+### Round-10 preview probes (PR branch preview, 2026-12-10)
+Preview: https://6b1a0003709ed63a6e2fad76--first-deploy-ai.netlify.app/
+(deploy-preview of cursor/deploy-2min-engine-beff @ 400a98c, ready).
+
+- Landing: GET /deploy/ 200 with og:image + plan buttons; GET
+  /deploy/og-deploy.png 200 image/png. Preview responses carry Netlify's
+  automatic deploy-preview `X-Robots-Tag: noindex` on every path (platform
+  behavior; production does not get it, and prod /deploy/ stays indexable
+  via the updated site/_headers).
+- Webhook: POST /api/stripe/webhook with a forged signature → 400
+  "Bad signature" (verification live; STRIPE_WEBHOOK_SECRET is set on the
+  preview).
+- Checkout validation: bad plan → 400 bad_plan; Keep It without kit →
+  400 kit_required; Keep It with unknown kit → 404 kit_not_found.
+- Agency checkout: POST created a real Checkout session server-side
+  (cs_live_…; the preview env currently holds the LIVE key — the URL was
+  never opened, per instructions, and the unpaid session expires in 24h).
+  GET /api/deploy/checkout-status read it back server-side: paid=false,
+  plan=agency, accountId set. GET /api/deploy/download/:kitId with that
+  unpaid session → 403 payment_required.
+- Still blocked: a true paid E2E. Because the preview holds live keys,
+  do NOT complete a real-card checkout against the preview. For a safe
+  E2E, set Deploy-Preview-scoped test-mode values in Netlify
+  (STRIPE_SECRET_KEY test key, STRIPE_PRICE_DEPLOY_* test prices,
+  test-mode webhook secret for the preview endpoint) and pay with Stripe
+  test card 4242…; expect kit paid=true, PostHog `paid`, delivery email.
+  PR #38 was merged by Daniel at 01:17Z (round 9); round 10 ships as PR
+  #39 from the same branch. Agent did not merge.
