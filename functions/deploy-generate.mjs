@@ -3,8 +3,8 @@ var getString = (input) => typeof input === "string" ? input : JSON.stringify(in
 var base64Decode = globalThis.Buffer ? (input) => Buffer.from(input, "base64").toString() : (input) => atob(input);
 var base64Encode = globalThis.Buffer ? (input) => Buffer.from(getString(input)).toString("base64") : (input) => btoa(getString(input));
 var getEnvironment = () => {
-  const { Deno, Netlify, process: process2 } = globalThis;
-  return Netlify?.env ?? Deno?.env ?? {
+  const { Deno, Netlify: Netlify2, process: process2 } = globalThis;
+  return Netlify2?.env ?? Deno?.env ?? {
     delete: (key) => delete process2?.env[key],
     get: (key) => process2?.env[key],
     has: (key) => Boolean(process2?.env[key]),
@@ -2888,40 +2888,108 @@ function assembleKit({ facts, crawl, llmRaw = null, llmError = null, model = nul
 // functions-src/deploy/llm.mjs
 var DEFAULT_XAI_MODEL = "grok-4.3";
 var DEFAULT_XAI_BASE = "https://api.x.ai/v1";
+var GENERATE_TIMEOUT_MS = 45e3;
+function readEnv(env, key) {
+  if (env && env !== process.env) return env[key] ? String(env[key]) : "";
+  try {
+    if (typeof Netlify !== "undefined" && typeof Netlify.env?.get === "function") {
+      const fromPlatform = Netlify.env.get(key);
+      if (fromPlatform) return String(fromPlatform);
+    }
+  } catch {
+  }
+  return process.env[key] ? String(process.env[key]) : "";
+}
 function xaiConfig(env = process.env) {
-  const model = env.XAI_MODEL || DEFAULT_XAI_MODEL;
+  const model = readEnv(env, "XAI_MODEL") || DEFAULT_XAI_MODEL;
   return {
-    apiKey: env.XAI_API_KEY || "",
+    apiKey: readEnv(env, "XAI_API_KEY"),
     model,
-    generateModel: env.XAI_GENERATE_MODEL || model,
-    baseUrl: (env.XAI_BASE_URL || DEFAULT_XAI_BASE).replace(/\/$/, "")
+    generateModel: readEnv(env, "XAI_GENERATE_MODEL") || model,
+    baseUrl: (readEnv(env, "XAI_BASE_URL") || DEFAULT_XAI_BASE).replace(/\/$/, "")
   };
 }
-async function xaiChat({ apiKey, baseUrl, model, messages, maxTokens = 2600, timeoutMs = 6e4, fetchImpl = fetch }) {
+function extractContent(body) {
+  const message = body?.choices?.[0]?.message;
+  const content = message?.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content.map((part) => typeof part === "string" ? part : part?.text || "").join("");
+  }
+  return "";
+}
+async function postChat({
+  providerLabel,
+  errorName,
+  apiKey,
+  baseUrl,
+  model,
+  messages,
+  maxTokens,
+  timeoutMs,
+  temperature = 0.2,
+  jsonObject = false,
+  fetchImpl = fetch
+}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const started = Date.now();
   try {
+    const payload = { model, messages, temperature, max_tokens: maxTokens };
+    if (jsonObject) payload.response_format = { type: "json_object" };
     const res = await fetchImpl(`${baseUrl}/chat/completions`, {
       method: "POST",
       signal: ctrl.signal,
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0.2,
-        max_tokens: maxTokens,
-        response_format: { type: "json_object" }
-      })
+      body: JSON.stringify(payload)
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`xAI ${res.status}: ${String(body?.error?.message || res.statusText || "error").slice(0, 160)}`);
-    return { content: body?.choices?.[0]?.message?.content || "", usage: body?.usage || null };
+    const latencyMs = Date.now() - started;
+    if (!res.ok) {
+      const detail = String(body?.error?.message || res.statusText || "error").slice(0, 160);
+      const err = new Error(`${errorName} ${res.status}: ${detail}`);
+      err.status = res.status;
+      err.latencyMs = latencyMs;
+      err.provider = providerLabel;
+      throw err;
+    }
+    const message = body?.choices?.[0]?.message || {};
+    return {
+      content: extractContent(body),
+      usage: body?.usage || null,
+      latencyMs,
+      provider: providerLabel,
+      model,
+      finishReason: body?.choices?.[0]?.finish_reason || "",
+      messageKeys: Object.keys(message).join(",") || "none"
+    };
   } catch (e) {
-    if (ctrl.signal.aborted) throw new Error(`xAI request timed out after ${timeoutMs}ms`);
+    if (ctrl.signal.aborted || e?.name === "AbortError") {
+      const err = new Error(`${errorName} request timed out after ${timeoutMs}ms`);
+      err.timedOut = true;
+      err.provider = providerLabel;
+      err.latencyMs = Date.now() - started;
+      throw err;
+    }
     throw e;
   } finally {
     clearTimeout(timer);
   }
+}
+async function xaiChat({ apiKey, baseUrl, model, messages, maxTokens = 2600, timeoutMs = 6e4, fetchImpl = fetch }) {
+  const result = await postChat({
+    providerLabel: "xai",
+    errorName: "xAI",
+    apiKey,
+    baseUrl,
+    model,
+    messages,
+    maxTokens,
+    timeoutMs,
+    jsonObject: true,
+    fetchImpl
+  });
+  return { content: result.content, usage: result.usage };
 }
 function parseJsonObject(text) {
   const cleaned = String(text || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
@@ -2951,7 +3019,6 @@ var KIT_SCHEMA_HINT = `Return ONLY a JSON object with this shape:
   "faqs": [{"q": string, "a": string, "sourceUrl": string}],
   "demoQuestions": [string, string, string]
 }`;
-var GENERATE_TIMEOUT_MS = 45e3;
 async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch, timeoutMs = GENERATE_TIMEOUT_MS }) {
   if (!cfg?.apiKey) throw new Error("XAI_API_KEY not set");
   const model = cfg.generateModel || cfg.model;

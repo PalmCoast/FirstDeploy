@@ -4,7 +4,7 @@
 // off-topic questions and offers to take a message when unsure.
 import { getStore } from "@netlify/blobs";
 import { CAPS, DeployError, answerChatDeterministic, clientIp, rateLimit } from "./deploy/shared.mjs";
-import { answerWithLlm, xaiConfig } from "./deploy/llm.mjs";
+import { answerWithLlm, redactSecrets, xaiConfig } from "./deploy/llm.mjs";
 
 const JSON_H = {
   "content-type": "application/json; charset=utf-8",
@@ -50,7 +50,7 @@ export default async (req, context) => {
         return Response.json({ reply, mode: "llm", sources: [] }, { headers: JSON_H });
       } catch (e) {
         console.error(
-          `deploy-chat: LLM REPLY FAILED model=${cfg.model} — falling back to grounded matcher. error=${String(e?.message || e).slice(0, 160)}`
+          `deploy-chat: providers failed — grounded matcher. error=${redactSecrets(String(e?.message || e), [cfg.apiKey]).slice(0, 160)}`
         );
         // fall through to deterministic answer
       }
