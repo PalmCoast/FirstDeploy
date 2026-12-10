@@ -1,10 +1,14 @@
-// POST /api/deploy/generate  { url, company_website? }  ->  { id, previewUrl, kit, timings, cached }
-// Phase 1 engine entry point: validate -> rate-limit -> crawl -> extract -> (LLM) -> ground -> store.
-// Without XAI_API_KEY the deterministic extractor builds the kit; the endpoint still succeeds.
+// POST /api/deploy/generate  { url, company_website? }
+//   -> 200 cached kit | 202 { jobId, status, stage, statusUrl } | errors
+// Generation is async (round 9): a cold run exceeds the ~30s sync-function
+// gateway limit (504 "Inactivity Timeout"), so the work runs in the
+// deploy-generate-background function and the client polls
+// GET /api/deploy/status/<jobId>. If the background trigger fails (local dev),
+// generation runs inline and the kit is returned synchronously as before.
 import { getStore } from "@netlify/blobs";
 import {
-  CAPS, DeployError, assessReadability, assembleKit, cacheKeyFor, cachedKitUsable, crawlSite, extractFacts, finalizeKit,
-  rateLimit, clientIp, validateBusinessUrl,
+  CAPS, DeployError, cacheKeyFor, cachedKitUsable, clientIp, jobKey, rateLimit,
+  runGeneration, validateBusinessUrl,
 } from "./deploy/shared.mjs";
 import { generateKitWithLlm, xaiConfig } from "./deploy/llm.mjs";
 
@@ -76,73 +80,50 @@ export default async (req, context) => {
     if (!rlDay.ok)
       return new Response(JSON.stringify({ error: "Daily test-run limit reached. Please try again tomorrow.", code: "daily_cap" }), { status: 429, headers: JSON_H });
 
-    const crawl = await crawlSite(url);
-    const tExtract = Date.now();
-    const facts = extractFacts(crawl.pages, crawl.rootUrl);
-    const extractMs = Date.now() - tExtract;
+    // Async job: record pending, hand off to the background function, return 202.
+    const jobId = `job_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+    const token = crypto.randomUUID();
+    const record = { status: "pending", stage: "Reading your site…", url: url.toString(), token, ts: Date.now() };
+    await kits.setJSON(jobKey(jobId), record);
 
-    // JS-shell sites: even after the embedded-JSON tier there may be nothing
-    // trustworthy to build from. Say so clearly instead of storing an empty kit.
-    const readability = assessReadability(facts, facts.extractedFaqs.length);
-    if (!readability.readable) {
-      console.error(
-        `deploy-generate: SITE UNREADABLE url=${url.hostname} strong=[${readability.strong.join(", ")}] missing=[${readability.missing.join(", ")}] pages=${crawl.crawlReport.length}`
-      );
-      return new Response(
-        JSON.stringify({
-          error:
-            "We couldn't read enough of this site to build a reliable kit. Many modern sites load their content with JavaScript after the page loads, so our polite crawler only saw an empty shell — and we won't guess the missing details.",
-          code: "site_unreadable",
-          needs: [
-            "A page whose HTML already contains the business text — try the homepage, or an /about, /services or /contact page the site serves as plain HTML.",
-            "Or paste your key pages as text in the public form (phase 2).",
-          ],
-          missing: readability.missing,
-          found: readability.strong,
-        }),
-        { status: 422, headers: JSON_H }
-      );
-    }
-
-    const cfg = xaiConfig();
-    let llmRaw = null;
-    let llmMs = 0;
-    let llmError = null;
-    if (cfg.apiKey) {
-      const tLlm = Date.now();
-      try {
-        llmRaw = await generateKitWithLlm({ facts, pages: crawl.pages, cfg });
-      } catch (e) {
-        llmError = String(e?.message || "LLM failed").slice(0, 160);
-        console.error(
-          `deploy-generate: LLM KIT GENERATION FAILED model=${cfg.model} — falling back to deterministic kit (check XAI_API_KEY / XAI_MODEL; a 404 usually means the model id does not exist). error=${llmError}`
-        );
-      }
-      llmMs = Date.now() - tLlm;
-    }
-    const kit = assembleKit({ facts, crawl, llmRaw, llmError, model: cfg.model });
-
-    const timings = {
-      robotsMs: crawl.timings.robotsMs,
-      crawlMs: crawl.timings.crawlMs,
-      extractMs,
-      llmMs,
-      pagesFetched: crawl.crawlReport.filter((r) => r.status >= 200 && r.status < 300).length,
-      bytesFetched: crawl.crawlReport.reduce((s, r) => s + (r.bytes || 0), 0),
-      totalMs: Date.now() - t0,
-    };
-    kit.id = `dk_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    finalizeKit(kit, crawl, timings, facts);
-    await kits.setJSON(kit.id, kit);
+    let triggered = false;
     try {
-      await kits.setJSON(urlKey, { id: kit.id, ts: Date.now() });
-    } catch {}
+      const bgUrl = new URL("/.netlify/functions/deploy-generate-background", req.url);
+      const r = await fetch(bgUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-job-token": token },
+        body: JSON.stringify({ jobId }),
+      });
+      triggered = r.ok || r.status === 202;
+      if (!triggered) console.error(`deploy-generate: background trigger returned ${r.status} for job ${jobId} — running inline`);
+    } catch (e) {
+      console.error(`deploy-generate: background trigger failed for job ${jobId} (${String(e?.message || e).slice(0, 120)}) — running inline`);
+    }
 
-    return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings, cached: false }, { headers: JSON_H });
+    if (!triggered) {
+      // Local-dev / trigger-failure fallback: run the same pipeline inline and
+      // settle the job record so status polling still works.
+      try {
+        const cfg = xaiConfig();
+        const { kit, timings } = await runGeneration({ url, store: kits, llmFn: generateKitWithLlm, llmCfg: cfg, startedAt: t0 });
+        await kits.setJSON(jobKey(jobId), { ...record, status: "done", id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, timings, kit, ts: Date.now() }).catch(() => {});
+        return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings, cached: false, jobId }, { headers: JSON_H });
+      } catch (e) {
+        await kits.setJSON(jobKey(jobId), { ...record, status: "error", code: e?.code || "internal", error: e?.message || "Generation failed.", needs: e?.needs, missing: e?.missing, found: e?.found, ts: Date.now() }).catch(() => {});
+        if (e instanceof DeployError && e.code === "site_unreadable")
+          return new Response(JSON.stringify({ error: e.message, code: e.code, needs: e.needs, missing: e.missing, found: e.found, jobId }), { status: 422, headers: JSON_H });
+        throw e;
+      }
+    }
+
+    return Response.json(
+      { jobId, status: "pending", stage: "Reading your site…", statusUrl: `/api/deploy/status/${jobId}` },
+      { status: 202, headers: JSON_H }
+    );
   } catch (e) {
     if (!(e instanceof DeployError)) console.error("deploy-generate:", String(e?.message || e).slice(0, 200));
     return errRes(e);
   }
 };
 
-export const config = { path: "/api/deploy/generate", method: ["POST"], timeout: 120 };
+export const config = { path: "/api/deploy/generate", method: ["POST"], timeout: 60 };

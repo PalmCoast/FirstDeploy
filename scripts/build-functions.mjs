@@ -5,7 +5,7 @@
 import { build } from "esbuild";
 import { mkdir } from "node:fs/promises";
 
-const entries = ["deploy-generate", "deploy-chat", "deploy-kit", "deploy-preview"];
+const entries = ["deploy-generate", "deploy-generate-background", "deploy-status", "deploy-chat", "deploy-kit", "deploy-preview"];
 await mkdir("functions", { recursive: true });
 for (const name of entries) {
   await build({

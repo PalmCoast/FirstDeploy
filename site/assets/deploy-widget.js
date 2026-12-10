@@ -11,11 +11,12 @@
   if (!script || script.dataset.fdWidget) return;
   script.dataset.fdWidget = "1";
   var kitId = script.dataset.deployId || "";
-  if (!kitId) return;
+  var generateMode = script.dataset.mode === "generate";
+  if (!kitId && !generateMode) return;
   var origin = "";
   try { origin = new URL(script.src).origin; } catch (e) { origin = location.origin; }
   var endpoint = script.dataset.endpoint || origin + "/api/deploy/chat";
-  var kitEndpoint = script.dataset.kitEndpoint || origin + "/api/deploy/kit/" + encodeURIComponent(kitId);
+  var kitEndpoint = script.dataset.kitEndpoint || (kitId ? origin + "/api/deploy/kit/" + encodeURIComponent(kitId) : "");
 
   var NAVY = "#020617", PANEL = "#0b1736", LINE = "rgba(125,211,252,.35)", CYAN = "#67e8f9", WHITE = "#f8fafc", MUTE = "#94a3b8";
 
@@ -63,10 +64,34 @@
   send.style.cssText = "background:" + CYAN + ";color:" + NAVY + ";border:0;border-radius:10px;padding:10px 14px;font:600 14px system-ui,sans-serif;cursor:pointer";
   form.appendChild(input);
   form.appendChild(send);
+
+  // Generate mode: URL form that builds a kit via the async generate/status
+  // endpoints, then flips this same panel into chat once the kit is ready.
+  var genForm = document.createElement("form");
+  genForm.style.cssText = "gap:8px;padding:12px;border-top:1px solid " + LINE + ";display:none";
+  var genInput = document.createElement("input");
+  genInput.type = "url";
+  genInput.placeholder = "Your website URL";
+  genInput.required = true;
+  genInput.setAttribute("aria-label", "Your website URL");
+  genInput.style.cssText = "flex:1;background:" + NAVY + ";color:" + WHITE + ";border:1px solid " + LINE + ";border-radius:10px;padding:10px 12px;font:inherit;min-width:0";
+  var genBtn = document.createElement("button");
+  genBtn.type = "submit";
+  genBtn.textContent = "Build";
+  genBtn.style.cssText = "background:" + CYAN + ";color:" + NAVY + ";border:0;border-radius:10px;padding:10px 14px;font:600 14px system-ui,sans-serif;cursor:pointer";
+  genForm.appendChild(genInput);
+  genForm.appendChild(genBtn);
+  var genProgress = document.createElement("div");
+  genProgress.setAttribute("role", "status");
+  genProgress.style.cssText = "display:none;padding:0 12px 12px;color:" + MUTE + ";font-size:13px";
+  if (generateMode) { form.style.display = "none"; genForm.style.display = "flex"; }
+
   panel.appendChild(header);
   panel.appendChild(demos);
   panel.appendChild(log);
   panel.appendChild(form);
+  panel.appendChild(genForm);
+  panel.appendChild(genProgress);
 
   function bubble(text, mine) {
     var b = document.createElement("div");
@@ -143,12 +168,89 @@
     ask(input.value);
   });
 
+  function adoptKit(id) {
+    kitId = id;
+    kitEndpoint = origin + "/api/deploy/kit/" + encodeURIComponent(id);
+    genForm.style.display = "none";
+    genProgress.style.display = "none";
+    form.style.display = "flex";
+    if (window.__fdChat) window.__fdChat.kitId = id;
+    greeted = false;
+    greet();
+  }
+
+  function genFail(data, reject) {
+    var msg = (data && data.error) || "We couldn't build your assistant.";
+    if (data && data.needs && data.needs.length) msg += " " + data.needs.join(" ");
+    genProgress.style.display = "block";
+    genProgress.textContent = msg;
+    var err = new Error(msg);
+    err.code = (data && data.code) || "generate_failed";
+    reject(err);
+  }
+
+  function pollJob(jobId, resolve, reject) {
+    var tries = 0;
+    (function tick() {
+      fetch(origin + "/api/deploy/status/" + encodeURIComponent(jobId))
+        .then(function (r) { return r.json(); })
+        .then(function (p) {
+          if (p.status === "done" && p.id) { adoptKit(p.id); resolve(p.id); }
+          else if (p.status === "error") { genFail(p, reject); }
+          else {
+            genProgress.style.display = "block";
+            genProgress.textContent = p.stage || "Building your assistant…";
+            if (++tries < 150) setTimeout(tick, 2000);
+            else genFail({ error: "This is taking longer than usual. Please try again in a moment." }, reject);
+          }
+        })
+        .catch(function () {
+          if (++tries < 150) setTimeout(tick, 3000);
+          else genFail({ error: "Couldn't check progress. Please try again." }, reject);
+        });
+    })();
+  }
+
+  function startGeneration(urlStr) {
+    return new Promise(function (resolve, reject) {
+      genProgress.style.display = "block";
+      genProgress.textContent = "Reading your site…";
+      var headers = { "content-type": "application/json" };
+      if (script.dataset.token) headers["x-deploy-token"] = script.dataset.token;
+      fetch(origin + "/api/deploy/generate", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify({ url: urlStr }),
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) { return { status: r.status, data: data }; });
+        })
+        .then(function (res) {
+          var data = res.data || {};
+          if (res.status === 200 && data.id) { adoptKit(data.id); resolve(data.id); return; }
+          if (res.status === 202 && data.jobId) { pollJob(data.jobId, resolve, reject); return; }
+          genFail(data, reject);
+        })
+        .catch(function (e) {
+          genProgress.textContent = "Couldn't reach the generator. Please try again.";
+          reject(e);
+        });
+    });
+  }
+
+  genForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    startGeneration(genInput.value).catch(function () {});
+  });
+
   function toggle(open) {
     panel.style.display = open ? "flex" : "none";
     launcher.style.display = open ? "none" : "";
     if (open) {
-      greet();
-      setTimeout(function () { input.focus(); }, 30);
+      if (kitId) greet();
+      setTimeout(function () {
+        if (generateMode && !kitId) genInput.focus(); else input.focus();
+      }, 30);
     }
   }
   launcher.addEventListener("click", function () { toggle(true); });
@@ -158,6 +260,6 @@
   document.body.appendChild(launcher);
   document.body.appendChild(panel);
 
-  // Optional: open via window.__fdChat.open()
-  window.__fdChat = { open: function () { toggle(true); }, close: function () { toggle(false); }, ask: ask, kitId: kitId };
+  // Optional: open via window.__fdChat.open(); generate(url) -> Promise<kitId>
+  window.__fdChat = { open: function () { toggle(true); }, close: function () { toggle(false); }, ask: ask, kitId: kitId, generate: startGeneration };
 })();

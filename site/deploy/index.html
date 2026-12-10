@@ -79,28 +79,20 @@ pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);bor
     var tok = sessionStorage.getItem("fd_deploy_token");
     if (tok) headers["x-deploy-token"] = tok;
     fire({ phase: "attempt" });
-    fetch("/api/deploy/generate", {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify({ url: url, company_website: honey })
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
-    }).then(function (out) {
+    function showError(data) {
       btn.disabled = false;
       statusEl.textContent = "";
-      if (out.res.status === 401 && out.data.needsToken) {
-        var t = prompt("Internal test token (owner-set env var DEPLOY_TEST_TOKEN):");
-        if (t) { sessionStorage.setItem("fd_deploy_token", t); errorEl.textContent = "Token saved for this session — press Generate again."; }
-        return;
-      }
-      if (!out.res.ok || !out.data.kit) {
-        errorEl.textContent = out.data.error || "Something went wrong. Try another site.";
-        fire({ phase: "error", status: out.res.status });
-        return;
-      }
-      var kit = out.data.kit, tm = out.data.timings || kit.timings || {};
+      var msg = (data && data.error) || "Something went wrong. Try another site.";
+      if (data && data.needs && data.needs.length) msg += " " + data.needs.join(" ");
+      errorEl.textContent = msg;
+      fire({ phase: "error", code: (data && data.code) || "unknown" });
+    }
+    function renderResult(data) {
+      btn.disabled = false;
+      statusEl.textContent = "";
+      var kit = data.kit, tm = data.timings || kit.timings || {};
       result.hidden = false;
-      document.getElementById("result-title").textContent = (kit.profile && kit.profile.name || "Business") + " — agent kit" + (out.data.cached ? " (cached)" : "");
+      document.getElementById("result-title").textContent = (kit.profile && kit.profile.name || "Business") + " — agent kit" + (data.cached ? " (cached)" : "");
       document.getElementById("timings").innerHTML = [
         ["Total", fmt(tm.totalMs)], ["Crawl", fmt(tm.crawlMs)], ["Extract", fmt(tm.extractMs)],
         ["LLM", tm.llmMs ? fmt(tm.llmMs) : "skipped"], ["Pages", tm.pagesFetched], ["Bytes", tm.bytesFetched]
@@ -109,10 +101,53 @@ pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);bor
         "FAQs: " + (kit.faqs || []).length + " · Services: " + ((kit.profile || {}).services || []).length +
         " · Unknowns (never guessed): " + ((kit.unknowns || []).join(", ") || "none") +
         " · LLM used: " + (kit.grounding && kit.grounding.llmUsed ? "yes" : "no");
-      document.getElementById("preview-link").href = out.data.previewUrl;
-      document.getElementById("kit-link").href = "/api/deploy/kit/" + out.data.id;
+      document.getElementById("preview-link").href = data.previewUrl;
+      document.getElementById("kit-link").href = "/api/deploy/kit/" + data.id;
       document.getElementById("kit-json").textContent = JSON.stringify(kit, null, 2);
       fire({ phase: "ok", total_ms: tm.totalMs, pages: tm.pagesFetched, llm_used: !!(kit.grounding && kit.grounding.llmUsed) });
+    }
+    // Async generation (round 9): poll /api/deploy/status/<jobId> until done.
+    function pollJob(jobId, startedAt) {
+      var tries = 0;
+      (function tick() {
+        fetch("/api/deploy/status/" + encodeURIComponent(jobId))
+          .then(function (res) { return res.json().catch(function () { return {}; }); })
+          .then(function (p) {
+            if (p.status === "done" && p.kit) { renderResult(p); return; }
+            if (p.status === "error") { showError(p); return; }
+            var secs = Math.round((Date.now() - startedAt) / 1000);
+            statusEl.textContent = (p.stage || "Building your assistant…") + " (" + secs + "s)";
+            if (++tries < 150) setTimeout(tick, 2000);
+            else showError({ error: "This is taking longer than usual. Please try again in a moment." });
+          })
+          .catch(function () {
+            if (++tries < 150) setTimeout(tick, 3000);
+            else showError({ error: "Couldn't check progress. Please try again." });
+          });
+      })();
+    }
+    var startedAt = Date.now();
+    fetch("/api/deploy/generate", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({ url: url, company_website: honey })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
+    }).then(function (out) {
+      if (out.res.status === 401 && out.data.needsToken) {
+        btn.disabled = false;
+        statusEl.textContent = "";
+        var t = prompt("Internal test token (owner-set env var DEPLOY_TEST_TOKEN):");
+        if (t) { sessionStorage.setItem("fd_deploy_token", t); errorEl.textContent = "Token saved for this session — press Generate again."; }
+        return;
+      }
+      if (out.res.status === 202 && out.data.jobId) {
+        statusEl.textContent = (out.data.stage || "Reading your site…") + " (0s)";
+        pollJob(out.data.jobId, startedAt);
+        return;
+      }
+      if (!out.res.ok || !out.data.kit) { showError(out.data); return; }
+      renderResult(out.data);
     }).catch(function () {
       btn.disabled = false;
       statusEl.textContent = "";

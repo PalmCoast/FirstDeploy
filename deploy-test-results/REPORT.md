@@ -458,3 +458,56 @@ tests; cap assertions updated 8 → 10). Live rerun: REN/STR/La Piazza kits
 clean as above, Discount Tire still `site_unreadable`, mobile re-verified at
 390px. Engine work stops here; next brief is the firstdeploy.ai landing page
 + checkout.
+
+## Round 9 fixes (owner live test of 2a34ae7 — 504 timeouts + casing regression)
+
+1. **Generation is now async** (`deploy-generate-background` + `deploy-status`):
+   live test showed sync functions 504 "Inactivity Timeout" at ~30.8s while the
+   function kept running and cached (REN: 42.7s total / 41.8s LLM). POST
+   `/api/deploy/generate` now returns the cached kit (200) when fresh, else
+   creates a job record in Blobs (`job/<id>`, with a random per-job token),
+   triggers the Netlify Background Function, and returns
+   **202 `{jobId, status:"pending", statusUrl}`**. The background function runs
+   the shared `runGeneration` pipeline (extracted into `shared.mjs`, also used
+   by the sync handler as an inline fallback if the background trigger fails —
+   e.g. local dev), updates the job stage ("Reading your site…" →
+   "Building your assistant…"), then writes done (kit id + preview URL + kit +
+   timings) or error (code, incl. 422 `site_unreadable` with
+   needs/missing/found). `GET /api/deploy/status/:jobId` normalizes records via
+   `describeJobStatus` (pending >10min → `job_timeout`; unknown id → 404
+   `job_not_found`). Widget gained a generate mode (`data-mode="generate"`,
+   `__fdChat.generate(url)`) and the `/deploy/` test page polls every 2s with a
+   stage + elapsed-seconds progress line; kit-id embed mode is unchanged.
+   LLM hardening: hard **45s timeout** on generation (`GENERATE_TIMEOUT_MS`,
+   clean "timed out after 45000ms" error → loud log + deterministic fallback),
+   and a separate **`XAI_GENERATE_MODEL`** (defaults to `XAI_MODEL`) so a fast
+   non-reasoning model can be A/B-tested for generation while chat keeps
+   `XAI_MODEL`.
+2. **Proper-noun casing restricted** (round-8 regression): the pass now only
+   re-cases tokens that are (a) known providers/brands, or (b) title/OG/name
+   tokens that are **not common dictionary words** and whose lowercase form is
+   **not used mid-sentence in the crawl**, or (c) capitalized mid-sentence ≥2×
+   in the crawl under the same exclusions. Engine-authored text is exempt:
+   `callHandlingRules` skipped entirely and system prompts only re-cased before
+   the server-appended mandatory-rules marker. Live deterministic kits now read
+   "Whole-house water filters, salt-based and salt-free softeners, UV and well
+   water systems", "Replace the carbon stage or media", "Leak at a filter
+   housing", "clean and lubricate", "over a year old" — all lowercase — while
+   "REN Water" and "Vagaro" stay capitalized. Unit tests pin the exact owner
+   strings plus "italian restaurant / specific price / with name / their name".
+3. **STR homepage categories represented**: `serviceJunkReason` now counts
+   content words excluding `&` and price tokens, so
+   "Color Touch up & blow dry $105+" (5 content words) is no longer dropped as
+   a "sentence". Live STR kit: natural/organic color represented by the priced
+   Color Touch item, smoothing represented by Lasio keratin treatment,
+   Hair extensions kept alongside 8 priced specifics.
+
+`ENGINE_VERSION` bumped 7 → 8. Tests 70/70 (9 new round-9 tests). Live
+deterministic rerun: REN (name/services/neutral booking, hours honestly
+unknown), STR (balanced services, Vagaro casing), La Piazza (grouped hours FAQ
+"Tue–Sat 4–9pm; closed Sun–Mon", online-vs-phone-in conflict warning),
+Discount Tire still `site_unreadable`; screenshots regenerated, mobile
+re-verified at 390px (scrollWidth == innerWidth, no overflow). Note: with
+`XAI_API_KEY` set on the preview, first-time generation now completes via the
+background function and the client polls status — the owner live test should
+confirm no 504s and watch `XAI_GENERATE_MODEL` latency if set.

@@ -787,7 +787,7 @@ var getStore = (input, options) => {
 // functions-src/deploy/shared.mjs
 import { lookup } from "node:dns/promises";
 import { createHash } from "node:crypto";
-var ENGINE_VERSION = 7;
+var ENGINE_VERSION = 8;
 var BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 var CAPS = {
   maxPages: 6,
@@ -1590,7 +1590,8 @@ function serviceJunkReason(raw, heading = false) {
   if (/^(last|latest|new)\s+(yelp|reviews?|news|blog|post)/i.test(t)) return "news/footer label";
   if (/!/.test(t)) return "exclamatory marketing line";
   if (/\.\s/.test(t)) return "multi-sentence marketing line";
-  if (words.length > 6) return "sentence, not a service name";
+  const contentWords = words.filter((w) => w !== "&" && !/^\$?\d/.test(w));
+  if (contentWords.length > 6) return "sentence, not a service name";
   if (/[.!?]$/.test(t) && words.length > 3) return "sentence-like heading";
   if (/^about\b/i.test(t) && words.length > 2) return "about-blurb, not a service";
   if (heading) {
@@ -2328,111 +2329,58 @@ var KNOWN_PROPER_NOUNS = {
   linkedin: "LinkedIn",
   youtube: "YouTube"
 };
-var PROPER_STOP_WORDS = /* @__PURE__ */ new Set([
-  "the",
-  "and",
-  "for",
-  "with",
-  "from",
-  "this",
-  "that",
-  "have",
-  "will",
-  "your",
-  "our",
-  "you",
-  "are",
-  "was",
-  "were",
-  "been",
-  "has",
-  "had",
-  "not",
-  "but",
-  "all",
-  "any",
-  "can",
-  "her",
-  "his",
-  "its",
-  "one",
-  "get",
-  "home",
-  "about",
-  "contact",
-  "menu",
-  "book",
-  "call",
-  "email",
-  "phone",
-  "open",
-  "hours",
-  "hair",
-  "nails",
-  "salon",
-  "spa",
-  "color",
-  "colour",
-  "cut",
-  "cuts",
-  "style",
-  "styles",
-  "treatment",
-  "treatments",
-  "service",
-  "services",
-  "water",
-  "house",
-  "full",
-  "natural",
-  "skin",
-  "body",
-  "face",
-  "day",
-  "days",
-  "new",
-  "more",
-  "best",
-  "free",
-  "online",
-  "shop",
-  "store"
-]);
+var PROPER_STOP_WORDS = new Set(
+  "the and for with from this that have will your our you are was were been has had not but all any can her his its one two get home about contact menu book booking bookings appointment appointments schedule schedules reservation reservations call email phone open hours closed hair nails salon spa color colour cut cuts style styles treatment treatments service services water house whole filter filters filtration salt based softener softeners system systems carbon stage media leak housing clean lubricate year years old since italian restaurant dinner specific price name well replace replacement replacements maintenance product products order orders table room party event quality professional local family owned business businesses company team customer customers food lunch breakfast brunch patio bar grill cafe kitchen fresh daily full natural skin body face day days new more most best better good great free online shop store make take give help work works time today first second small big large premier leading top quality care care visit visits walk ins in on at by to of a an is it be or as if so no do us we they them then than too very just only also now here there where when what who how why".split(/\s+/)
+);
 function recaseProperNounsInKit(kit, pages, corpusText) {
   const canon = new Map(Object.entries(KNOWN_PROPER_NOUNS));
-  for (const w of brandCasingTokens(pages || [])) {
-    const lower = w.toLowerCase();
-    if (lower.length >= 3 && !PROPER_STOP_WORDS.has(lower) && !canon.has(lower)) canon.set(lower, w);
-  }
   const src = String(corpusText || "");
-  const counts = /* @__PURE__ */ new Map();
+  const lowerMidSentence = /* @__PURE__ */ new Set();
+  const capCounts = /* @__PURE__ */ new Map();
   for (const m of src.matchAll(/[A-Za-z][A-Za-z']*/g)) {
     const w = m[0];
     const lower = w.toLowerCase();
-    if (lower.length < 3 || PROPER_STOP_WORDS.has(lower) || canon.has(lower)) continue;
-    if (!/^[A-Z][a-z]+$/.test(w) && !(/^[A-Z]+$/.test(w) && w.length >= 3)) continue;
     let i = m.index - 1;
     while (i >= 0 && (src[i] === " " || src[i] === "	")) i--;
     if (i < 0 || src[i] === "." || src[i] === "!" || src[i] === "?" || src[i] === "\n") continue;
-    if (!counts.has(lower)) counts.set(lower, /* @__PURE__ */ new Map());
-    const forms = counts.get(lower);
-    forms.set(w, (forms.get(w) || 0) + 1);
+    if (w === lower) lowerMidSentence.add(lower);
+    else if (/^[A-Z][a-z]+$/.test(w) || /^[A-Z]+$/.test(w) && w.length >= 3) {
+      if (!capCounts.has(lower)) capCounts.set(lower, /* @__PURE__ */ new Map());
+      const forms = capCounts.get(lower);
+      forms.set(w, (forms.get(w) || 0) + 1);
+    }
   }
-  for (const [lower, forms] of counts) {
+  const eligible = (lower) => lower.length >= 3 && !PROPER_STOP_WORDS.has(lower) && !lowerMidSentence.has(lower) && !canon.has(lower);
+  for (const w of brandCasingTokens(pages || [])) {
+    const lower = w.toLowerCase();
+    if (eligible(lower)) canon.set(lower, w);
+  }
+  for (const [lower, forms] of capCounts) {
+    if (!eligible(lower)) continue;
     const best = [...forms.entries()].sort((a, b) => b[1] - a[1])[0];
     if (best && best[1] >= 2) canon.set(lower, best[0]);
   }
   if (!canon.size) return;
   const keys = [...canon.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(`\\b(${keys.join("|")})\\b`, "gi");
+  const recase = (s) => s.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
   const walk = (obj, path) => {
-    if (!obj || typeof obj !== "object" || path.startsWith("grounding")) return;
+    if (!obj || typeof obj !== "object" || path.startsWith("grounding") || path === "voiceAgent.callHandlingRules") return;
     for (const [k, v] of Object.entries(obj)) {
       if (PLACEHOLDER_SKIP_KEYS.has(k)) continue;
       const here = path ? `${path}.${k}` : k;
-      if (typeof v === "string") obj[k] = v.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
-      else if (Array.isArray(v)) v.forEach((item, i) => {
-        if (typeof item === "string") v[i] = item.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
+      if (typeof v === "string") {
+        if (k === "systemPrompt") {
+          const markers = ["\n\nCall-handling rules", "\n\nGrounding rules"];
+          let cut = v.length;
+          for (const mk of markers) {
+            const idx = v.indexOf(mk);
+            if (idx >= 0) cut = Math.min(cut, idx);
+          }
+          obj[k] = recase(v.slice(0, cut)) + v.slice(cut);
+        } else obj[k] = recase(v);
+      } else if (Array.isArray(v)) v.forEach((item, i) => {
+        if (typeof item === "string") v[i] = recase(item);
         else walk(item, `${here}[${i}]`);
       });
       else walk(v, here);
@@ -2786,6 +2734,63 @@ ${chatRules}`.trim(),
   kit.grounding = { ...kit.grounding || {}, dropped };
   return { kit, dropped };
 }
+function jobKey(jobId) {
+  return `job/${jobId}`;
+}
+var JOB_PENDING_TIMEOUT_MS = 10 * 60 * 1e3;
+async function runGeneration({ url, store: store2, onStage = null, crawlFn = crawlSite, llmFn = null, llmCfg = null, startedAt = Date.now() }) {
+  const stage = async (s) => {
+    if (onStage) await onStage(s);
+  };
+  await stage("Reading your site\u2026");
+  const crawl = await crawlFn(url);
+  const t0 = Date.now();
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const extractMs = Date.now() - t0;
+  const readability = assessReadability(facts, facts.extractedFaqs?.length || 0);
+  if (!readability.readable) {
+    console.error(`runGeneration: SITE UNREADABLE url=${url.hostname} strong=[${(readability.strong || []).join(", ")}] missing=[${(readability.missing || []).join(", ")}] pages=${crawl.crawlReport?.length ?? crawl.pages.length}`);
+    const err = new DeployError(422, "We couldn't read enough of this site to build a reliable kit. Many modern sites load their content with JavaScript after the page loads, so our polite crawler only saw an empty shell \u2014 and we won't guess the missing details.", "site_unreadable");
+    err.needs = [
+      "A page whose HTML already contains the business text \u2014 try the homepage, or an /about, /services or /contact page the site serves as plain HTML.",
+      "Or paste your key pages as text in the public form (phase 2)."
+    ];
+    err.missing = readability.missing || [];
+    err.found = readability.strong || [];
+    throw err;
+  }
+  await stage("Building your assistant\u2026");
+  const t1 = Date.now();
+  let llmRaw = null, llmError = null, llmMs = 0;
+  const model = llmCfg?.generateModel || llmCfg?.model || null;
+  if (llmCfg?.apiKey && llmFn) {
+    try {
+      llmRaw = await llmFn({ facts, pages: crawl.pages, cfg: llmCfg });
+      llmMs = Date.now() - t1;
+    } catch (e) {
+      llmMs = Date.now() - t1;
+      llmError = e?.message || String(e);
+      console.error(`LLM KIT GENERATION FAILED model=${model} \u2014 falling back to deterministic kit. error=${llmError}`);
+    }
+  }
+  const kit = assembleKit({ facts, crawl, llmRaw, llmError, model });
+  const timings = {
+    robotsMs: crawl.timings?.robotsMs ?? null,
+    crawlMs: crawl.timings?.crawlMs ?? null,
+    extractMs,
+    llmMs,
+    pagesFetched: (crawl.crawlReport || []).filter((r) => r.status >= 200 && r.status < 300).length,
+    bytesFetched: (crawl.crawlReport || []).reduce((s, r) => s + (r.bytes || 0), 0),
+    totalMs: Date.now() - startedAt
+  };
+  kit.id = `dk_${globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+  finalizeKit(kit, crawl, timings, facts);
+  if (store2) {
+    await store2.setJSON(kit.id, kit);
+    await store2.setJSON(cacheKeyFor(url.toString()), { id: kit.id, ts: Date.now() });
+  }
+  return { kit, timings, facts, crawl };
+}
 function finalizeKit(kit, crawl, timings, facts) {
   stripPlaceholdersFromKit(kit);
   const casingProtected = protectedCasingTokens(crawl.pages || [], crawl.corpusText || "");
@@ -2881,9 +2886,11 @@ function assembleKit({ facts, crawl, llmRaw = null, llmError = null, model = nul
 var DEFAULT_XAI_MODEL = "grok-4.3";
 var DEFAULT_XAI_BASE = "https://api.x.ai/v1";
 function xaiConfig(env = process.env) {
+  const model = env.XAI_MODEL || DEFAULT_XAI_MODEL;
   return {
     apiKey: env.XAI_API_KEY || "",
-    model: env.XAI_MODEL || DEFAULT_XAI_MODEL,
+    model,
+    generateModel: env.XAI_GENERATE_MODEL || model,
     baseUrl: (env.XAI_BASE_URL || DEFAULT_XAI_BASE).replace(/\/$/, "")
   };
 }
@@ -2906,6 +2913,9 @@ async function xaiChat({ apiKey, baseUrl, model, messages, maxTokens = 2600, tim
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`xAI ${res.status}: ${String(body?.error?.message || res.statusText || "error").slice(0, 160)}`);
     return { content: body?.choices?.[0]?.message?.content || "", usage: body?.usage || null };
+  } catch (e) {
+    if (ctrl.signal.aborted) throw new Error(`xAI request timed out after ${timeoutMs}ms`);
+    throw e;
   } finally {
     clearTimeout(timer);
   }
@@ -2938,8 +2948,10 @@ var KIT_SCHEMA_HINT = `Return ONLY a JSON object with this shape:
   "faqs": [{"q": string, "a": string, "sourceUrl": string}],
   "demoQuestions": [string, string, string]
 }`;
-async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
+var GENERATE_TIMEOUT_MS = 45e3;
+async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch, timeoutMs = GENERATE_TIMEOUT_MS }) {
   if (!cfg?.apiKey) throw new Error("XAI_API_KEY not set");
+  const model = cfg.generateModel || cfg.model;
   const pageText = pages.map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---
 Title: ${p.title}
 Headings: ${(p.headings || []).join("; ")}
@@ -2967,6 +2979,8 @@ Website text:
 ${pageText}`;
   const { content, usage } = await xaiChat({
     ...cfg,
+    model,
+    timeoutMs,
     messages: [
       { role: "system", content: system },
       { role: "user", content: user }
@@ -2975,7 +2989,7 @@ ${pageText}`;
     fetchImpl
   });
   const kit = parseJsonObject(content);
-  kit.grounding = { llmUsed: true, model: cfg.model, usage };
+  kit.grounding = { llmUsed: true, model, usage };
   return kit;
 }
 
@@ -3023,9 +3037,9 @@ var deploy_generate_default = async (req, context) => {
     try {
       const cached = await kits.get(urlKey, { type: "json" });
       if (cached?.id && Date.now() - (cached.ts || 0) < 24 * 3600 * 1e3) {
-        const kit2 = await kits.get(cached.id, { type: "json" });
-        if (cachedKitUsable(kit2))
-          return Response.json({ id: kit2.id, previewUrl: `/deploy/preview/${kit2.id}`, kit: kit2, timings: kit2.timings, cached: true }, { headers: JSON_H });
+        const kit = await kits.get(cached.id, { type: "json" });
+        if (cachedKitUsable(kit))
+          return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings: kit.timings, cached: true }, { headers: JSON_H });
       }
     } catch {
     }
@@ -3037,69 +3051,48 @@ var deploy_generate_default = async (req, context) => {
     const rlDay = await rateLimit(kits, "generate-day", ip, dayCap, 24 * 3600 * 1e3);
     if (!rlDay.ok)
       return new Response(JSON.stringify({ error: "Daily test-run limit reached. Please try again tomorrow.", code: "daily_cap" }), { status: 429, headers: JSON_H });
-    const crawl = await crawlSite(url);
-    const tExtract = Date.now();
-    const facts = extractFacts(crawl.pages, crawl.rootUrl);
-    const extractMs = Date.now() - tExtract;
-    const readability = assessReadability(facts, facts.extractedFaqs.length);
-    if (!readability.readable) {
-      console.error(
-        `deploy-generate: SITE UNREADABLE url=${url.hostname} strong=[${readability.strong.join(", ")}] missing=[${readability.missing.join(", ")}] pages=${crawl.crawlReport.length}`
-      );
-      return new Response(
-        JSON.stringify({
-          error: "We couldn't read enough of this site to build a reliable kit. Many modern sites load their content with JavaScript after the page loads, so our polite crawler only saw an empty shell \u2014 and we won't guess the missing details.",
-          code: "site_unreadable",
-          needs: [
-            "A page whose HTML already contains the business text \u2014 try the homepage, or an /about, /services or /contact page the site serves as plain HTML.",
-            "Or paste your key pages as text in the public form (phase 2)."
-          ],
-          missing: readability.missing,
-          found: readability.strong
-        }),
-        { status: 422, headers: JSON_H }
-      );
-    }
-    const cfg = xaiConfig();
-    let llmRaw = null;
-    let llmMs = 0;
-    let llmError = null;
-    if (cfg.apiKey) {
-      const tLlm = Date.now();
-      try {
-        llmRaw = await generateKitWithLlm({ facts, pages: crawl.pages, cfg });
-      } catch (e) {
-        llmError = String(e?.message || "LLM failed").slice(0, 160);
-        console.error(
-          `deploy-generate: LLM KIT GENERATION FAILED model=${cfg.model} \u2014 falling back to deterministic kit (check XAI_API_KEY / XAI_MODEL; a 404 usually means the model id does not exist). error=${llmError}`
-        );
-      }
-      llmMs = Date.now() - tLlm;
-    }
-    const kit = assembleKit({ facts, crawl, llmRaw, llmError, model: cfg.model });
-    const timings = {
-      robotsMs: crawl.timings.robotsMs,
-      crawlMs: crawl.timings.crawlMs,
-      extractMs,
-      llmMs,
-      pagesFetched: crawl.crawlReport.filter((r) => r.status >= 200 && r.status < 300).length,
-      bytesFetched: crawl.crawlReport.reduce((s, r) => s + (r.bytes || 0), 0),
-      totalMs: Date.now() - t0
-    };
-    kit.id = `dk_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    finalizeKit(kit, crawl, timings, facts);
-    await kits.setJSON(kit.id, kit);
+    const jobId = `job_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+    const token = crypto.randomUUID();
+    const record = { status: "pending", stage: "Reading your site\u2026", url: url.toString(), token, ts: Date.now() };
+    await kits.setJSON(jobKey(jobId), record);
+    let triggered = false;
     try {
-      await kits.setJSON(urlKey, { id: kit.id, ts: Date.now() });
-    } catch {
+      const bgUrl = new URL("/.netlify/functions/deploy-generate-background", req.url);
+      const r = await fetch(bgUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-job-token": token },
+        body: JSON.stringify({ jobId })
+      });
+      triggered = r.ok || r.status === 202;
+      if (!triggered) console.error(`deploy-generate: background trigger returned ${r.status} for job ${jobId} \u2014 running inline`);
+    } catch (e) {
+      console.error(`deploy-generate: background trigger failed for job ${jobId} (${String(e?.message || e).slice(0, 120)}) \u2014 running inline`);
     }
-    return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings, cached: false }, { headers: JSON_H });
+    if (!triggered) {
+      try {
+        const cfg = xaiConfig();
+        const { kit, timings } = await runGeneration({ url, store: kits, llmFn: generateKitWithLlm, llmCfg: cfg, startedAt: t0 });
+        await kits.setJSON(jobKey(jobId), { ...record, status: "done", id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, timings, kit, ts: Date.now() }).catch(() => {
+        });
+        return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings, cached: false, jobId }, { headers: JSON_H });
+      } catch (e) {
+        await kits.setJSON(jobKey(jobId), { ...record, status: "error", code: e?.code || "internal", error: e?.message || "Generation failed.", needs: e?.needs, missing: e?.missing, found: e?.found, ts: Date.now() }).catch(() => {
+        });
+        if (e instanceof DeployError && e.code === "site_unreadable")
+          return new Response(JSON.stringify({ error: e.message, code: e.code, needs: e.needs, missing: e.missing, found: e.found, jobId }), { status: 422, headers: JSON_H });
+        throw e;
+      }
+    }
+    return Response.json(
+      { jobId, status: "pending", stage: "Reading your site\u2026", statusUrl: `/api/deploy/status/${jobId}` },
+      { status: 202, headers: JSON_H }
+    );
   } catch (e) {
     if (!(e instanceof DeployError)) console.error("deploy-generate:", String(e?.message || e).slice(0, 200));
     return errRes(e);
   }
 };
-var config = { path: "/api/deploy/generate", method: ["POST"], timeout: 120 };
+var config = { path: "/api/deploy/generate", method: ["POST"], timeout: 60 };
 export {
   config,
   deploy_generate_default as default

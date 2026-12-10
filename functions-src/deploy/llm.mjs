@@ -5,6 +5,11 @@
 //   XAI_MODEL     optional, default "grok-4.3". (The previous default,
 //                 "grok-4.1-fast-non-reasoning", returns 404 at xAI — verified
 //                 live on the deploy preview, Dec 2026.)
+//   XAI_GENERATE_MODEL  optional model for kit generation only (chat keeps
+//                 XAI_MODEL). Set a faster non-reasoning model here to cut
+//                 generation latency; defaults to XAI_MODEL. Generation has
+//                 a hard 45s timeout — on expiry the caller falls back to the
+//                 deterministic kit with a loud log.
 //   XAI_BASE_URL  optional, default "https://api.x.ai/v1".
 // Keys are never logged. Any failure throws; callers log loudly (console.error)
 // and fall back to the deterministic kit/chat.
@@ -13,9 +18,11 @@ export const DEFAULT_XAI_MODEL = "grok-4.3";
 export const DEFAULT_XAI_BASE = "https://api.x.ai/v1";
 
 export function xaiConfig(env = process.env) {
+  const model = env.XAI_MODEL || DEFAULT_XAI_MODEL;
   return {
     apiKey: env.XAI_API_KEY || "",
-    model: env.XAI_MODEL || DEFAULT_XAI_MODEL,
+    model,
+    generateModel: env.XAI_GENERATE_MODEL || model,
     baseUrl: (env.XAI_BASE_URL || DEFAULT_XAI_BASE).replace(/\/$/, ""),
   };
 }
@@ -39,6 +46,9 @@ async function xaiChat({ apiKey, baseUrl, model, messages, maxTokens = 2600, tim
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`xAI ${res.status}: ${String(body?.error?.message || res.statusText || "error").slice(0, 160)}`);
     return { content: body?.choices?.[0]?.message?.content || "", usage: body?.usage || null };
+  } catch (e) {
+    if (ctrl.signal.aborted) throw new Error(`xAI request timed out after ${timeoutMs}ms`);
+    throw e;
   } finally {
     clearTimeout(timer);
   }
@@ -80,8 +90,11 @@ const KIT_SCHEMA_HINT = `Return ONLY a JSON object with this shape:
  * Ask the LLM to turn crawled pages into a kit. The result is UNSANITIZED:
  * callers must pass it through groundKit() before storing or serving.
  */
-export async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
+export const GENERATE_TIMEOUT_MS = 45_000;
+
+export async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch, timeoutMs = GENERATE_TIMEOUT_MS }) {
   if (!cfg?.apiKey) throw new Error("XAI_API_KEY not set");
+  const model = cfg.generateModel || cfg.model;
   const pageText = pages
     .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 400)}\n` : ""}${(p.text || "").slice(0, 2000)}`)
     .join("\n\n")
@@ -108,6 +121,8 @@ Website text:
 ${pageText}`;
   const { content, usage } = await xaiChat({
     ...cfg,
+    model,
+    timeoutMs,
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },
@@ -116,7 +131,7 @@ ${pageText}`;
     fetchImpl,
   });
   const kit = parseJsonObject(content);
-  kit.grounding = { llmUsed: true, model: cfg.model, usage };
+  kit.grounding = { llmUsed: true, model, usage };
   return kit;
 }
 

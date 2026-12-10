@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 7);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v7$/);
-  const readableV2 = { id: "dk_1", version: 7, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 8);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v8$/);
+  const readableV2 = { id: "dk_1", version: 8, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 7 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 8 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -1008,6 +1008,18 @@ test("round-8 service balance: homepage categories survive alongside priced spec
   // Categories with a priced variant are represented by that variant.
   assert.ok(services.some((s) => /Lasio keratin/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Balayage\/Foilyage/.test(s)), services.join("; "));
+  // Round 9: natural/organic hair color category represented (itself or the
+  // clearly-matching priced Color Touch item), and smoothing represented
+  // (itself or Lasio keratin treatment).
+  assert.ok(services.some((s) => /Color Touch/.test(s)), services.join("; "));
+  assert.ok(
+    services.some((s) => /Full Natural Hair color/.test(s)) || services.some((s) => /Color Touch/.test(s)),
+    services.join("; ")
+  );
+  assert.ok(
+    services.some((s) => /Smoothing/.test(s)) || services.some((s) => /Lasio/.test(s)),
+    services.join("; ")
+  );
   // At least 7 priced specifics kept alongside the category.
   assert.ok(services.filter((s) => /\$\d/.test(s)).length >= 7, services.join("; "));
   // End-to-end through facts: category list is balanced, not priced-only.
@@ -1053,4 +1065,184 @@ test("round-8b heading junk: question headings and support-hub headings rejected
     assert.ok(serviceJunkReason(junk, true), junk);
   assert.equal(serviceJunkReason("Hair extensions (consult required)", true), null);
   assert.ok(!dedupeOverlappingServices(["Hair extensions", "Hair extensions (consult required)"]).includes("Hair extensions"));
+});
+
+// ---------- round-9 fixes ----------
+
+import { describeJobStatus, jobKey, runGeneration } from "../functions-src/deploy/shared.mjs";
+import { xaiConfig } from "../functions-src/deploy/llm.mjs";
+
+test("round-9 service junk: priced menu lines count content words, not price tokens", () => {
+  // "Color Touch up & blow dry $105+" = 5 content words; "&" and "$105+" must
+  // not push it over the 6-word sentence limit (dropped the color category).
+  assert.equal(serviceJunkReason("Color Touch up & blow dry $105+", false), null);
+  assert.equal(serviceJunkReason("Color Touch up & blow dry $105+", true), null);
+  assert.ok(serviceJunkReason("This is a full sentence about our wonderful salon team today", true));
+});
+
+test("round-9 proper nouns: REN regression strings stay lowercase; REN brand kept", () => {
+  const pages = [
+    extractPage(REN_HTML, "https://renwater.com/"),
+    extractPage(REN_MANUALS_HTML, "https://renwater.com/pages/manuals-faqs"),
+    extractPage(REN_ABOUT_HTML, "https://renwater.com/pages/about-us"),
+  ];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: "REN Water", services: [], hours: [], tone: [], location: { city: "Daytona Beach", region: "FL", country: "US" }, contact: { phone: null, email: null, contactPage: null } },
+    voiceAgent: {
+      systemPrompt: "We sell whole-house water filters, salt-based and salt-free softeners, UV and well water systems for homes. For maintenance, replace the carbon stage or media when taste returns. Check for a leak at a filter housing, clean and lubricate the seal, and replace it if over a year old.",
+      greeting: "Thanks for calling REN Water!",
+      callHandlingRules: {},
+    },
+    chatWidget: { systemPrompt: "Chat for REN Water." },
+    faqs: [{ q: "How often should I replace the filter?", a: "Replace the carbon stage or media if taste or odor returns. Clean and lubricate the filter housing seal, and replace the cartridge if it is over a year old.", sourceUrl: "https://renwater.com/" }],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  const text = `${g.voiceAgent.systemPrompt} ${g.faqs.map((f) => f.a).join(" ")}`;
+  assert.match(text, /water filters/);
+  assert.match(text, /salt-free softeners/);
+  assert.match(text, /well water systems/);
+  assert.match(text, /carbon stage or media/);
+  assert.match(text, /leak at a filter housing/);
+  assert.match(text, /clean and lubricate/);
+  assert.match(text, /over a year old/);
+  assert.ok(!/Water Filters|Salt-Based|Salt-Free|Well Water Systems|Carbon Stage|Filter Housing/.test(text), text.slice(0, 300));
+  assert.match(g.profile.name, /REN/);
+});
+
+test("round-9 proper nouns: engine rule text never re-cased; italian/dinner/price/name stay lowercase", () => {
+  const pages = [
+    extractPage(LAPIAZZA_HOME_HTML, "https://lapiazzacafe.com/"),
+    extractPage(LAPIAZZA_ABOUT_HTML, "https://lapiazzacafe.com/about"),
+  ];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: "La Piazza Café", services: [], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: null, email: null, contactPage: null } },
+    voiceAgent: {
+      systemPrompt: "An italian restaurant serving dinner and lunch. Ask about a specific price or the name on the reservation.",
+      greeting: "Thanks for calling La Piazza Café!",
+      callHandlingRules: {},
+    },
+    chatWidget: { systemPrompt: "Chat for the italian restaurant and its dinner menu." },
+    faqs: [{ q: "What is served for dinner?", a: "We serve dinner nightly; ask the team about a specific price or the name on the reservation.", sourceUrl: "https://lapiazzacafe.com/" }],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  const all = `${g.voiceAgent.systemPrompt}\n${g.chatWidget.systemPrompt}\n${g.faqs.map((f) => f.a).join("\n")}`;
+  assert.match(all, /italian restaurant/);
+  assert.match(all, /specific price/);
+  assert.match(all, /the name on the reservation/);
+  assert.ok(!/Italian Restaurant|specific Price|with Name|the Name on/.test(all), all.slice(0, 400));
+  // Server-appended mandatory rules keep their lowercase common nouns.
+  assert.match(g.voiceAgent.systemPrompt, /specific price/);
+  assert.match(g.chatWidget.systemPrompt, /with name/);
+  assert.match(g.voiceAgent.systemPrompt, /their name/);
+});
+
+test("round-9 describeJobStatus: pending/done/error/missing/timeout shapes", () => {
+  assert.equal(jobKey("job_abc123"), "job/job_abc123");
+  const missing = describeJobStatus(null);
+  assert.equal(missing.status, "error");
+  assert.equal(missing.code, "job_not_found");
+  const now = Date.now();
+  assert.deepEqual(describeJobStatus({ status: "pending", stage: "Reading your site…", ts: now }, now), { status: "pending", stage: "Reading your site…" });
+  const stale = describeJobStatus({ status: "pending", stage: "Building your assistant…", ts: now - 11 * 60 * 1000 }, now);
+  assert.equal(stale.status, "error");
+  assert.equal(stale.code, "job_timeout");
+  const done = describeJobStatus({ status: "done", id: "dk_x", previewUrl: "/deploy/preview/dk_x", timings: { totalMs: 5 }, kit: { id: "dk_x" } }, now);
+  assert.equal(done.status, "done");
+  assert.equal(done.id, "dk_x");
+  assert.equal(done.previewUrl, "/deploy/preview/dk_x");
+  const err = describeJobStatus({ status: "error", code: "site_unreadable", error: "nope", needs: ["n1"], missing: ["hours"], found: ["name"] }, now);
+  assert.equal(err.status, "error");
+  assert.equal(err.code, "site_unreadable");
+  assert.deepEqual(err.needs, ["n1"]);
+  assert.deepEqual(err.missing, ["hours"]);
+  assert.deepEqual(err.found, ["name"]);
+});
+
+test("round-9 runGeneration: stages emitted, kit + URL cache written (injected crawl)", async () => {
+  const page = extractPage(FIXTURE_HTML, "https://sunny.example/");
+  const crawl = {
+    rootUrl: new URL("https://sunny.example/"), finalUrl: new URL("https://sunny.example/"),
+    pages: [page], crawlReport: [{ url: "https://sunny.example/", status: 200, bytes: 100 }],
+    timings: { robotsMs: 1, crawlMs: 2 }, corpusText: page.text,
+  };
+  const store = {
+    data: new Map(),
+    async setJSON(k, v) { this.data.set(k, v); },
+    async get(k) { return this.data.get(k) || null; },
+  };
+  const stages = [];
+  const { kit, timings } = await runGeneration({
+    url: new URL("https://sunny.example/"), store,
+    onStage: async (s) => stages.push(s),
+    crawlFn: async () => crawl, llmFn: null, llmCfg: { apiKey: "" },
+  });
+  assert.deepEqual(stages, ["Reading your site…", "Building your assistant…"]);
+  assert.match(kit.id, /^dk_[0-9a-f]{16}$/);
+  assert.equal(kit.version, 8);
+  assert.ok(store.data.has(kit.id));
+  assert.ok(store.data.has(cacheKeyFor("https://sunny.example/")));
+  assert.equal(timings.pagesFetched, 1);
+});
+
+test("round-9 runGeneration: unreadable site throws 422 site_unreadable with needs/missing/found", async () => {
+  const shell = extractPage(`<html><head><title>Member App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>`, "https://spa.example/");
+  const crawl = {
+    rootUrl: new URL("https://spa.example/"), finalUrl: new URL("https://spa.example/"),
+    pages: [shell], crawlReport: [{ url: "https://spa.example/", status: 200, bytes: 50 }],
+    timings: { robotsMs: 1, crawlMs: 2 }, corpusText: shell.text,
+  };
+  await assert.rejects(
+    runGeneration({ url: new URL("https://spa.example/"), store: null, crawlFn: async () => crawl, llmFn: null, llmCfg: { apiKey: "" } }),
+    (e) => {
+      assert.equal(e.status, 422);
+      assert.equal(e.code, "site_unreadable");
+      assert.ok(Array.isArray(e.needs) && e.needs.length >= 1);
+      assert.ok(Array.isArray(e.missing));
+      assert.ok(Array.isArray(e.found));
+      return true;
+    }
+  );
+});
+
+test("round-9 xaiConfig: generate model separate from chat model", () => {
+  const c1 = xaiConfig({ XAI_API_KEY: "k", XAI_MODEL: "chat-model", XAI_GENERATE_MODEL: "fast-model" });
+  assert.equal(c1.model, "chat-model");
+  assert.equal(c1.generateModel, "fast-model");
+  const c2 = xaiConfig({ XAI_API_KEY: "k", XAI_MODEL: "chat-model" });
+  assert.equal(c2.generateModel, "chat-model");
+});
+
+test("round-9 generateKitWithLlm: uses generate model; hard timeout aborts cleanly", async () => {
+  const cfg = { apiKey: "k", baseUrl: "https://api.x.ai/v1", model: "chat-model", generateModel: "fast-model" };
+  let seen = null;
+  const fastFetch = async (url, opts) => {
+    seen = JSON.parse(opts.body);
+    return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify({ profile: { name: "Sunny Day Plumbing LLC" } }) } }], usage: {} }) };
+  };
+  await generateKitWithLlm({ facts: {}, pages: [], cfg, fetchImpl: fastFetch });
+  assert.equal(seen.model, "fast-model");
+  const slowFetch = (url, opts) =>
+    new Promise((_, rej) => {
+      opts.signal.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")));
+    });
+  await assert.rejects(
+    generateKitWithLlm({ facts: {}, pages: [], cfg, fetchImpl: slowFetch, timeoutMs: 20 }),
+    /timed out after 20ms/
+  );
+});
+
+test("round-9 widget + test page poll the async status endpoint with progress stages", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const widget = await readFile(new URL("../site/assets/deploy-widget.js", import.meta.url), "utf8");
+  assert.ok(widget.includes("/api/deploy/generate"), "widget posts to generate");
+  assert.ok(widget.includes("/api/deploy/status/"), "widget polls status");
+  assert.ok(widget.includes("Reading your site"), "widget progress stage 1");
+  assert.ok(widget.includes("Building your assistant"), "widget progress stage 2");
+  const page = await readFile(new URL("../site/deploy/index.html", import.meta.url), "utf8");
+  assert.ok(page.includes("/api/deploy/status/"), "test page polls status");
+  assert.ok(page.includes("Building your assistant"), "test page progress stage");
 });

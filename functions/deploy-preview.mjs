@@ -789,6 +789,10 @@ var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<"
 var US_STATES = new Set(
   "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ")
 );
+var PROPER_STOP_WORDS = new Set(
+  "the and for with from this that have will your our you are was were been has had not but all any can her his its one two get home about contact menu book booking bookings appointment appointments schedule schedules reservation reservations call email phone open hours closed hair nails salon spa color colour cut cuts style styles treatment treatments service services water house whole filter filters filtration salt based softener softeners system systems carbon stage media leak housing clean lubricate year years old since italian restaurant dinner specific price name well replace replacement replacements maintenance product products order orders table room party event quality professional local family owned business businesses company team customer customers food lunch breakfast brunch patio bar grill cafe kitchen fresh daily full natural skin body face day days new more most best better good great free online shop store make take give help work works time today first second small big large premier leading top quality care care visit visits walk ins in on at by to of a an is it be or as if so no do us we they them then than too very just only also now here there where when what who how why".split(/\s+/)
+);
+var JOB_PENDING_TIMEOUT_MS = 10 * 60 * 1e3;
 var STOPWORDS = new Set(
   "the a an and or of to in is are was were do does did what where when why how can i you your we it its this that me my us on for with at are be have has had will would should could".split(" ")
 );

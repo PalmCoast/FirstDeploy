@@ -49,11 +49,11 @@ for (const url of urls) {
         usage = llmRaw.grounding?.usage || null;
       } catch (e) {
         llmError = String(e?.message || e).slice(0, 160);
-        console.error(`LLM KIT GENERATION FAILED model=${cfg.model} — falling back to deterministic kit. error=${llmError}`);
+        console.error(`LLM KIT GENERATION FAILED model=${cfg.generateModel || cfg.model} — falling back to deterministic kit. error=${llmError}`);
       }
       llmMs = Date.now() - tL;
     }
-    const kit = assembleKit({ facts, crawl, llmRaw, llmError, model: cfg.model });
+    const kit = assembleKit({ facts, crawl, llmRaw, llmError, model: cfg.generateModel || cfg.model });
     const timings = {
       robotsMs: crawl.timings.robotsMs,
       crawlMs: crawl.timings.crawlMs,

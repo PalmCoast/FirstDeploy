@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 
 // Kit schema/engine version. Bump whenever extraction, grounding, or kit shape
 // changes materially — the URL cache key embeds it, so stale kits are never served.
-export const ENGINE_VERSION = 7;
+export const ENGINE_VERSION = 8;
 export const BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 export const CAPS = {
   maxPages: 6, // homepage + up to 5 same-domain pages
@@ -770,7 +770,10 @@ export function serviceJunkReason(raw, heading = false) {
   if (/^(last|latest|new)\s+(yelp|reviews?|news|blog|post)/i.test(t)) return "news/footer label";
   if (/!/.test(t)) return "exclamatory marketing line";
   if (/\.\s/.test(t)) return "multi-sentence marketing line";
-  if (words.length > 6) return "sentence, not a service name";
+  // Word count ignores "&" and price tokens so priced menu lines like
+  // "Color Touch up & blow dry $105+" (5 content words) are not dropped.
+  const contentWords = words.filter((w) => w !== "&" && !/^\$?\d/.test(w));
+  if (contentWords.length > 6) return "sentence, not a service name";
   if (/[.!?]$/.test(t) && words.length > 3) return "sentence-like heading";
   if (/^about\b/i.test(t) && words.length > 2) return "about-blurb, not a service";
   if (heading) {
@@ -1638,15 +1641,20 @@ const KNOWN_PROPER_NOUNS = {
   yelp: "Yelp", tripadvisor: "TripAdvisor", google: "Google", facebook: "Facebook",
   instagram: "Instagram", twitter: "Twitter", linkedin: "LinkedIn", youtube: "YouTube",
 };
-// Ultra-common words whose capitalized forms in headings must never be
-// imposed on generated prose.
-const PROPER_STOP_WORDS = new Set([
-  "the", "and", "for", "with", "from", "this", "that", "have", "will", "your", "our", "you", "are", "was", "were",
-  "been", "has", "had", "not", "but", "all", "any", "can", "her", "his", "its", "one", "get", "home", "about",
-  "contact", "menu", "book", "call", "email", "phone", "open", "hours", "hair", "nails", "salon", "spa", "color",
-  "colour", "cut", "cuts", "style", "styles", "treatment", "treatments", "service", "services", "water", "house",
-  "full", "natural", "skin", "body", "face", "day", "days", "new", "more", "best", "free", "online", "shop", "store",
-]);
+// Common dictionary words whose capitalized forms in headings/titles must
+// never be imposed on generated prose (round-9 fix: "water filters" must not
+// become "Water Filters", "specific price" must not become "specific Price").
+const PROPER_STOP_WORDS = new Set(
+  ("the and for with from this that have will your our you are was were been has had not but all any can her his its one two get " +
+    "home about contact menu book booking bookings appointment appointments schedule schedules reservation reservations call email phone open hours closed " +
+    "hair nails salon spa color colour cut cuts style styles treatment treatments service services " +
+    "water house whole filter filters filtration salt based softener softeners system systems carbon stage media leak housing clean lubricate year years old since " +
+    "italian restaurant dinner specific price name well replace replacement replacements maintenance product products order orders table room party event " +
+    "quality professional local family owned business businesses company team customer customers food lunch breakfast brunch patio bar grill cafe kitchen fresh daily " +
+    "full natural skin body face day days new more most best better good great free online shop store make take give help work works time today first second " +
+    "small big large premier leading top quality care care visit visits walk ins in on at by to of a an is it be or as if so no do us we they them then than too very just only also now here there where when what who how why")
+    .split(/\s+/)
+);
 
 /**
  * Render proper nouns/providers in their capitalized site casing everywhere
@@ -1657,38 +1665,59 @@ const PROPER_STOP_WORDS = new Set([
  */
 function recaseProperNounsInKit(kit, pages, corpusText) {
   const canon = new Map(Object.entries(KNOWN_PROPER_NOUNS));
-  for (const w of brandCasingTokens(pages || [])) {
-    const lower = w.toLowerCase();
-    if (lower.length >= 3 && !PROPER_STOP_WORDS.has(lower) && !canon.has(lower)) canon.set(lower, w);
-  }
   const src = String(corpusText || "");
-  const counts = new Map();
+  // Evidence a token is an ordinary word: its lowercase form used
+  // mid-sentence in the crawl ("filter housing", "carbon stage or media").
+  // Such tokens are never re-cased from heading/title capitalization.
+  const lowerMidSentence = new Set();
+  const capCounts = new Map();
   for (const m of src.matchAll(/[A-Za-z][A-Za-z']*/g)) {
     const w = m[0];
     const lower = w.toLowerCase();
-    if (lower.length < 3 || PROPER_STOP_WORDS.has(lower) || canon.has(lower)) continue;
-    if (!/^[A-Z][a-z]+$/.test(w) && !(/^[A-Z]+$/.test(w) && w.length >= 3)) continue;
     let i = m.index - 1;
     while (i >= 0 && (src[i] === " " || src[i] === "\t")) i--;
-    if (i < 0 || src[i] === "." || src[i] === "!" || src[i] === "?" || src[i] === "\n") continue; // sentence-initial only
-    if (!counts.has(lower)) counts.set(lower, new Map());
-    const forms = counts.get(lower);
-    forms.set(w, (forms.get(w) || 0) + 1);
+    if (i < 0 || src[i] === "." || src[i] === "!" || src[i] === "?" || src[i] === "\n") continue; // sentence-initial
+    if (w === lower) lowerMidSentence.add(lower);
+    else if (/^[A-Z][a-z]+$/.test(w) || (/^[A-Z]+$/.test(w) && w.length >= 3)) {
+      if (!capCounts.has(lower)) capCounts.set(lower, new Map());
+      const forms = capCounts.get(lower);
+      forms.set(w, (forms.get(w) || 0) + 1);
+    }
   }
-  for (const [lower, forms] of counts) {
+  const eligible = (lower) =>
+    lower.length >= 3 && !PROPER_STOP_WORDS.has(lower) && !lowerMidSentence.has(lower) && !canon.has(lower);
+  // Title/OG/name tokens qualify when they are not common words in
+  // lowercase mid-sentence use ("REN" yes; "Water"/"Filters" no).
+  for (const w of brandCasingTokens(pages || [])) {
+    const lower = w.toLowerCase();
+    if (eligible(lower)) canon.set(lower, w);
+  }
+  // Crawl-evidenced proper nouns: capitalized mid-sentence 2+ times.
+  for (const [lower, forms] of capCounts) {
+    if (!eligible(lower)) continue;
     const best = [...forms.entries()].sort((a, b) => b[1] - a[1])[0];
     if (best && best[1] >= 2) canon.set(lower, best[0]);
   }
   if (!canon.size) return;
   const keys = [...canon.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(`\\b(${keys.join("|")})\\b`, "gi");
+  const recase = (s) => s.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
+  // Engine-authored rule text is never re-cased: callHandlingRules are
+  // skipped entirely, and system prompts are only re-cased before the
+  // server-appended mandatory-rules marker.
   const walk = (obj, path) => {
-    if (!obj || typeof obj !== "object" || path.startsWith("grounding")) return;
+    if (!obj || typeof obj !== "object" || path.startsWith("grounding") || path === "voiceAgent.callHandlingRules") return;
     for (const [k, v] of Object.entries(obj)) {
       if (PLACEHOLDER_SKIP_KEYS.has(k)) continue;
       const here = path ? `${path}.${k}` : k;
-      if (typeof v === "string") obj[k] = v.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
-      else if (Array.isArray(v)) v.forEach((item, i) => { if (typeof item === "string") v[i] = item.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm); else walk(item, `${here}[${i}]`); });
+      if (typeof v === "string") {
+        if (k === "systemPrompt") {
+          const markers = ["\n\nCall-handling rules", "\n\nGrounding rules"];
+          let cut = v.length;
+          for (const mk of markers) { const idx = v.indexOf(mk); if (idx >= 0) cut = Math.min(cut, idx); }
+          obj[k] = recase(v.slice(0, cut)) + v.slice(cut);
+        } else obj[k] = recase(v);
+      } else if (Array.isArray(v)) v.forEach((item, i) => { if (typeof item === "string") v[i] = recase(item); else walk(item, `${here}[${i}]`); });
       else walk(v, here);
     }
   };
@@ -2102,6 +2131,90 @@ export function groundKit(kit, crawl) {
   kit.warnings = [...new Set([...(Array.isArray(kit.warnings) ? kit.warnings.filter(Boolean) : []), ...bookingWarnings(booking)])];
   kit.grounding = { ...(kit.grounding || {}), dropped };
   return { kit, dropped };
+}
+
+export function jobKey(jobId) {
+  return `job/${jobId}`;
+}
+
+const JOB_PENDING_TIMEOUT_MS = 10 * 60 * 1000;
+
+// Normalize a stored job record into the status-endpoint payload.
+export function describeJobStatus(record, nowMs = Date.now()) {
+  if (!record || typeof record !== "object") {
+    return { status: "error", code: "job_not_found", error: "We couldn't find that job. It may have expired — please generate again." };
+  }
+  if (record.status === "done") {
+    return { status: "done", id: record.id, previewUrl: record.previewUrl, timings: record.timings || null, kit: record.kit || undefined };
+  }
+  if (record.status === "error") {
+    return {
+      status: "error", code: record.code || "internal", error: record.error || "Something went wrong while building your assistant.",
+      ...(record.needs ? { needs: record.needs } : {}),
+      ...(record.missing ? { missing: record.missing } : {}),
+      ...(record.found ? { found: record.found } : {}),
+    };
+  }
+  if (nowMs - (record.ts || 0) > JOB_PENDING_TIMEOUT_MS) {
+    return { status: "error", code: "job_timeout", error: "This generation is taking too long. Please try again." };
+  }
+  return { status: "pending", stage: record.stage || "Reading your site…" };
+}
+
+// The full generation pipeline, shared by the sync handler (fallback),
+// the background function, and tests. `store` is a Blobs-like store with
+// get/setJSON; `llmFn`/`llmCfg`/`crawlFn` are injectable for testing.
+// Throws DeployError (e.g. 422 site_unreadable, with .needs/.missing/.found).
+export async function runGeneration({ url, store, onStage = null, crawlFn = crawlSite, llmFn = null, llmCfg = null, startedAt = Date.now() }) {
+  const stage = async (s) => { if (onStage) await onStage(s); };
+  await stage("Reading your site…");
+  const crawl = await crawlFn(url);
+  const t0 = Date.now();
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const extractMs = Date.now() - t0;
+  const readability = assessReadability(facts, facts.extractedFaqs?.length || 0);
+  if (!readability.readable) {
+    console.error(`runGeneration: SITE UNREADABLE url=${url.hostname} strong=[${(readability.strong || []).join(", ")}] missing=[${(readability.missing || []).join(", ")}] pages=${crawl.crawlReport?.length ?? crawl.pages.length}`);
+    const err = new DeployError(422, "We couldn't read enough of this site to build a reliable kit. Many modern sites load their content with JavaScript after the page loads, so our polite crawler only saw an empty shell — and we won't guess the missing details.", "site_unreadable");
+    err.needs = [
+      "A page whose HTML already contains the business text — try the homepage, or an /about, /services or /contact page the site serves as plain HTML.",
+      "Or paste your key pages as text in the public form (phase 2).",
+    ];
+    err.missing = readability.missing || [];
+    err.found = readability.strong || [];
+    throw err;
+  }
+  await stage("Building your assistant…");
+  const t1 = Date.now();
+  let llmRaw = null, llmError = null, llmMs = 0;
+  const model = llmCfg?.generateModel || llmCfg?.model || null;
+  if (llmCfg?.apiKey && llmFn) {
+    try {
+      llmRaw = await llmFn({ facts, pages: crawl.pages, cfg: llmCfg });
+      llmMs = Date.now() - t1;
+    } catch (e) {
+      llmMs = Date.now() - t1;
+      llmError = e?.message || String(e);
+      console.error(`LLM KIT GENERATION FAILED model=${model} — falling back to deterministic kit. error=${llmError}`);
+    }
+  }
+  const kit = assembleKit({ facts, crawl, llmRaw, llmError, model });
+  const timings = {
+    robotsMs: crawl.timings?.robotsMs ?? null,
+    crawlMs: crawl.timings?.crawlMs ?? null,
+    extractMs,
+    llmMs,
+    pagesFetched: (crawl.crawlReport || []).filter((r) => r.status >= 200 && r.status < 300).length,
+    bytesFetched: (crawl.crawlReport || []).reduce((s, r) => s + (r.bytes || 0), 0),
+    totalMs: Date.now() - startedAt,
+  };
+  kit.id = `dk_${globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+  finalizeKit(kit, crawl, timings, facts);
+  if (store) {
+    await store.setJSON(kit.id, kit);
+    await store.setJSON(cacheKeyFor(url.toString()), { id: kit.id, ts: Date.now() });
+  }
+  return { kit, timings, facts, crawl };
 }
 
 export function finalizeKit(kit, crawl, timings, facts) {
