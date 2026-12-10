@@ -787,7 +787,7 @@ var getStore = (input, options) => {
 // functions-src/deploy/shared.mjs
 import { lookup } from "node:dns/promises";
 import { createHash } from "node:crypto";
-var ENGINE_VERSION = 6;
+var ENGINE_VERSION = 7;
 var BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 var CAPS = {
   maxPages: 6,
@@ -1552,7 +1552,8 @@ var GENERIC_HEADINGS = /* @__PURE__ */ new Set([
   "gift cards",
   "learn",
   "company",
-  "faq"
+  "faq",
+  "reviews"
 ]);
 function serviceJunkReason(raw, heading = false) {
   const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
@@ -1598,6 +1599,12 @@ function serviceJunkReason(raw, heading = false) {
       return "verb-led benefit heading, not a service name";
     if (/\b(was|were|is|are|has been|have been)\b/i.test(t) && words.length >= 4)
       return "sentence heading, not a service name";
+    if (/\?$/.test(t)) return "question heading, not a service name";
+    if (/^(troubleshooting|still stuck|need help)\b/i.test(t)) return "support/help hub label, not a service";
+    if (/^(change|replace|check|turn|open|run|insert|remove|install)\b/i.test(t)) return "instruction heading, not a service name";
+    if (/\bmaintenance schedule\b/i.test(t)) return "support/guide heading, not a service name";
+    if (/\b(after the sale|here after|we'?re here)\b/i.test(t)) return "support slogan heading, not a service name";
+    if (t.includes("'+") || /[{}<>\\]/.test(t) || /\b(var|function|return|document)\b/.test(t)) return "code fragment heading, not a service name";
     if (/\binstallation\b/i.test(t)) return "installation-guide title, not a service";
     if (/\b(guide|instructions?)\b/i.test(t)) return "guide/document title, not a service";
     if (/\b(blog|finder|glance|affiliate|news)\b/i.test(t)) return "nav/content label, not a service";
@@ -1623,7 +1630,7 @@ function jsonldProductNames(pages) {
   for (const page of pages) for (const item of page.jsonld || []) walk(item, 0);
   return out;
 }
-function extractServices(pages, { max = 8, preferredOnly = false } = {}) {
+function extractServices(pages, { max = 10, preferredOnly = false } = {}) {
   const found = [];
   const seen = /* @__PURE__ */ new Set();
   const casingProtected = protectedCasingTokens(pages);
@@ -1632,7 +1639,20 @@ function extractServices(pages, { max = 8, preferredOnly = false } = {}) {
   const finalizeServices = (list) => {
     const priced = list.filter((s) => /\$\d/.test(s));
     const rest = list.filter((s) => !/\$\d/.test(s));
-    return [...priced, ...rest].slice(0, max);
+    const mergeStop = /* @__PURE__ */ new Set(["and", "the", "of", "with", "a", "s", "hair"]);
+    const pricedSets = priced.map(serviceStemSet);
+    const keptCats = rest.filter((cat) => {
+      const cs = serviceStemSet(cat);
+      return !pricedSets.some((ps) => [...cs].some((tok) => ps.has(tok) && !mergeStop.has(tok)));
+    });
+    const merged = [...keptCats, ...priced];
+    const seenOut = /* @__PURE__ */ new Set();
+    return merged.filter((s) => {
+      const k = s.toLowerCase();
+      if (seenOut.has(k)) return false;
+      seenOut.add(k);
+      return true;
+    }).slice(0, max);
   };
   const push = (raw, heading = false, nav = false) => {
     const t = titleCaseServiceName(normalizeOddCasing(cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim(), casingProtected), brandProtected);
@@ -1689,7 +1709,7 @@ function dedupeOverlappingServices(list) {
   const sets = items.map(serviceStemSet);
   const isSpecific = items.map((s) => /\b(women|men|ladies|gentlemen|gents)\b/i.test(normalizeForGround(s)) || /\$\d/.test(String(s)));
   const subsetOf = (a, b) => a.size >= 2 && a.size < b.size && [...a].every((tok) => b.has(tok));
-  const afterUmbrella = items.filter((s, i) => !sets.some((other, j) => j !== i && isSpecific[j] && subsetOf(sets[i], other)));
+  const afterUmbrella = items.filter((s, i) => !sets.some((other, j) => j !== i && subsetOf(sets[i], other) && (isSpecific[j] || other.size >= sets[i].size + 2)));
   const survivingSets = afterUmbrella.filter((s) => !/\$\d/.test(String(s))).map(serviceStemSet);
   return afterUmbrella.filter((s, i) => {
     if (!/\$\d/.test(String(s))) return true;
@@ -2278,14 +2298,147 @@ function recaseNameInKit(kit, name) {
   };
   walk(kit, "");
 }
+var SERVICE_MINOR_WORDS = /* @__PURE__ */ new Set(["and", "or", "of", "the", "with", "a", "an"]);
 function titleCaseServiceName(name, protectedTokens = /* @__PURE__ */ new Set()) {
+  let first = true;
   return String(name || "").replace(/[A-Za-z][A-Za-z']*/g, (w) => {
+    const isFirst = first;
+    first = false;
+    const lower = w.toLowerCase();
+    if (!isFirst && !protectedTokens.has(w) && SERVICE_MINOR_WORDS.has(lower)) return lower;
     if (protectedTokens.has(w)) return w;
     const letters = w.replace(/[^A-Za-z]/g, "");
     if (letters.length >= 3 && letters === letters.toUpperCase() && !CASING_ACRONYMS.has(w.toUpperCase()))
       return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
     return w;
   });
+}
+var KNOWN_PROPER_NOUNS = {
+  vagaro: "Vagaro",
+  booksy: "Booksy",
+  fresha: "Fresha",
+  calendly: "Calendly",
+  acuity: "Acuity",
+  yelp: "Yelp",
+  tripadvisor: "TripAdvisor",
+  google: "Google",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  twitter: "Twitter",
+  linkedin: "LinkedIn",
+  youtube: "YouTube"
+};
+var PROPER_STOP_WORDS = /* @__PURE__ */ new Set([
+  "the",
+  "and",
+  "for",
+  "with",
+  "from",
+  "this",
+  "that",
+  "have",
+  "will",
+  "your",
+  "our",
+  "you",
+  "are",
+  "was",
+  "were",
+  "been",
+  "has",
+  "had",
+  "not",
+  "but",
+  "all",
+  "any",
+  "can",
+  "her",
+  "his",
+  "its",
+  "one",
+  "get",
+  "home",
+  "about",
+  "contact",
+  "menu",
+  "book",
+  "call",
+  "email",
+  "phone",
+  "open",
+  "hours",
+  "hair",
+  "nails",
+  "salon",
+  "spa",
+  "color",
+  "colour",
+  "cut",
+  "cuts",
+  "style",
+  "styles",
+  "treatment",
+  "treatments",
+  "service",
+  "services",
+  "water",
+  "house",
+  "full",
+  "natural",
+  "skin",
+  "body",
+  "face",
+  "day",
+  "days",
+  "new",
+  "more",
+  "best",
+  "free",
+  "online",
+  "shop",
+  "store"
+]);
+function recaseProperNounsInKit(kit, pages, corpusText) {
+  const canon = new Map(Object.entries(KNOWN_PROPER_NOUNS));
+  for (const w of brandCasingTokens(pages || [])) {
+    const lower = w.toLowerCase();
+    if (lower.length >= 3 && !PROPER_STOP_WORDS.has(lower) && !canon.has(lower)) canon.set(lower, w);
+  }
+  const src = String(corpusText || "");
+  const counts = /* @__PURE__ */ new Map();
+  for (const m of src.matchAll(/[A-Za-z][A-Za-z']*/g)) {
+    const w = m[0];
+    const lower = w.toLowerCase();
+    if (lower.length < 3 || PROPER_STOP_WORDS.has(lower) || canon.has(lower)) continue;
+    if (!/^[A-Z][a-z]+$/.test(w) && !(/^[A-Z]+$/.test(w) && w.length >= 3)) continue;
+    let i = m.index - 1;
+    while (i >= 0 && (src[i] === " " || src[i] === "	")) i--;
+    if (i < 0 || src[i] === "." || src[i] === "!" || src[i] === "?" || src[i] === "\n") continue;
+    if (!counts.has(lower)) counts.set(lower, /* @__PURE__ */ new Map());
+    const forms = counts.get(lower);
+    forms.set(w, (forms.get(w) || 0) + 1);
+  }
+  for (const [lower, forms] of counts) {
+    const best = [...forms.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (best && best[1] >= 2) canon.set(lower, best[0]);
+  }
+  if (!canon.size) return;
+  const keys = [...canon.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp(`\\b(${keys.join("|")})\\b`, "gi");
+  const walk = (obj, path) => {
+    if (!obj || typeof obj !== "object" || path.startsWith("grounding")) return;
+    for (const [k, v] of Object.entries(obj)) {
+      if (PLACEHOLDER_SKIP_KEYS.has(k)) continue;
+      const here = path ? `${path}.${k}` : k;
+      if (typeof v === "string") obj[k] = v.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
+      else if (Array.isArray(v)) v.forEach((item, i) => {
+        if (typeof item === "string") v[i] = item.replace(re, (mm) => canon.get(mm.toLowerCase()) || mm);
+        else walk(item, `${here}[${i}]`);
+      });
+      else walk(v, here);
+    }
+  };
+  walk(kit, "");
 }
 function siteCasedName(name, corpus) {
   const esc = String(name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
@@ -2453,6 +2606,7 @@ function groundKit(kit, crawl) {
     }
   }
   if (p.name) recaseNameInKit(kit, p.name);
+  recaseProperNounsInKit(kit, crawl.pages || [], corpus);
   if (Array.isArray(p.services)) {
     const svcTagNorms = [...new Set([normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || ""), ...crawlTagNorms].filter(Boolean))];
     p.services = p.services.filter((s) => {
@@ -2469,14 +2623,14 @@ function groundKit(kit, crawl) {
     });
     const haveSvc = new Set(p.services.map((s) => normalizeForGround(String(s))));
     for (const s of preferredServices(crawl.pages || [])) {
-      if (p.services.length >= 8) break;
+      if (p.services.length >= 10) break;
       const n = normalizeForGround(s);
       if (!haveSvc.has(n)) {
         p.services.push(s);
         haveSvc.add(n);
       }
     }
-    p.services = dedupeOverlappingServices(p.services.slice(0, 8));
+    p.services = dedupeOverlappingServices(p.services.slice(0, 10));
     {
       const brandProt = brandCasingTokens(crawl.pages || [], [p.name || ""]);
       p.services = p.services.map((s) => titleCaseServiceName(s, brandProt));
@@ -2579,7 +2733,7 @@ function groundKit(kit, crawl) {
     name: p.name || null,
     tagline: p.tagline || null,
     whatTheySell: p.whatTheySell || null,
-    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 8) : [],
+    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 10) : [],
     hours: Array.isArray(p.hours) ? p.hours.filter(Boolean).slice(0, 8) : [],
     location: { city: loc.city || null, region: loc.region || null, country: loc.country || null },
     contact: { phone: contact.phone || null, email: contact.email || null, contactPage: contact.contactPage || null },
@@ -2637,6 +2791,7 @@ function finalizeKit(kit, crawl, timings, facts) {
   const casingProtected = protectedCasingTokens(crawl.pages || [], crawl.corpusText || "");
   for (const w of String(kit.profile?.name || "").match(/[A-Za-z][A-Za-z']*/g) || []) casingProtected.add(w);
   normalizeCasingFromKit(kit, null, casingProtected);
+  recaseProperNounsInKit(kit, crawl.pages || [], crawl.corpusText || "");
   if (!Array.isArray(kit.warnings)) kit.warnings = bookingWarnings(detectBookingMethod(crawl.pages || []));
   kit.version = ENGINE_VERSION;
   kit.createdAt = kit.createdAt || (/* @__PURE__ */ new Date()).toISOString();
@@ -2699,7 +2854,7 @@ function assembleKit({ facts, crawl, llmRaw = null, llmError = null, model = nul
     if (!raw.demoQuestions?.length) raw.demoQuestions = fallbackDemoQuestions(facts);
     const { kit: kit2 } = groundKit(raw, crawl);
     if (!kit2.profile.services?.length && facts.services?.length) {
-      kit2.profile.services = [...facts.services].slice(0, 8);
+      kit2.profile.services = [...facts.services].slice(0, 10);
     }
     if ((kit2.faqs || []).length < 4) {
       const normQ = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9à-ÿ ]/g, " ").replace(/\s+/g, " ").trim();

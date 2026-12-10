@@ -424,3 +424,37 @@ still `site_unreadable`, mobile re-verified at 390px.
 tests). Live rerun: REN unchanged-clean (name/services/booking), STR title-
 cased priced catalogue, La Piazza formatted hours + warning intact, Discount
 Tire still `site_unreadable`, mobile re-verified at 390px.
+
+## Round 8 polish — final engine round (live test of 5627945 passes everything important; LLM ~19-20s)
+
+1. **Balanced service selection**: cap raised 8 → 10. Selection now reserves
+   slots for distinct homepage/nav categories: a category with a priced
+   variant sharing a content token is represented by that variant (e.g.
+   "Smoothing treatments" → "Lasio keratin treatment $240+"), unmatched
+   categories survive as themselves, then remaining slots fill with priced
+   specifics. Live STR: Hair extensions (consult required) survives as a
+   category, plus 8 priced specifics (Women's/Men's haircuts, Partial/Full
+   highlights, Lasio, Balayage/Foilyage, Shampoo and Blowout, Conditioning
+   Treatment). Near-duplicate subsets also collapse ("Hair extensions" folds
+   into "Hair extensions (consult required)"), and question/support-hub/
+   instruction/code-fragment headings no longer leak into the deterministic
+   tail (REN deterministic list ends at the real catalogue).
+2. **Minor words in title-casing**: and/or/of/the/with/a/an stay lowercase
+   mid-name — "Shampoo And Blowout" → "Shampoo and Blowout", first-word
+   minors keep their capital.
+3. **Proper-noun/provider casing**: generated text re-cases known
+   providers/brands and crawl-evidenced proper nouns to their capitalized
+   forms everywhere (prompts, FAQs): the fallback booking FAQ now reads
+   "Book online through Vagaro …" instead of "…through vagaro …". Applied in
+   grounding and finalize; URLs/ids/logs exempt.
+4. **Latency check**: round 7 changed zero lines in `llm.mjs` (verified via
+   git diff) and the 16-candidate collection is deterministic-side only —
+   the prompt sees facts.services growing 8 → 10 items (~50 chars on a
+   5-9k-char prompt, <1%). The 19-20s → 22-25s drift is model-side variance,
+   not prompt growth, so the prompt was left as-is per instructions.
+
+`ENGINE_VERSION` bumped 6 → 7 (cache keys `…/v7`). Tests 61/61 (4 new round-8
+tests; cap assertions updated 8 → 10). Live rerun: REN/STR/La Piazza kits
+clean as above, Discount Tire still `site_unreadable`, mobile re-verified at
+390px. Engine work stops here; next brief is the firstdeploy.ai landing page
++ checkout.

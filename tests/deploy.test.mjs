@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 6);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v6$/);
-  const readableV2 = { id: "dk_1", version: 6, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 7);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v7$/);
+  const readableV2 = { id: "dk_1", version: 7, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 6 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 7 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -573,7 +573,7 @@ test("round-4 REN extraction: nav product categories win; manuals/about junk nev
     extractPage(REN_ABOUT_HTML, "https://renwater.com/pages/about-us"),
   ];
   const services = extractServices(pages);
-  assert.ok(services.length <= 8, services.join(";"));
+  assert.ok(services.length <= 10, services.join(";"));
   for (const good of ["Whole House Water Filtration", "Complete Combo Protection", "Water Softeners & Conditioners", "Compact Filtration Systems", "UV Purification"])
     assert.ok(services.includes(good), `${good} missing from ${services.join("; ")}`);
   for (const junk of REN_REJECT)
@@ -641,7 +641,7 @@ test("round-4 groundKit REN: LLM junk list replaced by real nav products, capped
     demoQuestions: [],
   };
   const { kit: g } = groundKit(kit, crawl);
-  assert.ok(g.profile.services.length <= 8, g.profile.services.join("; "));
+  assert.ok(g.profile.services.length <= 10, g.profile.services.join("; "));
   assert.ok(g.profile.services.includes("UV Purification"));
   assert.ok(g.profile.services.includes("Whole House Water Filtration"), g.profile.services.join("; "));
   assert.ok(g.profile.services.includes("Complete Combo Protection"), g.profile.services.join("; "));
@@ -664,7 +664,7 @@ test("round-4 groundKit Small Town: grounded services survive; mega-string dropp
   const { kit: g } = groundKit(kit, crawl);
   for (const good of SALON_KEEP) assert.ok(g.profile.services.includes(good), `${good} missing from ${g.profile.services.join("; ")}`);
   assert.ok(!g.profile.services.some((s) => /,/.test(s) && s.length > 56), g.profile.services.join("; "));
-  assert.ok(g.profile.services.length <= 8);
+  assert.ok(g.profile.services.length <= 10);
 });
 
 test("round-4 groundKit FAQs: grounded answers survive URL variants; meta/tagline still dropped", () => {
@@ -958,14 +958,14 @@ test("round-7 priced specifics survive cap: Lasio/Balayage kept, priced first", 
 <p>Services:<br>- Women's haircut &amp; style $65+<br>-meN's haircut &amp; STYLE $30+<br>-Color Touch up &amp; blow dry $105+<br>-PARTIAL Highlights $150+<br>-FULL HIGHLIGHTS $190+<br>-Lasio keratin treatment $240+<br>-BALAYAGE/FOILYAGE $220+<br>-SHAMPOO AND BLOWOUT $40+</p>
 </body></html>`, "https://www.smalltownrootsorganicsalon.com/specialities");
   const services = extractServices([home, offering]);
-  assert.ok(services.length <= 8, services.join("; "));
+  assert.ok(services.length <= 10, services.join("; "));
   assert.ok(services.some((s) => /Lasio keratin treatment/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Balayage\/Foilyage/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Partial Highlights/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Full Highlights/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Men's haircut & Style/.test(s)), services.join("; "));
   assert.ok(!services.some((s) => /STYLE|PARTIAL|HIGHLIGHTS \$|BALAYAGE/.test(s) && !/Highlights/.test(s)), services.join("; "));
-  // Priced specifics are preferred: all 8 slots are priced items here.
+  // Priced specifics are preferred alongside surviving homepage categories.
   assert.ok(services.filter((s) => /\$\d/.test(s)).length >= 7, services.join("; "));
 });
 
@@ -990,4 +990,67 @@ test("round-7 hours FAQ integration: days separated and grouped, not run togethe
   const h = faqs.find((f) => f.q === "What are your hours?");
   assert.ok(h, JSON.stringify(faqs.map((f) => f.q)));
   assert.equal(h.a, "Our hours are: Tue–Sat 4–9pm; closed Sun–Mon.");
+});
+
+// ---------- round-8 polish ----------
+
+test("round-8 service balance: homepage categories survive alongside priced specifics (cap 10)", () => {
+  const home = extractPage(`<html><head><title>Home</title></head><body>
+<p>Services:<br>- Hair cuts and styles<br>-Full Natural Hair color<br>-Smoothing treatments<br>-Hair extensions</p>
+</body></html>`, "https://www.smalltownrootsorganicsalon.com/");
+  const offering = extractPage(`<html><head><title>Our Offering</title></head><body>
+<p>Services:<br>- Women's haircut &amp; style $65+<br>-meN's haircut &amp; STYLE $30+<br>-Color Touch up &amp; blow dry $105+<br>-PARTIAL Highlights $150+<br>-FULL HIGHLIGHTS $190+<br>-Lasio keratin treatment $240+<br>-BALAYAGE/FOILYAGE $220+<br>-SHAMPOO AND BLOWOUT $40+<br>-CONDITIONING TREATMENT $25</p>
+</body></html>`, "https://www.smalltownrootsorganicsalon.com/specialities");
+  const services = extractServices([home, offering]);
+  assert.ok(services.length <= 10, services.join("; "));
+  // Unmatched homepage category survives in its own right.
+  assert.ok(services.includes("Hair extensions"), services.join("; "));
+  // Categories with a priced variant are represented by that variant.
+  assert.ok(services.some((s) => /Lasio keratin/.test(s)), services.join("; "));
+  assert.ok(services.some((s) => /Balayage\/Foilyage/.test(s)), services.join("; "));
+  // At least 7 priced specifics kept alongside the category.
+  assert.ok(services.filter((s) => /\$\d/.test(s)).length >= 7, services.join("; "));
+  // End-to-end through facts: category list is balanced, not priced-only.
+  const facts = extractFacts([home, offering], new URL("https://www.smalltownrootsorganicsalon.com/"));
+  assert.ok(facts.services.includes("Hair extensions"), facts.services.join("; "));
+  assert.ok(facts.services.length >= 8 && facts.services.length <= 10, facts.services.join("; "));
+});
+
+test("round-8 minor words lowercase mid-name in service title-casing", () => {
+  assert.equal(titleCaseServiceName("SHAMPOO AND BLOWOUT $40+"), "Shampoo and Blowout $40+");
+  assert.equal(titleCaseServiceName("Shampoo And Blowout"), "Shampoo and Blowout");
+  assert.equal(titleCaseServiceName("The Works Haircut"), "The Works Haircut");
+  assert.equal(titleCaseServiceName("KIDS (10 AND UNDER) BOYS $20"), "Kids (10 and Under) Boys $20");
+});
+
+test("round-8 proper nouns: provider casing (vagaro -> Vagaro) in FAQ answers and prompts", () => {
+  const pages = [
+    extractPage(SALON_RICH_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_RICH_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: "Small Town Roots", services: [], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 302-0005", email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Bookings are through vagaro, mention vagaro warmly.", greeting: "Thanks for calling Small Town Roots!", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Chat for the salon." },
+    faqs: [{ q: "How do I book?", a: "Book online through vagaro or give us a call.", sourceUrl: "https://www.smalltownrootsorganicsalon.com/" }],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  assert.match(g.faqs[0].a, /Vagaro/);
+  assert.ok(!/\bvagaro\b/.test(g.faqs[0].a), g.faqs[0].a);
+  assert.ok(g.voiceAgent.systemPrompt.includes("Vagaro"), g.voiceAgent.systemPrompt.slice(0, 160));
+  // Deterministic fallback path (finalize) recases too.
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const fb = buildFallbackKit({ facts, crawl });
+  finalizeKit(fb, crawl, {}, facts);
+  const bookingFaq = fb.faqs.find((f) => /book/i.test(f.q));
+  assert.ok(bookingFaq && /Vagaro/.test(bookingFaq.a), JSON.stringify(fb.faqs.map((f) => f.a)));
+});
+
+test("round-8b heading junk: question headings and support-hub headings rejected as services", () => {
+  for (const junk of ["Still stuck?", "Feel like chatting?", "Troubleshooting", "Need help?", "Change cartridges (yearly)", "Change the UV lamp (yearly)"])
+    assert.ok(serviceJunkReason(junk, true), junk);
+  assert.equal(serviceJunkReason("Hair extensions (consult required)", true), null);
+  assert.ok(!dedupeOverlappingServices(["Hair extensions", "Hair extensions (consult required)"]).includes("Hair extensions"));
 });
