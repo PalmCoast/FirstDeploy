@@ -1,0 +1,1173 @@
+// First Deploy — phase 1 "Deploy in 2 Minutes" engine core.
+// Crawl a small-business site politely, extract grounded facts, and build an
+// "agent kit" (business profile + voice/chat prompts + FAQs + demo questions).
+// This module is storage- and LLM-agnostic: handlers pass in a Blobs-like store
+// ({ get, setJSON }) and optionally the xAI caller from llm.mjs. Everything here
+// must work with no API key: the deterministic extractor is the fallback kit.
+import { lookup } from "node:dns/promises";
+import { createHash } from "node:crypto";
+
+export const ENGINE_VERSION = 1;
+export const BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
+export const CAPS = {
+  maxPages: 6, // homepage + up to 5 same-domain pages
+  maxBytesPerPage: 1_500_000,
+  maxTextCharsPerPage: 14_000, // sent to the LLM / stored excerpt budget
+  perRequestTimeoutMs: 12_000,
+  crawlDeadlineMs: 50_000, // whole crawl budget; generation target stays < ~2 min
+  maxRedirects: 4,
+  generatePerIpPerHour: 5,
+  chatPerIpPerMin: 30,
+  dailyGenerateCap: 100,
+};
+
+export class DeployError extends Error {
+  constructor(status, message, code = "") {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sha256 = (s) => createHash("sha256").update(String(s)).digest("hex");
+export const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- URL validation / SSRF guard ----------
+
+const US_STATES = new Set(
+  "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ")
+);
+
+export function parseIpv4(host) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!m) return null;
+  const parts = m.slice(1).map(Number);
+  return parts.every((n) => n >= 0 && n <= 255) ? parts : null;
+}
+
+export function isPrivateIp(ip) {
+  const v4 = parseIpv4(ip);
+  if (v4) {
+    const [a, b] = v4;
+    return (
+      a === 0 || a === 10 || a === 127 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) || // link-local (cloud metadata)
+      (a === 100 && b >= 64 && b <= 127) || // CGNAT
+      a >= 224 // multicast / reserved
+    );
+  }
+  const lower = String(ip).toLowerCase();
+  if (lower.includes(":")) {
+    if (lower === "::1" || lower === "::") return true;
+    const mapped = /::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
+    if (mapped) return isPrivateIp(mapped[1]);
+    const first = parseInt(lower.split(":")[0] || "0", 16);
+    if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 unique-local
+    if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((first & 0xff00) === 0xff00) return true; // multicast
+    return false;
+  }
+  return true; // not a parseable IP literal: treat as unsafe
+}
+
+/** Validate shape only (no DNS). Returns a normalized URL. Throws DeployError. */
+export function validateBusinessUrl(raw) {
+  let input = String(raw || "").trim();
+  if (!input) throw new DeployError(400, "Paste a business website URL to continue.", "url_required");
+  if (input.length > 500) throw new DeployError(400, "That URL is too long.", "url_too_long");
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input) && !/^https?:\/\//i.test(input))
+    throw new DeployError(400, "Only http:// and https:// website URLs can be crawled.", "url_scheme");
+  if (!/^https?:\/\//i.test(input)) input = "https://" + input;
+  let url;
+  try {
+    url = new URL(input);
+  } catch {
+    throw new DeployError(400, "That does not look like a valid website URL.", "url_invalid");
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:")
+    throw new DeployError(400, "Only http:// and https:// website URLs can be crawled.", "url_scheme");
+  if (url.username || url.password)
+    throw new DeployError(400, "URLs with embedded credentials are not allowed.", "url_credentials");
+  const port = url.port ? Number(url.port) : url.protocol === "https:" ? 443 : 80;
+  if (port !== 80 && port !== 443)
+    throw new DeployError(400, "Only standard web ports (80/443) can be crawled.", "url_port");
+  const host = url.hostname.toLowerCase().replace(/\.$/, "").replace(/^\[/, "").replace(/\]$/, "");
+  if (!host || host.includes("_") && !/^[a-z0-9.-]+$/i.test(host))
+    throw new DeployError(400, "That hostname is not valid.", "url_host");
+  if (
+    host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+    host.endsWith(".internal") || host.endsWith(".lan") || host.endsWith(".home") || host.endsWith(".corp")
+  )
+    throw new DeployError(400, "That address points inside a private network and cannot be crawled.", "url_private_host");
+  if (parseIpv4(host) || host.includes(":")) {
+    if (isPrivateIp(host))
+      throw new DeployError(400, "That address is a private or reserved IP and cannot be crawled.", "url_private_ip");
+  }
+  url.hash = "";
+  return url;
+}
+
+/** DNS-check every A/AAAA result; any private answer rejects the host. */
+export async function assertHostPublic(hostname, lookupFn = lookup) {
+  const host = hostname.toLowerCase().replace(/\.$/, "").replace(/^\[/, "").replace(/\]$/, "");
+  if (parseIpv4(host) || host.includes(":")) {
+    if (isPrivateIp(host)) throw new DeployError(400, "That address is a private or reserved IP and cannot be crawled.", "url_private_ip");
+    return [host];
+  }
+  let results;
+  try {
+    results = await lookupFn(host, { all: true, verbatim: true });
+  } catch {
+    throw new DeployError(502, "We could not resolve that website. Check the address and try again.", "dns_failed");
+  }
+  const ips = (Array.isArray(results) ? results : [results]).map((r) => (typeof r === "string" ? r : r.address)).filter(Boolean);
+  if (!ips.length) throw new DeployError(502, "We could not resolve that website. Check the address and try again.", "dns_failed");
+  if (ips.some((ip) => isPrivateIp(ip)))
+    throw new DeployError(400, "That website resolves to a private network address and cannot be crawled.", "url_private_dns");
+  return ips;
+}
+
+// ---------- robots.txt ----------
+
+/** Minimal robots parser for our bot token (falls back to `*`). Longest-match wins. */
+export function parseRobots(text, botToken = "firstdeploybot") {
+  const groups = [];
+  let current = null;
+  for (const rawLine of String(text || "").split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, "").trim();
+    if (!line) continue;
+    const idx = line.indexOf(":");
+    if (idx < 0) continue;
+    const field = line.slice(0, idx).trim().toLowerCase();
+    const value = line.slice(idx + 1).trim();
+    if (field === "user-agent") {
+      if (!current || current.rules.length || current.delay !== null) current = { agents: [], rules: [], delay: null };
+      current.agents.push(value.toLowerCase());
+      groups.push(current);
+    } else if (current && field === "disallow") current.rules.push({ type: "disallow", path: value });
+    else if (current && field === "allow") current.rules.push({ type: "allow", path: value });
+    else if (current && field === "crawl-delay") {
+      const n = Number(value);
+      if (Number.isFinite(n)) current.delay = n;
+    }
+  }
+  const wanted = botToken.toLowerCase();
+  const group =
+    groups.find((g) => g.agents.includes(wanted)) ||
+    groups.find((g) => g.agents.some((a) => wanted.startsWith(a) && a.length >= 4)) ||
+    groups.find((g) => g.agents.includes("*")) ||
+    null;
+  const rules = group ? group.rules : [];
+  return {
+    crawlDelayMs: group?.delay ? Math.min(group.delay, 10) * 1000 : 0,
+    isAllowed(pathname) {
+      let best = null;
+      for (const r of rules) {
+        if (!r.path) continue;
+        if (pathname.startsWith(r.path) && (!best || r.path.length > best.path.length)) best = r;
+      }
+      return !(best && best.type === "disallow");
+    },
+  };
+}
+
+// ---------- polite fetch (manual redirects, byte cap, per-hop validation) ----------
+
+/**
+ * Fetch text with SSRF checks on every redirect hop. Returns { url, status, text, bytes, truncated }.
+ * Non-HTML content types on page fetches are rejected by contentTypeOk when provided.
+ */
+export async function fetchText(startUrl, opts = {}) {
+  const {
+    timeoutMs = CAPS.perRequestTimeoutMs,
+    maxBytes = CAPS.maxBytesPerPage,
+    fetchImpl = fetch,
+    lookupFn = lookup,
+    contentTypeOk = null,
+    headers = {},
+  } = opts;
+  let url = startUrl;
+  for (let hop = 0; hop <= CAPS.maxRedirects; hop++) {
+    await assertHostPublic(url.hostname, lookupFn);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    let res;
+    try {
+      res = await fetchImpl(url.toString(), {
+        method: "GET",
+        redirect: "manual",
+        signal: ctrl.signal,
+        headers: { "user-agent": BOT_UA, accept: "text/html,application/xhtml+xml,text/plain;q=0.8,*/*;q=0.1", ...headers },
+      });
+    } catch (e) {
+      clearTimeout(timer);
+      if (e?.name === "AbortError") throw new DeployError(504, "That page took too long to respond.", "fetch_timeout");
+      throw new DeployError(502, "We could not fetch that website.", "fetch_failed");
+    }
+    clearTimeout(timer);
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
+      if (hop === CAPS.maxRedirects) throw new DeployError(502, "That website redirects too many times.", "fetch_redirects");
+      const next = validateBusinessUrl(new URL(res.headers.get("location"), url).toString());
+      url = next;
+      continue;
+    }
+    if (contentTypeOk && !contentTypeOk(res.headers.get("content-type") || "")) {
+      try { await res.body?.cancel?.(); } catch {}
+      return { url, status: res.status, text: "", bytes: 0, truncated: false, skipped: "content-type" };
+    }
+    let text = "";
+    let bytes = 0;
+    let truncated = false;
+    if (res.body && typeof res.body.getReader === "function") {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8", { fatal: false });
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bytes += value.byteLength;
+          if (bytes > maxBytes) {
+            truncated = true;
+            text += decoder.decode(value.slice(0, Math.max(0, value.byteLength - (bytes - maxBytes))), { stream: true });
+            try { await reader.cancel(); } catch {}
+            break;
+          }
+          text += decoder.decode(value, { stream: true });
+        }
+        text += decoder.decode();
+      } catch {
+        /* partial text is still usable */
+      }
+    } else {
+      const raw = await res.text();
+      bytes = new TextEncoder().encode(raw).length;
+      truncated = bytes > maxBytes;
+      text = truncated ? raw.slice(0, maxBytes) : raw;
+    }
+    return { url, status: res.status, text, bytes, truncated };
+  }
+  throw new DeployError(502, "That website redirects too many times.", "fetch_redirects");
+}
+
+const htmlContentOk = (ct) => /text\/html|application\/xhtml\+xml/i.test(ct);
+
+// ---------- HTML extraction (no deps) ----------
+
+const NAMED_ENTITIES = {
+  aacute: "á", Aacute: "Á", agrave: "à", Agrave: "À", acirc: "â", Acirc: "Â", auml: "ä", Auml: "Ä", aring: "å", Aring: "Å", atilde: "ã", Atilde: "Ã", aelig: "æ", AElig: "Æ",
+  ccedil: "ç", Ccedil: "Ç",
+  eacute: "é", Eacute: "É", egrave: "è", Egrave: "È", ecirc: "ê", Ecirc: "Ê", euml: "ë", Euml: "Ë",
+  iacute: "í", Iacute: "Í", igrave: "ì", igrave_: "ì", Igrave: "Ì", icirc: "î", Icric: "Î", iuml: "ï", Iuml: "Ï",
+  ntilde: "ñ", Ntilde: "Ñ",
+  oacute: "ó", Oacute: "Ó", ograve: "ò", Ograve: "Ò", ocirc: "ô", Ocirc: "Ô", ouml: "ö", Ouml: "Ö", oslash: "ø", Oslash: "Ø", otilde: "õ", Otilde: "Õ",
+  uacute: "ú", Uacute: "Ú", ugrave: "ù", Ugrave: "Ù", ucirc: "û", Ucirc: "Û", uuml: "ü", Uuml: "Ü",
+  yacute: "ý", Yacute: "Ý", yuml: "ÿ", Yuml: "Ÿ", szlig: "ß",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", sbquo: "‚", bdquo: "„", laquo: "«", raquo: "»",
+  ndash: "–", mdash: "—", hellip: "…", middot: "·", bull: "•", deg: "°", copy: "©", reg: "®", trade: "™",
+  euro: "€", pound: "£", cent: "¢", curren: "¤",
+  amp: "&", AMP: "&", lt: "<", LT: "<", gt: ">", GT: ">", quot: '"', QUOT: '"', apos: "'", nbsp: " ", iexcl: "¡", iquest: "¿", times: "×", divide: "÷", plusmn: "±", micro: "µ", para: "¶", sect: "§",
+};
+
+export function decodeEntities(s) {
+  return String(s || "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&([A-Za-z]+);/g, (m, name) => NAMED_ENTITIES[name] ?? m);
+}
+
+const cleanText = (s) => decodeEntities(s).replace(/[\s\u00a0]+/g, " ").trim();
+
+function attr(tag, name) {
+  const m = new RegExp(`${name}\\s*=\\s*"([^"]*)"|${name}\\s*=\\s*'([^']*)'`, "i").exec(tag);
+  return m ? decodeEntities(m[1] ?? m[2] ?? "") : "";
+}
+
+export function extractPage(html, pageUrl) {
+  const raw = String(html || "");
+  const title = cleanText((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(raw)?.[1] || "").replace(/<[^>]+>/g, " "));
+  let metaDescription = "";
+  let ogSiteName = "";
+  let ogTitle = "";
+  for (const m of raw.matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = m[0];
+    const name = (attr(tag, "name") || attr(tag, "property")).toLowerCase();
+    if (name === "description") metaDescription = attr(tag, "content");
+    else if (name === "og:site_name") ogSiteName = attr(tag, "content");
+    else if (name === "og:title") ogTitle = attr(tag, "content");
+  }
+  const jsonld = [];
+  for (const m of raw.matchAll(/<script[^>]+type\s*=\s*"application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const parsed = JSON.parse(m[1].trim());
+      const items = Array.isArray(parsed) ? parsed : parsed?.["@graph"] ? parsed["@graph"] : [parsed];
+      for (const it of items) if (it && typeof it === "object") jsonld.push(it);
+    } catch {}
+  }
+  const headings = [];
+  for (const m of raw.matchAll(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/gi)) {
+    const t = cleanText(m[2].replace(/<[^>]+>/g, " "));
+    if (t && t.length <= 120) headings.push(t);
+  }
+  const links = [];
+  const telHrefs = [];
+  const mailtoHrefs = [];
+  for (const m of raw.matchAll(/<a\b[^>]*>/gi)) {
+    const href = attr(m[0], "href");
+    if (!href) continue;
+    if (/^tel:/i.test(href)) telHrefs.push(href.replace(/^tel:/i, ""));
+    else if (/^mailto:/i.test(href)) mailtoHrefs.push(href.replace(/^mailto:/i, "").split("?")[0]);
+    else links.push(href);
+  }
+  // FAQ pairs from <details><summary>
+  const detailFaqs = [];
+  for (const m of raw.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)) {
+    const q = cleanText((/<summary[^>]*>([\s\S]*?)<\/summary>/i.exec(m[1])?.[1] || "").replace(/<[^>]+>/g, " "));
+    const a = cleanText(m[1].replace(/<summary[^>]*>[\s\S]*?<\/summary>/i, "").replace(/<[^>]+>/g, " "));
+    if (q && a) detailFaqs.push({ q, a: a.slice(0, 600) });
+  }
+  let body = raw
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript\b[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ");
+  // Keep paragraphish breaks before stripping tags.
+  body = body.replace(/<\/(p|div|li|h[1-6]|section|article|tr|dt|dd)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n");
+  const text = decodeEntities(body.replace(/<[^>]+>/g, " "))
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+/g, " ").trim())
+    .filter((l) => l.length >= 2)
+    .join("\n");
+  return {
+    url: pageUrl,
+    title,
+    metaDescription: cleanText(metaDescription),
+    ogSiteName: cleanText(ogSiteName),
+    ogTitle: cleanText(ogTitle),
+    headings,
+    links,
+    telHrefs,
+    mailtoHrefs,
+    jsonld,
+    detailFaqs,
+    text,
+  };
+}
+
+// ---------- fact extraction ----------
+
+const normalizePhone = (raw) => {
+  const digits = String(raw || "").replace(/\D/g, "");
+  const ten = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  if (ten.length !== 10) return null;
+  return { display: `(${ten.slice(0, 3)}) ${ten.slice(3, 6)}-${ten.slice(6)}`, digits: ten };
+};
+
+export function extractPhones(page) {
+  const found = new Map();
+  for (const href of page.telHrefs || []) {
+    const p = normalizePhone(href);
+    if (p) found.set(p.digits, p.display);
+  }
+  const re = /(?:\+?1[\s.-]?)?(\(?\d{3}\)?)[\s.-](\d{3})[\s.-](\d{4})\b/g;
+  for (const m of page.text.matchAll(re)) {
+    const p = normalizePhone(m[0]);
+    if (p && !/^555/.test(p.digits.slice(3))) found.set(p.digits, p.display);
+  }
+  return [...found.values()];
+}
+
+export function extractEmails(page) {
+  const found = new Set();
+  const re = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+  const candidates = [...(page.mailtoHrefs || []), ...page.text.matchAll(re)];
+  for (const c of candidates) {
+    const e = String(c?.[0] ?? c).trim().toLowerCase();
+    if (!e || /example\.|@2x\.|\.png$|\.jpg$|sentry|wixpress|domain\.com/i.test(e)) continue;
+    if (/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e)) found.add(e);
+  }
+  return [...found];
+}
+
+const DAY_LINE_RE = /\b(mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/i;
+
+export function extractHours(pages) {
+  const lines = [];
+  const seen = new Set();
+  const push = (s) => {
+    const t = cleanText(s);
+    if (t && t.length >= 8 && t.length <= 160 && !seen.has(t)) { seen.add(t); lines.push(t); }
+  };
+  for (const page of pages) {
+    for (const item of page.jsonld || []) {
+      const oh = item.openingHours || item.openingHoursSpecification;
+      if (Array.isArray(oh)) oh.forEach((o) => push(typeof o === "string" ? o : `${o?.dayOfWeek || ""} ${o?.opens || ""}-${o?.closes || ""}`));
+      else if (typeof oh === "string") push(oh);
+    }
+    for (const line of page.text.split("\n")) {
+      if (DAY_LINE_RE.test(line) && /(\d\s*(am|pm|:\d{2})|\bclosed\b|24\s*hours?)/i.test(line)) push(line);
+      if (lines.length >= 10) break;
+    }
+    if (lines.length >= 10) break;
+  }
+  return lines.slice(0, 8);
+}
+
+export function extractLocation(pages) {
+  for (const page of pages) {
+    for (const item of page.jsonld || []) {
+      const addr = item.address;
+      const cities = Array.isArray(addr) ? addr : [addr].filter(Boolean);
+      for (const a of cities) {
+        if (a && typeof a === "object" && (a.addressLocality || a.addressRegion)) {
+          return {
+            city: cleanText(a.addressLocality || "") || null,
+            region: cleanText(a.addressRegion || "") || null,
+            country: cleanText(a.addressCountry || "") || null,
+          };
+        }
+      }
+    }
+  }
+  const counts = new Map();
+  const re = /\b([A-Z][a-zA-Z.'-]+(?:\s[A-Z][a-zA-Z.'-]+)?),\s*([A-Z]{2})\b/g;
+  const blocked = new Set(["mon", "tue", "wed", "thu", "fri", "sat", "sun", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
+  for (const page of pages) {
+    for (const m of page.text.matchAll(re)) {
+      const city = m[1].trim();
+      if (!US_STATES.has(m[2]) || blocked.has(city.toLowerCase().split(" ")[0])) continue;
+      const key = `${city}|${m[2]}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+  }
+  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (!best) return { city: null, region: null, country: null };
+  const [city, region] = best[0].split("|");
+  return { city, region, country: "US" };
+}
+
+const GENERIC_HEADINGS = new Set([
+  "home", "menu", "navigation", "search", "login", "sign in", "cart", "welcome to our website",
+  "contact us", "get in touch", "learn more", "read more", "our services", "services", "about us", "about",
+  "store details", "business hours", "find us", "subscribe to our mailing list",
+]);
+
+export function extractServices(pages) {
+  const found = [];
+  const seen = new Set();
+  const push = (raw) => {
+    const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
+    const key = t.toLowerCase();
+    if (t.length < 3 || t.length > 56 || GENERIC_HEADINGS.has(key) || seen.has(key)) return;
+    if (/^(home|menu|search|cart)\b/i.test(t)) return;
+    if (/^(call|subscribe|find us|send us)\b/i.test(t)) return;
+    if (/book online|\(\d{3}\)|\d{3}[-.]\d{4}/i.test(t)) return;
+    // Headings on marketing sites are often full sentences ("You and your hair
+    // deserve the best."). Real services are short noun phrases: cap word count
+    // and reject sentence-punctuated headings.
+    if (t.split(/\s+/).length > 6) return;
+    if (/[.!?]$/.test(t) && t.split(/\s+/).length > 3) return;
+    if (/^about\b/i.test(t) && t.split(/\s+/).length > 2) return;
+    seen.add(key);
+    found.push(t);
+  };
+  for (const page of pages) {
+    for (const item of page.jsonld || []) {
+      const offers = item.makesOffer || item.hasOfferCatalog?.itemListElement || item.offers;
+      const list = Array.isArray(offers) ? offers : offers ? [offers] : [];
+      for (const o of list) {
+        if (typeof o === "string") push(o);
+        else if (o?.itemOffered?.name) push(o.itemOffered.name);
+        else if (o?.itemListElement) for (const e of o.itemListElement) push(e?.name || e?.item?.name || "");
+      }
+    }
+    for (const h of page.headings || []) push(h);
+    if (found.length >= 12) break;
+  }
+  return found.slice(0, 12);
+}
+
+export function extractFaqs(pages) {
+  const faqs = [];
+  const seen = new Set();
+  const push = (q, a, sourceUrl) => {
+    const question = cleanText(q).replace(/\?+$/, "") + "?";
+    const answer = cleanText(a);
+    const key = question.toLowerCase();
+    if (question.length < 8 || answer.length < 10 || seen.has(key)) return;
+    seen.add(key);
+    faqs.push({ q: question, a: answer.slice(0, 600), sourceUrl });
+  };
+  for (const page of pages) {
+    for (const item of page.jsonld || []) {
+      if (item["@type"] !== "FAQPage") continue;
+      for (const e of item.mainEntity || []) push(e?.name || "", e?.acceptedAnswer?.text || "", page.url);
+    }
+    for (const d of page.detailFaqs || []) push(d.q, d.a, page.url);
+    // Heuristic Q->A over lines: a line ending in "?" followed by a longer line.
+    const lines = page.text.split("\n").filter((l) => l.trim().length >= 8);
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const line = lines[i].trim();
+      const next = lines[i + 1].trim();
+      if (line.endsWith("?") && next.length >= 30 && next.length <= 400 && !next.endsWith("?")) push(line, next, page.url);
+    }
+    if (faqs.length >= 15) break;
+  }
+  return faqs.slice(0, 15);
+}
+
+const TONE_SIGNALS = [
+  ["warm, local, family-run", /\b(family[- ]owned|family[- ]run|since \d{4}|mom[- ]and[- ]pop|locally owned)\b/i],
+  ["professional", /\b(licensed|certified|accredited|award[- ]winning|established|professional)\b/i],
+  ["premium", /\b(luxury|bespoke|premium|exclusive|concierge)\b/i],
+  ["playful", /\b(fun|laughter|awesome|y'all|giddyup|hop on in)\b/i],
+  ["straightforward", /\b(no pressure|no[- ]hassle|honest|transparent|upfront pricing)\b/i],
+];
+
+export function extractFacts(pages, rootUrl) {
+  const allText = pages.map((p) => p.text).join("\n");
+  const first = pages[0] || {};
+  let name = null;
+  const typeLooksBusiness = (t) =>
+    /Business|Organization|Store|Restaurant|AutoRepair|FoodEstablishment|Service|Shop|Dealer|Clinic|Salon|Company/i.test(String(t || ""));
+  for (const page of pages) {
+    for (const item of page.jsonld || []) {
+      if (item.name && typeLooksBusiness(item["@type"])) {
+        name = cleanText(item.name);
+        break;
+      }
+    }
+    if (name) break;
+  }
+  if (!name) {
+    // Any JSON-LD entity with a name plus address/telephone is a business entity (e.g. @type "Plumber").
+    for (const page of pages) {
+      for (const item of page.jsonld || []) {
+        if (item.name && (item.address || item.telephone) && cleanText(item.name).length >= 2) {
+          name = cleanText(item.name);
+          break;
+        }
+      }
+      if (name) break;
+    }
+  }
+  if (!name) name = first.ogSiteName || null;
+  if (!name && first.ogTitle && !/^(home|welcome)\b/i.test(first.ogTitle)) name = first.ogTitle;
+  if (!name && first.title) {
+    const candidate = first.title.split(/\s*[|–—-]\s*/)[0].trim();
+    if (candidate && !/^(home|welcome|welcome to)\b/i.test(candidate)) name = candidate;
+  }
+  if (!name) {
+    // Grounded name patterns in body copy: "La Piazza Café is a family owned…",
+    // "Welcome to the Small Town!". Strict shape checks keep these honest.
+    const head = pages.map((p) => p.text.slice(0, 6000)).join("\n");
+    const badStart = /^(the|we|our|call|visit|come|this|that|it|here|there)\b/i;
+    const patterns = [
+      /\b([\p{Lu}][\p{L}'&.\- ]{2,44}?)\s+(?:is|was)\s+(?:a|an|the|family|locally)\b/gu,
+      /Welcome to (?:the |our )?([\p{Lu}][\p{L}'&.\- ]{2,40}?)[!.]/giu,
+    ];
+    outer: for (const re of patterns) {
+      let n = 0;
+      for (const m of head.matchAll(re)) {
+        if (++n > 12) break;
+        const cand = m[1]?.trim().replace(/\s+/g, " ");
+        const words = cand ? cand.split(/\s+/) : [];
+        if (words.length >= 2 && words.length <= 5 && !badStart.test(cand)) {
+          name = cand;
+          break outer;
+        }
+      }
+    }
+  }
+  if (!name) {
+    // Hostname last resort — only when it prettifies cleanly; a long fused token
+    // ("smalltownrootsorganicsalon") is worse than an honest unknown.
+    const label = rootUrl.hostname.replace(/^www\./, "").split(".")[0];
+    if (label.includes("-")) name = label.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    else if (label.length <= 10) name = label.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  const phones = [...new Set(pages.flatMap(extractPhones))];
+  const emails = [...new Set(pages.flatMap(extractEmails))];
+  const location = extractLocation(pages);
+  const hours = extractHours(pages);
+  const services = extractServices(pages);
+  const tagline =
+    first.metaDescription ||
+    (first.headings?.find((h) => h.length >= 25 && !/^(store details|home|welcome)\b/i.test(h)) || null);
+  const tone = TONE_SIGNALS.filter(([, re]) => re.test(allText)).slice(0, 3).map(([label]) => label);
+  const contactPage = pages.find((p) => /contact/i.test(p.url))?.url || null;
+  const firstSentence = (tagline || "").split(/(?<=[.!])\s+/)[0] || null;
+  return {
+    name: name || null,
+    tagline: tagline || null,
+    whatTheySell: firstSentence,
+    services,
+    hours,
+    location,
+    phones,
+    emails,
+    contactPage,
+    tone,
+    extractedFaqs: extractFaqs(pages),
+  };
+}
+
+// ---------- candidate page discovery ----------
+
+const PAGE_SCORE_WORDS = [
+  ["about", 5], ["service", 5], ["contact", 5], ["faq", 5], ["hour", 4], ["location", 4],
+  ["menu", 3], ["book", 3], ["appointment", 3], ["team", 2], ["price", 2], ["areas", 2], ["review", 1],
+];
+const SKIP_EXT = /\.(pdf|jpg|jpeg|png|gif|svg|webp|zip|mp4|mp3|xml|json|css|js|ico|woff2?|txt)(\?|#|$)/i;
+
+export function pickCandidatePages(homepage, rootUrl, max = CAPS.maxPages - 1) {
+  const scored = new Map();
+  const scoreUrl = (u) => {
+    const path = u.pathname.toLowerCase();
+    let s = 0;
+    for (const [w, pts] of PAGE_SCORE_WORDS) if (path.includes(w)) s += pts;
+    return s;
+  };
+  for (const href of homepage.links || []) {
+    let u;
+    try {
+      u = new URL(href, homepage.url);
+    } catch {
+      continue;
+    }
+    const sameHost = u.hostname.toLowerCase().replace(/^www\./, "") === rootUrl.hostname.toLowerCase().replace(/^www\./, "");
+    if (!sameHost || SKIP_EXT.test(u.pathname) || u.search) continue;
+    u.hash = "";
+    const norm = u.toString();
+    if (norm === homepage.url) continue;
+    const s = scoreUrl(u);
+    if (s <= 0) continue;
+    if (!scored.has(norm) || scored.get(norm) < s) scored.set(norm, s);
+  }
+  return [...scored.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, max)
+    .map(([u]) => u);
+}
+
+// ---------- crawl orchestration ----------
+
+/**
+ * Crawl robots.txt + homepage + best same-domain pages.
+ * Returns { rootUrl, finalUrl, pages: [extractedPage...], crawlReport, corpusText }.
+ * Individual page failures are recorded, never fatal (except homepage).
+ */
+export async function crawlSite(startUrl, opts = {}) {
+  const { fetchImpl = fetch, lookupFn = lookup, maxPages = CAPS.maxPages, now = Date.now } = opts;
+  const started = now();
+  const rootUrl = validateBusinessUrl(startUrl.toString());
+  await assertHostPublic(rootUrl.hostname, lookupFn);
+
+  let robots = { isAllowed: () => true, crawlDelayMs: 0 };
+  let robotsMs = 0;
+  const rbStart = now();
+  try {
+    const rb = await fetchText(new URL("/robots.txt", rootUrl), { fetchImpl, lookupFn, timeoutMs: 6000, maxBytes: 100_000 });
+    robotsMs = now() - rbStart;
+    if (rb.status >= 200 && rb.status < 300) robots = parseRobots(rb.text);
+  } catch {
+    robotsMs = now() - rbStart;
+  }
+
+  const homeRes = await fetchText(rootUrl, { fetchImpl, lookupFn, contentTypeOk: htmlContentOk });
+  if (homeRes.status < 200 || homeRes.status >= 300 || !homeRes.text)
+    throw new DeployError(502, `That website responded with status ${homeRes.status || "error"}; we could not read it.`, "homepage_status");
+  const homepage = extractPage(homeRes.text, homeRes.url.toString());
+  const pages = [homepage];
+  const report = [
+    { url: homeRes.url.toString(), status: homeRes.status, bytes: homeRes.bytes, truncated: homeRes.truncated },
+  ];
+
+  const candidates = pickCandidatePages(homepage, rootUrl, maxPages - 1).filter((u) => {
+    try {
+      return robots.isAllowed(new URL(u).pathname);
+    } catch {
+      return false;
+    }
+  });
+
+  const deadline = started + CAPS.crawlDeadlineMs;
+  let idx = 0;
+  const workers = Array.from({ length: Math.min(3, candidates.length) }, async () => {
+    while (idx < candidates.length) {
+      if (Date.now() > deadline) return;
+      const url = candidates[idx++];
+      if (robots.crawlDelayMs) await sleep(Math.min(robots.crawlDelayMs + idx * 150, 3000));
+      try {
+        const res = await fetchText(new URL(url), { fetchImpl, lookupFn, contentTypeOk: htmlContentOk });
+        report.push({ url: res.url.toString(), status: res.status, bytes: res.bytes, truncated: res.truncated, skipped: res.skipped || null });
+        if (res.status >= 200 && res.status < 300 && res.text) pages.push(extractPage(res.text, res.url.toString()));
+      } catch (e) {
+        report.push({ url, status: 0, bytes: 0, error: String(e?.code || e?.message || "fetch failed").slice(0, 80) });
+      }
+    }
+  });
+  await Promise.all(workers);
+
+  return {
+    rootUrl,
+    finalUrl: homeRes.url,
+    pages,
+    crawlReport: report,
+    robotsRespected: true,
+    timings: { robotsMs, crawlMs: now() - started },
+    corpusText: pages.map((p) => `${p.title}\n${p.text}`).join("\n\n"),
+  };
+}
+
+// ---------- kit construction (deterministic fallback) ----------
+
+const factLine = (profile) => {
+  const bits = [];
+  if (profile.name) bits.push(`Business name: ${profile.name}`);
+  if (profile.whatTheySell) bits.push(`What they sell / do: ${profile.whatTheySell}`);
+  if (profile.services?.length) bits.push(`Services (from their site): ${profile.services.join("; ")}`);
+  if (profile.hours?.length) bits.push(`Hours (from their site): ${profile.hours.join(" | ")}`);
+  const loc = profile.location || {};
+  if (loc.city || loc.region) bits.push(`Location: ${[loc.city, loc.region].filter(Boolean).join(", ")}`);
+  if (profile.contact?.phone) bits.push(`Phone: ${profile.contact.phone}`);
+  if (profile.contact?.email) bits.push(`Email: ${profile.contact.email}`);
+  if (profile.contact?.contactPage) bits.push(`Contact page: ${profile.contact.contactPage}`);
+  return bits.join("\n");
+};
+
+const MANDATORY_VOICE_RULES = (profile) => `
+Call-handling rules (always follow):
+- Take a message: if the caller wants the team, is unsure, or anything is outside what you know, collect their name, a callback number, and a one-line reason. Say the team will follow up. Never hang up without offering this.
+- Booking requests: collect name, what they want to book, and their preferred day/time. Confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.
+- Escalate to a human: angry callers, complaints, anything urgent, or anyone asking for a person. Apologize briefly, take name + callback number + what it is about, and say a person will call back promptly.
+- Unknowns: if a fact is not in your brief, say you don't know and offer to take a message. Never guess prices, hours, policies, or availability.
+- Off-topic: politely steer back to ${profile.name || "the business"}. Do not discuss other businesses, general trivia, or anything unrelated.
+${profile.contact?.phone ? `- If asked how to reach the team directly, give: ${profile.contact.phone}.` : ""}`.trim();
+
+const MANDATORY_CHAT_RULES = (profile) => `
+Grounding rules (always follow):
+- Answer only from the facts and FAQs in this brief. If the answer is not there, say you don't have that information and offer to take a message${profile.contact?.phone ? ` or call ${profile.contact.phone}` : ""}.
+- Never invent prices, hours, policies, availability, or reviews.
+- Booking requests: offer to take a message with name, what they need, and a callback number; do not claim anything is booked.
+- Off-topic questions: politely decline and steer back to ${profile.name || "the business"}.`.trim();
+
+export function templatePrompts(profile) {
+  const toneLine = profile.tone?.length ? `Tone: ${profile.tone.join(", ")}. Sound like a helpful person from the team, not a brochure.` : "Tone: warm, plain-spoken, helpful.";
+  const voice = `You are the AI voice agent answering calls for ${profile.name || "this business"}.
+${profile.whatTheySell ? `About the business: ${profile.whatTheySell}` : ""}
+${factLine(profile)}
+${toneLine}
+Greeting: "Thanks for calling ${profile.name || "us"} — how can I help?"
+${MANDATORY_VOICE_RULES(profile)}`;
+  const chat = `You are the website chat assistant for ${profile.name || "this business"}.
+${factLine(profile)}
+${toneLine}
+${MANDATORY_CHAT_RULES(profile)}`;
+  return { voice, chat };
+}
+
+export function fallbackFaqs(facts, pages) {
+  const faqs = [...(facts.extractedFaqs || [])];
+  const pageFor = (needle) => pages.find((p) => needle.test(p.text))?.url || pages[0]?.url || "";
+  const push = (q, a, sourceUrl) => {
+    if (!a || faqs.some((f) => f.q.toLowerCase() === q.toLowerCase())) return;
+    faqs.push({ q, a, sourceUrl });
+  };
+  if (facts.hours?.length)
+    push("What are your hours?", `Hours listed on the website: ${facts.hours.join(" ")}`, pageFor(/hour|open/i));
+  if (facts.location.city || facts.location.region)
+    push("Where are you located?", `We are in ${[facts.location.city, facts.location.region].filter(Boolean).join(", ")}.`, pageFor(new RegExp(`${facts.location.city || "zzz"}`, "i")));
+  if (facts.phones?.length || facts.emails?.length)
+    push("How can I reach you?", `You can reach us${facts.phones?.length ? ` at ${facts.phones[0]}` : ""}${facts.emails?.length ? `${facts.phones?.length ? " or " : " "}by email at ${facts.emails[0]}` : ""}.`, pages[0]?.url || "");
+  if (facts.services?.length)
+    push("What services do you offer?", `From our website: ${facts.services.join("; ")}.`, pageFor(/service/i));
+  if (facts.whatTheySell)
+    push("What does your business do?", facts.whatTheySell, pages[0]?.url || "");
+  return faqs.slice(0, 15);
+}
+
+export function fallbackDemoQuestions(facts) {
+  const qs = [];
+  const push = (q, ok) => { if (ok && qs.length < 3) qs.push(q); };
+  push("What are your hours?", facts.hours?.length);
+  push(`What services do you offer?`, facts.services?.length);
+  push("Where are you located?", facts.location.city || facts.location.region);
+  push("How can I contact you?", facts.phones?.length || facts.emails?.length);
+  push("Can I book an appointment?", facts.contactPage || facts.phones?.length);
+  push("What do you sell?", facts.whatTheySell);
+  return qs.slice(0, 3);
+}
+
+/** Build a complete kit from deterministic facts alone (no LLM). */
+export function buildFallbackKit({ facts, crawl, timings = {}, llmUsed = false, model = null }) {
+  const profile = {
+    name: facts.name,
+    tagline: facts.tagline,
+    whatTheySell: facts.whatTheySell,
+    services: facts.services || [],
+    hours: facts.hours || [],
+    location: facts.location,
+    contact: {
+      phone: facts.phones?.[0] || null,
+      email: facts.emails?.[0] || null,
+      contactPage: facts.contactPage,
+    },
+    tone: facts.tone || [],
+  };
+  const prompts = templatePrompts(profile);
+  const kit = {
+    version: ENGINE_VERSION,
+    createdAt: new Date().toISOString(),
+    source: {
+      url: crawl.rootUrl.toString(),
+      finalUrl: crawl.finalUrl.toString(),
+      pagesCrawled: crawl.crawlReport,
+      robotsRespected: true,
+    },
+    profile,
+    voiceAgent: {
+      systemPrompt: prompts.voice,
+      greeting: `Thanks for calling ${profile.name || "us"} — how can I help?`,
+      callHandlingRules: {
+        takeMessage: "Collect name, callback number, and a one-line reason; tell the caller the team will follow up.",
+        bookingRequest: "Collect name, what they want, and preferred day/time; say you will pass it to the team. Never confirm a booking or price.",
+        escalateToHuman: "For complaints, urgency, or requests for a person: apologize briefly, take name + callback number + topic, promise a prompt callback.",
+        offTopic: "Politely steer back to the business; do not discuss unrelated topics.",
+      },
+    },
+    chatWidget: { systemPrompt: prompts.chat, scope: "Answers questions about this business from its own website facts only." },
+    faqs: fallbackFaqs(facts, crawl.pages),
+    demoQuestions: fallbackDemoQuestions(facts),
+    unknowns: [],
+    grounding: { llmUsed, model, dropped: [] },
+    timings,
+  };
+  kit.unknowns = computeUnknowns(kit);
+  return kit;
+}
+
+export function computeUnknowns(kit) {
+  const p = kit.profile || {};
+  const out = [];
+  if (!p.name) out.push("profile.name");
+  if (!p.whatTheySell) out.push("profile.whatTheySell");
+  if (!p.services?.length) out.push("profile.services");
+  if (!p.hours?.length) out.push("profile.hours");
+  if (!p.location?.city && !p.location?.region) out.push("profile.location");
+  if (!p.contact?.phone) out.push("profile.contact.phone");
+  if (!p.contact?.email) out.push("profile.contact.email");
+  return out;
+}
+
+// ---------- grounding guard (applied to LLM output) ----------
+
+const digitsOnly = (s) => String(s || "").replace(/\D/g, "");
+const phoneInCorpus = (phone, corpusDigits) => {
+  const d = digitsOnly(phone);
+  const ten = d.length === 11 && d.startsWith("1") ? d.slice(1) : d;
+  return ten.length === 10 && corpusDigits.includes(ten);
+};
+const emailInCorpus = (email, corpusLower) => !!email && corpusLower.includes(String(email).toLowerCase());
+
+/**
+ * Drop or null anything in an LLM kit that the crawl does not support.
+ * Mutates and returns { kit, dropped: string[] }.
+ */
+export function groundKit(kit, crawl) {
+  const dropped = [];
+  const corpus = crawl.corpusText || "";
+  const corpusDigits = digitsOnly(corpus);
+  const corpusLower = corpus.toLowerCase();
+  const knownUrls = new Set([...crawl.crawlReport.map((r) => r.url), ...crawl.pages.map((p) => p.url)]);
+  const p = kit.profile || (kit.profile = {});
+  const contact = p.contact || (p.contact = {});
+
+  if (contact.phone && !phoneInCorpus(contact.phone, corpusDigits)) {
+    dropped.push(`profile.contact.phone "${contact.phone}" not found on site`);
+    contact.phone = null;
+  }
+  if (contact.email && !emailInCorpus(contact.email, corpusLower)) {
+    dropped.push(`profile.contact.email "${contact.email}" not found on site`);
+    contact.email = null;
+  }
+  const loc = p.location || (p.location = { city: null, region: null, country: null });
+  if (loc.city && !corpusLower.includes(String(loc.city).toLowerCase())) {
+    dropped.push(`profile.location.city "${loc.city}" not found on site`);
+    loc.city = null;
+  }
+  if (loc.region && !corpusLower.includes(String(loc.region).toLowerCase())) {
+    dropped.push(`profile.location.region "${loc.region}" not found on site`);
+    loc.region = null;
+  }
+  // A phone/email anywhere in an FAQ answer must also be grounded.
+  kit.faqs = (kit.faqs || []).filter((f) => {
+    if (!f?.q || !f?.a) return false;
+    if (f.sourceUrl && !knownUrls.has(f.sourceUrl)) {
+      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: source URL not crawled`);
+      return false;
+    }
+    const phones = String(f.a).match(/(\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4})/g) || [];
+    if (phones.some((ph) => !phoneInCorpus(ph, corpusDigits))) {
+      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: ungrounded phone`);
+      return false;
+    }
+    const emails = String(f.a).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
+    if (emails.some((e) => !emailInCorpus(e, corpusLower))) {
+      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: ungrounded email`);
+      return false;
+    }
+    return true;
+  });
+  // Mandatory rules are appended server-side so they survive any LLM wording.
+  const profileNorm = {
+    name: p.name || null,
+    tagline: p.tagline || null,
+    whatTheySell: p.whatTheySell || null,
+    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 12) : [],
+    hours: Array.isArray(p.hours) ? p.hours.filter(Boolean).slice(0, 8) : [],
+    location: { city: loc.city || null, region: loc.region || null, country: loc.country || null },
+    contact: { phone: contact.phone || null, email: contact.email || null, contactPage: contact.contactPage || null },
+    tone: Array.isArray(p.tone) ? p.tone.filter(Boolean).slice(0, 4) : [],
+  };
+  kit.profile = profileNorm;
+  const rules = MANDATORY_VOICE_RULES(profileNorm);
+  kit.voiceAgent = {
+    systemPrompt: `${String(kit.voiceAgent?.systemPrompt || "").trim()}\n\n${rules}`.trim(),
+    greeting: String(kit.voiceAgent?.greeting || `Thanks for calling ${profileNorm.name || "us"} — how can I help?`),
+    callHandlingRules: kit.voiceAgent?.callHandlingRules || {},
+  };
+  const chatRules = MANDATORY_CHAT_RULES(profileNorm);
+  kit.chatWidget = {
+    systemPrompt: `${String(kit.chatWidget?.systemPrompt || "").trim()}\n\n${chatRules}`.trim(),
+    scope: String(kit.chatWidget?.scope || "Answers questions about this business from its own website facts only."),
+  };
+  kit.demoQuestions = (Array.isArray(kit.demoQuestions) ? kit.demoQuestions.filter(Boolean) : []).slice(0, 3);
+  kit.unknowns = computeUnknowns(kit);
+  kit.grounding = { ...(kit.grounding || {}), dropped };
+  return { kit, dropped };
+}
+
+export function finalizeKit(kit, crawl, timings, facts) {
+  kit.version = ENGINE_VERSION;
+  kit.createdAt = kit.createdAt || new Date().toISOString();
+  kit.source = {
+    url: crawl.rootUrl.toString(),
+    finalUrl: crawl.finalUrl.toString(),
+    pagesCrawled: crawl.crawlReport,
+    robotsRespected: true,
+  };
+  kit.timings = timings;
+  kit.unknowns = computeUnknowns(kit);
+  return kit;
+}
+
+// ---------- deterministic grounded chat (no-LLM fallback) ----------
+
+const STOPWORDS = new Set(
+  "the a an and or of to in is are was were do does did what where when why how can i you your we it its this that me my us on for with at are be have has had will would should could".split(" ")
+);
+const tokenize = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+
+const INTENT_RES = [
+  ["hours", /\bhours?\b|\bopen(ing|ed)?\b|\bclos(ed|e|es|ing)?\b|what time/i],
+  ["location", /\b(where|located|address|directions|location|find you|based)\b/i],
+  ["contact", /\b(contact|phone|number|email|call|reach|talk|speak|human|person)\b/i],
+  ["booking", /\b(book|booking|appointment|schedule|reserve|reservation)\b/i],
+  ["price", /\b(price|pricing|cost|how much|quote|estimate)\b/i],
+  ["services", /\b(service|offer|do you do|what.*(sell|offer|provide)|menu)\b/i],
+];
+
+export function answerChatDeterministic(kit, message) {
+  const p = kit.profile || {};
+  const msg = String(message || "").trim();
+  const takeMessage = () => {
+    const bits = ["I don't have that information on the website I was trained on, but I can take a message"];
+    if (p.contact?.phone) bits.push(`or you can call ${p.contact.phone}`);
+    if (p.contact?.email) bits.push(`or email ${p.contact.email}`);
+    bits.push("— please share your name, a callback number, and what it's about, and the team will follow up.");
+    return bits.join(" ");
+  };
+  if (!msg) return { reply: "Ask me about hours, services, location, or how to reach the team.", sources: [] };
+
+  const intent = INTENT_RES.find(([, re]) => re.test(msg))?.[0];
+
+  if (intent === "price") {
+    return {
+      reply: `I don't have pricing in the information from the website, so I won't guess. ${takeMessage()}`,
+      sources: [],
+    };
+  }
+  if (intent === "booking") {
+    return {
+      reply: `I can pass a booking request to the team — I can't confirm bookings myself. ${takeMessage()}`,
+      sources: p.contact?.contactPage ? [p.contact.contactPage] : [],
+    };
+  }
+  if (intent === "hours" && p.hours?.length)
+    return { reply: `Hours listed on the website: ${p.hours.join(" ")}`, sources: kit.faqs?.find((f) => /hour/i.test(f.q))?.sourceUrl ? [kit.faqs.find((f) => /hour/i.test(f.q)).sourceUrl] : [] };
+  if (intent === "location" && (p.location?.city || p.location?.region))
+    return { reply: `We're in ${[p.location.city, p.location.region].filter(Boolean).join(", ")}. ${p.contact?.phone ? `Call ${p.contact.phone} for directions.` : ""}`.trim(), sources: [] };
+  if (intent === "contact" && (p.contact?.phone || p.contact?.email))
+    return {
+      reply: `You can reach the team${p.contact.phone ? ` at ${p.contact.phone}` : ""}${p.contact.phone && p.contact.email ? " or " : ""}${p.contact.email ? `by email at ${p.contact.email}` : ""}.`,
+      sources: [],
+    };
+  // FAQ retrieval by keyword overlap (before the broad services intent, so a
+  // specific grounded FAQ beats the generic services list).
+  const qTokens = new Set(tokenize(msg));
+  let best = null;
+  for (const faq of kit.faqs || []) {
+    const fTokens = new Set(tokenize(`${faq.q} ${faq.a}`));
+    let hit = 0;
+    for (const t of qTokens) if (fTokens.has(t)) hit++;
+    const score = qTokens.size ? hit / qTokens.size : 0;
+    if (!best || score > best.score) best = { faq, score, hit };
+  }
+  if (best && best.hit >= 2 && best.score >= 0.25)
+    return { reply: best.faq.a, sources: best.faq.sourceUrl ? [best.faq.sourceUrl] : [] };
+
+  if (intent === "services" && p.services?.length)
+    return { reply: `From the website: ${p.services.join("; ")}.`, sources: [] };
+
+  return { reply: takeMessage(), sources: [] };
+}
+
+// ---------- rate limiting (Blobs-backed fixed window) ----------
+
+export function clientIp(req, context) {
+  const f = (req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  return (f || context?.ip || "unknown").slice(0, 80);
+}
+
+/**
+ * Fixed-window counter in the kit store. Returns { ok, remaining, resetAt }.
+ * Blobs is eventually consistent, so this is an abuse brake, not a billing meter.
+ */
+export async function rateLimit(store, scope, ip, limit, windowMs, now = Date.now()) {
+  const key = `rl/${scope}/${sha256(ip).slice(0, 24)}`;
+  const windowStart = Math.floor(now / windowMs) * windowMs;
+  let rec = null;
+  try {
+    rec = await store.get(key, { type: "json" });
+  } catch {
+    rec = null;
+  }
+  if (!rec || rec.windowStart !== windowStart) rec = { n: 0, windowStart };
+  rec.n += 1;
+  try {
+    await store.setJSON(key, rec);
+  } catch {}
+  return { ok: rec.n <= limit, remaining: Math.max(0, limit - rec.n), resetAt: windowStart + windowMs };
+}
+
+// ---------- preview page ----------
+
+export function renderPreviewHtml(kit) {
+  const p = kit.profile || {};
+  const demo = (kit.demoQuestions || []).map((q) => `<button type="button" class="fd-demo-q">${esc(q)}</button>`).join("");
+  const faqRows = (kit.faqs || [])
+    .map((f) => `<tr><td>${esc(f.q)}</td><td>${esc(f.a)}</td><td>${f.sourceUrl ? `<a href="${esc(f.sourceUrl)}" rel="nofollow noopener" target="_blank">source</a>` : ""}</td></tr>`)
+    .join("");
+  const unknowns = (kit.unknowns || []).join(", ") || "none";
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${esc(p.name || "Business")} — AI preview | First Deploy</title>
+<style>
+:root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
+main{max-width:880px;margin:0 auto;padding:2rem 1rem 8rem}
+h1{font-size:1.6rem;margin:.2rem 0}.sub{color:var(--mute);line-height:1.55}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.25rem;margin:1rem 0}
+.card h2{font-size:1.05rem;margin:.2rem 0 .6rem;color:var(--neon)}
+.meta{color:var(--mute);font-size:.9rem;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-top:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top}
+a{color:var(--neon)}pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto}
+.fd-demo-q{display:block;width:100%;text-align:left;margin:.35rem 0;background:transparent;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;font:inherit}
+.fd-demo-q:hover{border-color:var(--neon)}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Internal preview — not public</span>
+<h1>${esc(p.name || "Your business")} — AI employee preview</h1>
+<p class="sub">Generated from <a href="${esc(kit.source?.url || "")}" rel="nofollow noopener" target="_blank">${esc(kit.source?.url || "")}</a> by the First Deploy phase-1 engine. Try the chat widget (bottom right) or the questions below. The widget answers only from what was found on the site; anything else becomes a taken message.</p>
+<div class="card"><h2>Try these</h2>${demo || '<p class="meta">No demo questions — thin site content.</p>'}</div>
+<div class="card"><h2>Business profile</h2><p class="meta">
+Name: ${esc(p.name || "unknown")}<br>
+What they sell: ${esc(p.whatTheySell || "unknown")}<br>
+Services: ${esc((p.services || []).join("; ") || "unknown")}<br>
+Hours: ${esc((p.hours || []).join(" | ") || "unknown")}<br>
+Location: ${esc([p.location?.city, p.location?.region].filter(Boolean).join(", ") || "unknown")}<br>
+Phone: ${esc(p.contact?.phone || "unknown")} · Email: ${esc(p.contact?.email || "unknown")}<br>
+Tone: ${esc((p.tone || []).join(", ") || "unknown")}<br>
+Unknowns (never guessed): ${esc(unknowns)}
+</p></div>
+<div class="card"><h2>Voice-agent script (preview)</h2><p class="meta">Greeting: ${esc(kit.voiceAgent?.greeting || "")}</p><pre>${esc(kit.voiceAgent?.systemPrompt || "")}</pre></div>
+<div class="card"><h2>Grounded FAQs (${(kit.faqs || []).length})</h2><table>${faqRows || "<tr><td>No FAQs extracted.</td></tr>"}</table></div>
+<div class="card"><h2>Engine facts</h2><p class="meta">
+Pages crawled: ${(kit.source?.pagesCrawled || []).length} · LLM used: ${kit.grounding?.llmUsed ? "yes" : "no"}${kit.grounding?.model ? ` (${esc(kit.grounding.model)})` : ""} · Grounding drops: ${(kit.grounding?.dropped || []).length}<br>
+Timings (ms): ${esc(JSON.stringify(kit.timings || {}))}<br>
+<a href="/api/deploy/kit/${esc(kit.id || "")}">Full kit JSON</a>
+</p></div>
+<p class="meta">First Deploy phase 1 internal test. This page is unlisted and noindexed.</p>
+</main>
+<script src="/assets/deploy-widget.js" data-deploy-id="${esc(kit.id || "")}" async></script>
+<script>document.querySelectorAll(".fd-demo-q").forEach(function(b){b.addEventListener("click",function(){if(window.__fdChat){window.__fdChat.open();setTimeout(function(){window.__fdChat.ask(b.textContent);},350);}});});</script>
+</body>
+</html>`;
+}
+
+// ---------- kit assembly (shared by the Netlify handler and local test CLI) ----------
+
+/**
+ * Turn an optional raw LLM kit + deterministic facts into a grounded kit.
+ * LLM gaps are filled from facts (also grounded), then groundKit() verifies
+ * every phone/email/location/FAQ source against the crawl. With no usable
+ * LLM output this returns the deterministic fallback kit.
+ */
+export function assembleKit({ facts, crawl, llmRaw = null, llmError = null, model = null }) {
+  if (llmRaw && typeof llmRaw === "object") {
+    const raw = llmRaw;
+    raw.profile = {
+      name: facts.name,
+      tagline: facts.tagline,
+      whatTheySell: facts.whatTheySell,
+      services: facts.services || [],
+      hours: facts.hours || [],
+      location: facts.location,
+      tone: facts.tone || [],
+      ...(raw.profile || {}),
+    };
+    raw.profile.contact = {
+      phone: facts.phones?.[0] || null,
+      email: facts.emails?.[0] || null,
+      contactPage: facts.contactPage,
+      ...(raw.profile?.contact || {}),
+    };
+    if (!raw.profile.services?.length) raw.profile.services = facts.services;
+    if (!raw.profile.hours?.length) raw.profile.hours = facts.hours;
+    if (!raw.faqs?.length) raw.faqs = fallbackFaqs(facts, crawl.pages);
+    if (!raw.demoQuestions?.length) raw.demoQuestions = fallbackDemoQuestions(facts);
+    const { kit } = groundKit(raw, crawl);
+    kit.grounding.llmUsed = true;
+    kit.grounding.model = model;
+    return kit;
+  }
+  const kit = buildFallbackKit({ facts, crawl, llmUsed: false });
+  if (llmError) kit.grounding.llmError = String(llmError).slice(0, 160);
+  return kit;
+}

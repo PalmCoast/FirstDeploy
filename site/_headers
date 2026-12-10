@@ -285,3 +285,15 @@
 
 /go/*
   X-Robots-Tag: noindex, nofollow
+
+/deploy
+  X-Robots-Tag: noindex, nofollow
+
+/deploy/
+  X-Robots-Tag: noindex, nofollow
+
+/deploy/index.html
+  X-Robots-Tag: noindex, nofollow
+
+/deploy/*
+  X-Robots-Tag: noindex, nofollow

@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-10T00:15:07.370Z",
+  "llmModel": null,
+  "rows": [
+    {
+      "slug": "renwater",
+      "url": "https://renwater.com",
+      "ok": true,
+      "robotsMs": 169,
+      "crawlMs": 685,
+      "extractMs": 5,
+      "llmMs": 0,
+      "pagesFetched": 6,
+      "bytesFetched": 568534,
+      "totalMs": 691,
+      "faqs": 12,
+      "unknowns": 1,
+      "llm": false,
+      "file": "deploy-test-results/renwater.json"
+    },
+    {
+      "slug": "discounttire-store-fl-palm-coast",
+      "url": "https://www.discounttire.com/store/fl/palm-coast",
+      "ok": true,
+      "robotsMs": 14,
+      "crawlMs": 94,
+      "extractMs": 0,
+      "llmMs": 0,
+      "pagesFetched": 2,
+      "bytesFetched": 2951913,
+      "totalMs": 94,
+      "faqs": 0,
+      "unknowns": 6,
+      "llm": false,
+      "file": "deploy-test-results/discounttire-store-fl-palm-coast.json"
+    },
+    {
+      "slug": "smalltownrootsorganicsalon",
+      "url": "https://www.smalltownrootsorganicsalon.com",
+      "ok": true,
+      "robotsMs": 62,
+      "crawlMs": 239,
+      "extractMs": 3,
+      "llmMs": 0,
+      "pagesFetched": 3,
+      "bytesFetched": 274292,
+      "totalMs": 242,
+      "faqs": 4,
+      "unknowns": 2,
+      "llm": false,
+      "file": "deploy-test-results/smalltownrootsorganicsalon.json"
+    },
+    {
+      "slug": "lapiazzacafe",
+      "url": "https://www.lapiazzacafe.com",
+      "ok": true,
+      "robotsMs": 46,
+      "crawlMs": 182,
+      "extractMs": 2,
+      "llmMs": 0,
+      "pagesFetched": 6,
+      "bytesFetched": 416786,
+      "totalMs": 184,
+      "faqs": 5,
+      "unknowns": 1,
+      "llm": false,
+      "file": "deploy-test-results/lapiazzacafe.json"
+    }
+  ]
+}
