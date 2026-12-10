@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're in — Deploy in 2 Minutes | First Deploy</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#020617">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
+main{max-width:760px;margin:0 auto;padding:2.5rem 1rem 4rem}
+h1{font-size:2rem;line-height:1.2;margin:.4rem 0 .6rem}
+h2{font-size:1.1rem;color:var(--neon);margin:1.4rem 0 .5rem}
+p{color:var(--mute);line-height:1.65}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin:1.25rem 0;overflow-wrap:anywhere}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+pre{background:var(--void);border:1px solid var(--line);border-radius:10px;padding:1rem;overflow:auto;font-size:.9rem;line-height:1.6;color:#e2e8f0;white-space:pre-wrap;word-break:break-all}
+button,a.btn{font:inherit;font-weight:700;border-radius:10px;padding:.7rem 1.2rem;display:inline-block;text-decoration:none}
+button{background:var(--neon);color:var(--void);border:0;cursor:pointer}
+a.btn{background:var(--neon);color:var(--void)}
+a.ghost-link{color:var(--neon)}
+.steps{color:var(--mute);line-height:1.85;padding-left:1.2rem}
+.err{color:#fda4af}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Deploy in 2 Minutes</span>
+
+<section id="state-loading" class="card">
+<h1>Confirming your payment…</h1>
+<p>One moment while we verify your checkout with Stripe.</p>
+</section>
+
+<section id="state-error" class="card" hidden>
+<h1>We couldn't confirm that checkout</h1>
+<p class="err" id="error-text">This link may be expired or mistyped.</p>
+<p>You can <a class="ghost-link" href="/deploy/">start again on the Deploy page</a>, or reply to your confirmation email if you already paid.</p>
+</section>
+
+<section id="state-unpaid" class="card" hidden>
+<h1>Payment not completed yet</h1>
+<p id="unpaid-text">Your kit is still a preview. The embed snippet and download unlock as soon as checkout completes.</p>
+<p><a class="ghost-link" href="/deploy/#plans">Back to the plans</a></p>
+</section>
+
+<section id="state-paid" class="card" hidden>
+<h1 id="paid-title">Your assistant is ready to go live</h1>
+<p id="paid-lede"></p>
+
+<div id="embed-block">
+<h2>Paste this on your site</h2>
+<p>Add this snippet just before the closing <code>&lt;/body&gt;</code> tag of your website. Your live chat widget takes it from there.</p>
+<pre id="embed-code"></pre>
+<button type="button" id="copy-btn">Copy snippet</button>
+<p class="meta" id="copy-note" role="status"></p>
+</div>
+
+<div id="download-block">
+<h2>Your full kit</h2>
+<p><a class="btn" id="download-btn" href="#">Download your kit (JSON)</a></p>
+<p id="download-note">A copy of the embed code and this download link is on its way to your email too.</p>
+</div>
+
+<h2>Next steps</h2>
+<ol class="steps" id="next-steps">
+<li>Paste the snippet on your site (before <code>&lt;/body&gt;</code>).</li>
+<li>Visit your site and try the chat bubble — ask it what a visitor would ask.</li>
+<li>Keep the download somewhere safe; it's your full assistant kit.</li>
+</ol>
+<p><a class="ghost-link" id="preview-link" href="/deploy/" target="_blank" rel="noopener">Open your preview</a></p>
+</section>
+</main>
+
+<script>
+(function () {
+  var loading = document.getElementById("state-loading");
+  var errorBox = document.getElementById("state-error");
+  var unpaidBox = document.getElementById("state-unpaid");
+  var paidBox = document.getElementById("state-paid");
+  function show(box) {
+    [loading, errorBox, unpaidBox, paidBox].forEach(function (b) { b.hidden = b !== box; });
+  }
+  var sessionId = new URLSearchParams(location.search).get("session_id") || "";
+  if (!sessionId) {
+    document.getElementById("error-text").textContent = "No checkout session was found in this link.";
+    show(errorBox);
+    return;
+  }
+  fetch("/api/deploy/checkout-status?session_id=" + encodeURIComponent(sessionId))
+    .then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
+    })
+    .then(function (out) {
+      var d = out.data || {};
+      if (!out.res.ok) {
+        if (d.error) document.getElementById("error-text").textContent = d.error;
+        show(errorBox);
+        return;
+      }
+      if (!d.paid) { show(unpaidBox); return; }
+      var biz = d.businessName ? d.businessName + " — " : "";
+      document.getElementById("paid-lede").textContent =
+        biz + (d.plan === "agency" ? "Agency plan confirmed." : "Keep It confirmed. Thank you!");
+      if (d.embedSnippet) {
+        document.getElementById("embed-code").textContent = d.embedSnippet;
+      } else {
+        document.getElementById("embed-block").hidden = true;
+      }
+      if (d.downloadUrl) {
+        document.getElementById("download-btn").href = d.downloadUrl;
+      } else {
+        document.getElementById("download-block").hidden = true;
+      }
+      if (d.previewUrl) document.getElementById("preview-link").href = d.previewUrl;
+      if (d.plan === "agency" && !d.kitId) {
+        document.getElementById("next-steps").innerHTML =
+          "<li>Generate a client preview at <a href=\"/deploy/\">firstdeploy.ai/deploy</a> — paste the client site's URL.</li>" +
+          "<li>After checkout for that client site, you'll get its embed snippet and kit download.</li>" +
+          "<li>Up to 10 client sites are covered on Agency.</li>";
+      }
+      show(paidBox);
+    })
+    .catch(function () { show(errorBox); });
+
+  document.getElementById("copy-btn").addEventListener("click", function () {
+    var text = document.getElementById("embed-code").textContent;
+    var note = document.getElementById("copy-note");
+    function done(ok) { note.textContent = ok ? "Copied." : "Copy failed — select the snippet and copy it manually."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else { done(false); }
+  });
+})();
+</script>
+</body>
+</html>

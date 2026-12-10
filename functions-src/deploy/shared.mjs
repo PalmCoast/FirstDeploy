@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 
 // Kit schema/engine version. Bump whenever extraction, grounding, or kit shape
 // changes materially — the URL cache key embeds it, so stale kits are never served.
-export const ENGINE_VERSION = 8;
+export const ENGINE_VERSION = 9;
 export const BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 export const CAPS = {
   maxPages: 6, // homepage + up to 5 same-domain pages
@@ -838,9 +838,16 @@ export function extractServices(pages, { max = 10, preferredOnly = false } = {})
     const rest = list.filter((s) => !/\$\d/.test(s));
     const mergeStop = new Set(["and", "the", "of", "with", "a", "s", "hair"]);
     const pricedSets = priced.map(serviceStemSet);
+    // A category folds into a priced variant only when that variant covers
+    // most of its distinctive tokens (generic umbrella -> specific). Sharing
+    // one generic token ("Smoothing treatments" ~ "Lasio keratin treatment")
+    // keeps the category itself in the list.
     const keptCats = rest.filter((cat) => {
-      const cs = serviceStemSet(cat);
-      return !pricedSets.some((ps) => [...cs].some((tok) => ps.has(tok) && !mergeStop.has(tok)));
+      const distinctive = [...serviceStemSet(cat)].filter((tok) => !mergeStop.has(tok));
+      return !pricedSets.some((ps) => {
+        const covered = distinctive.filter((tok) => ps.has(tok)).length;
+        return distinctive.length >= 2 && covered >= 2 && covered >= distinctive.length * 0.6;
+      });
     });
     const merged = [...keptCats, ...priced];
     const seenOut = new Set();
@@ -1618,7 +1625,7 @@ function recaseNameInKit(kit, name) {
  * protected brand tokens (site title/OG/name casing, e.g. "REN"). Case only —
  * letters are never substituted ("BALAYAGE/FOILYAGE" → "Balayage/Foilyage").
  */
-const SERVICE_MINOR_WORDS = new Set(["and", "or", "of", "the", "with", "a", "an"]);
+const SERVICE_MINOR_WORDS = new Set(["and", "or", "of", "the", "with", "a", "an", "style", "styles"]);
 
 export function titleCaseServiceName(name, protectedTokens = new Set()) {
   let first = true;
@@ -2159,6 +2166,16 @@ export function describeJobStatus(record, nowMs = Date.now()) {
     return { status: "error", code: "job_timeout", error: "This generation is taking too long. Please try again." };
   }
   return { status: "pending", stage: record.stage || "Reading your site…" };
+}
+
+// HTTP status for a status-endpoint payload. Polling states stay 200 (the
+// body carries the outcome); terminal client-actionable failures keep their
+// semantics: unknown job 404, unreadable site 422.
+export function jobStatusHttpStatus(payload) {
+  if (!payload || payload.status !== "error") return 200;
+  if (payload.code === "job_not_found") return 404;
+  if (payload.code === "site_unreadable") return 422;
+  return 200;
 }
 
 // The full generation pipeline, shared by the sync handler (fallback),

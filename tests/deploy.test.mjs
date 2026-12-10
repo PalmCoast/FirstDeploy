@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 8);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v8$/);
-  const readableV2 = { id: "dk_1", version: 8, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 9);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v9$/);
+  const readableV2 = { id: "dk_1", version: 9, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 8 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 9 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -940,7 +940,7 @@ test("round-6 STR dedupe: gendered specifics kept, generic umbrella dropped cons
 import { formatHours, titleCaseServiceName } from "../functions-src/deploy/shared.mjs";
 
 test("round-7 service title-casing: ALL-CAPS service tokens title-cased; brand tokens protected", () => {
-  assert.equal(titleCaseServiceName("Men's haircut & STYLE $30+"), "Men's haircut & Style $30+");
+  assert.equal(titleCaseServiceName("Men's haircut & STYLE $30+"), "Men's haircut & style $30+");
   assert.equal(titleCaseServiceName("PARTIAL Highlights $150+"), "Partial Highlights $150+");
   assert.equal(titleCaseServiceName("FULL HIGHLIGHTS $190+"), "Full Highlights $190+");
   assert.equal(titleCaseServiceName("BALAYAGE/FOILYAGE $220+"), "Balayage/Foilyage $220+");
@@ -963,7 +963,7 @@ test("round-7 priced specifics survive cap: Lasio/Balayage kept, priced first", 
   assert.ok(services.some((s) => /Balayage\/Foilyage/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Partial Highlights/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Full Highlights/.test(s)), services.join("; "));
-  assert.ok(services.some((s) => /Men's haircut & Style/.test(s)), services.join("; "));
+  assert.ok(services.some((s) => /Men's haircut & style/.test(s)), services.join("; "));
   assert.ok(!services.some((s) => /STYLE|PARTIAL|HIGHLIGHTS \$|BALAYAGE/.test(s) && !/Highlights/.test(s)), services.join("; "));
   // Priced specifics are preferred alongside surviving homepage categories.
   assert.ok(services.filter((s) => /\$\d/.test(s)).length >= 7, services.join("; "));
@@ -1008,18 +1008,11 @@ test("round-8 service balance: homepage categories survive alongside priced spec
   // Categories with a priced variant are represented by that variant.
   assert.ok(services.some((s) => /Lasio keratin/.test(s)), services.join("; "));
   assert.ok(services.some((s) => /Balayage\/Foilyage/.test(s)), services.join("; "));
-  // Round 9: natural/organic hair color category represented (itself or the
-  // clearly-matching priced Color Touch item), and smoothing represented
-  // (itself or Lasio keratin treatment).
+  // Round 10: homepage categories survive as themselves alongside the priced
+  // variants that share a generic token with them.
   assert.ok(services.some((s) => /Color Touch/.test(s)), services.join("; "));
-  assert.ok(
-    services.some((s) => /Full Natural Hair color/.test(s)) || services.some((s) => /Color Touch/.test(s)),
-    services.join("; ")
-  );
-  assert.ok(
-    services.some((s) => /Smoothing/.test(s)) || services.some((s) => /Lasio/.test(s)),
-    services.join("; ")
-  );
+  assert.ok(services.includes("Full Natural Hair color"), services.join("; "));
+  assert.ok(services.includes("Smoothing treatments"), services.join("; "));
   // At least 7 priced specifics kept alongside the category.
   assert.ok(services.filter((s) => /\$\d/.test(s)).length >= 7, services.join("; "));
   // End-to-end through facts: category list is balanced, not priced-only.
@@ -1182,7 +1175,7 @@ test("round-9 runGeneration: stages emitted, kit + URL cache written (injected c
   });
   assert.deepEqual(stages, ["Reading your site…", "Building your assistant…"]);
   assert.match(kit.id, /^dk_[0-9a-f]{16}$/);
-  assert.equal(kit.version, 8);
+  assert.equal(kit.version, 9);
   assert.ok(store.data.has(kit.id));
   assert.ok(store.data.has(cacheKeyFor("https://sunny.example/")));
   assert.equal(timings.pagesFetched, 1);
@@ -1233,6 +1226,17 @@ test("round-9 generateKitWithLlm: uses generate model; hard timeout aborts clean
     generateKitWithLlm({ facts: {}, pages: [], cfg, fetchImpl: slowFetch, timeoutMs: 20 }),
     /timed out after 20ms/
   );
+});
+
+test("round-10 leftovers: 'style' lowercase mid-name; status HTTP codes (422 site_unreadable)", async () => {
+  assert.equal(titleCaseServiceName("Men's haircut & STYLE $30+"), "Men's haircut & style $30+");
+  assert.equal(titleCaseServiceName("HAIR CUTS AND STYLES"), "Hair Cuts and styles");
+  const { jobStatusHttpStatus } = await import("../functions-src/deploy/shared.mjs");
+  assert.equal(jobStatusHttpStatus({ status: "error", code: "site_unreadable" }), 422);
+  assert.equal(jobStatusHttpStatus({ status: "error", code: "job_not_found" }), 404);
+  assert.equal(jobStatusHttpStatus({ status: "error", code: "job_timeout" }), 200);
+  assert.equal(jobStatusHttpStatus({ status: "pending" }), 200);
+  assert.equal(jobStatusHttpStatus({ status: "done" }), 200);
 });
 
 test("round-9 widget + test page poll the async status endpoint with progress stages", async () => {

@@ -286,14 +286,8 @@
 /go/*
   X-Robots-Tag: noindex, nofollow
 
-/deploy
+/deploy/preview/*
   X-Robots-Tag: noindex, nofollow
 
-/deploy/
-  X-Robots-Tag: noindex, nofollow
-
-/deploy/index.html
-  X-Robots-Tag: noindex, nofollow
-
-/deploy/*
+/deploy/success/*
   X-Robots-Tag: noindex, nofollow

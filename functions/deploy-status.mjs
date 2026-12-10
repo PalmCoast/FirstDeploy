@@ -817,6 +817,12 @@ function describeJobStatus(record, nowMs = Date.now()) {
   }
   return { status: "pending", stage: record.stage || "Reading your site\u2026" };
 }
+function jobStatusHttpStatus(payload) {
+  if (!payload || payload.status !== "error") return 200;
+  if (payload.code === "job_not_found") return 404;
+  if (payload.code === "site_unreadable") return 422;
+  return 200;
+}
 var STOPWORDS = new Set(
   "the a an and or of to in is are was were do does did what where when why how can i you your we it its this that me my us on for with at are be have has had will would should could".split(" ")
 );
@@ -836,8 +842,7 @@ var deploy_status_default = async (req, context) => {
     const kits = getStore({ name: "deploy-kits", consistency: "strong" });
     const record = await kits.get(jobKey(jobId), { type: "json" });
     const payload = { jobId, ...describeJobStatus(record) };
-    const httpStatus = payload.status === "error" && payload.code === "job_not_found" ? 404 : 200;
-    return new Response(JSON.stringify(payload), { status: httpStatus, headers: JSON_H });
+    return new Response(JSON.stringify(payload), { status: jobStatusHttpStatus(payload), headers: JSON_H });
   } catch (e) {
     console.error("deploy-status:", String(e?.message || e).slice(0, 200));
     return new Response(JSON.stringify({ jobId, status: "error", code: "internal", error: "Status unavailable right now." }), { status: 500, headers: JSON_H });

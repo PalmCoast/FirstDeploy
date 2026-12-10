@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "createdAt": "2026-12-10T01:11:03.263Z",
+  "version": 9,
+  "createdAt": "2026-12-10T01:26:07.167Z",
   "source": {
     "url": "https://www.lapiazzacafe.com/",
     "finalUrl": "https://www.lapiazzacafe.com/",
@@ -33,16 +33,16 @@
         "skipped": null
       },
       {
-        "url": "https://www.lapiazzacafe.com/valentines-day-menu",
+        "url": "https://www.lapiazzacafe.com/contact",
         "status": 200,
-        "bytes": 52924,
+        "bytes": 78469,
         "truncated": false,
         "skipped": null
       },
       {
-        "url": "https://www.lapiazzacafe.com/contact",
+        "url": "https://www.lapiazzacafe.com/valentines-day-menu",
         "status": 200,
-        "bytes": 78469,
+        "bytes": 52924,
         "truncated": false,
         "skipped": null
       }
@@ -140,13 +140,13 @@
     "dropped": []
   },
   "timings": {
-    "robotsMs": 61,
-    "crawlMs": 204,
-    "extractMs": 5,
+    "robotsMs": 65,
+    "crawlMs": 242,
+    "extractMs": 6,
     "llmMs": 0,
     "pagesFetched": 6,
     "bytesFetched": 416786,
-    "totalMs": 212
+    "totalMs": 250
   },
   "id": "dk_lapiazzacafe",
   "testUrl": "https://www.lapiazzacafe.com"
