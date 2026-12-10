@@ -55,6 +55,12 @@ test("city pages, demos, sitemap, and footer links", () => {
   }
   assert.equal(new Set(bodies).size, bodies.length);
   assert.match(sitemap, /https:\/\/firstdeploy\.ai\/ai-receptionist\/<\/loc>/);
+  const redirects = read("site/_redirects");
+  assert.equal(redirects.includes("/ai-receptionist/*"), false);
+  assert.equal(redirects.includes("/ai-receptionist/hvac/*"), false);
+  assert.match(redirects, /\/ai-receptionist\/hvac\s+https:\/\/agenthiveinc.com\/concierge\s+301!/);
+  assert.match(redirects, /\/ai-receptionist\/plumbers\s+https:\/\/agenthiveinc.com\/concierge\s+301!/);
+  assert.match(read("site/ai-receptionist-for-growing-teams/index.html"), /<html/i);
   assert.match(read("site/index.html"), /href="\/ai-receptionist\/"/);
   assert.match(read("site/deploy/index.html"), /href="\/ai-receptionist\/"/);
   assert.match(read("site/ai-receptionist/index.html"), /<h1>AI receptionist pages by industry and city<\/h1>/);

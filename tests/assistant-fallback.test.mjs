@@ -12,6 +12,7 @@ import {
   redactSecrets,
 } from "../functions-src/deploy/llm.mjs";
 import { EXAMPLE_BY_ID } from "../functions-src/deploy/examples.mjs";
+import { probeFallback, runQaSlice } from "../functions-src/deploy-qa.mjs";
 import { QUESTIONS, scoreReply } from "../scripts/qa-score.mjs";
 
 const kit = {
@@ -147,6 +148,32 @@ test("qa rubric accepts a grounded hours reply and rejects a made-up price", () 
   const invented = scoreReply(price, "A water heater is $899 installed.");
   assert.equal(invented.grounded, 0);
   assert.equal(invented.noHallucination, 0);
+});
+
+test("qa slice scores one provider and the fallback probe uses the backup after a bad primary", async () => {
+  const env = { META_MODEL_API_KEY: "backup-secret-value", XAI_API_KEY: "primary-secret-value" };
+  const slice = await runQaSlice({
+    provider: "meta",
+    offset: 1,
+    limit: 1,
+    env,
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "We are closed on Sunday." } }] }) }),
+  });
+  assert.equal(slice.rows.length, 1);
+  assert.equal(slice.rows[0].id, "hours-sunday");
+  assert.equal(slice.rows[0].grounded, 1);
+  let calls = 0;
+  const reply = await probeFallback({
+    env,
+    fetchImpl: async (url) => {
+      calls += 1;
+      if (String(url).includes("api.x.ai")) return { ok: false, status: 401, statusText: "no", json: async () => ({ error: { message: "no" } }) };
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: "Monday–Friday 8:00 a.m.–5:00 p.m." } }] }) };
+    },
+  });
+  assert.equal(calls, 2);
+  assert.equal(reply.ok, true);
+  assert.match(reply.reply, /Monday/);
 });
 
 test("answerWithProvider talks to one provider", async () => {

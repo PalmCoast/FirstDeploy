@@ -74,10 +74,19 @@
 # 2026-11-02: /missed-call-cost-calculator retargeted to funded teams (redirect removed).
 # 2026-11-02: trade-shop surfaces retired (Daniel). Source files kept, noindexed, 301 to the Picks hub.
 # 2026-11-04: trade/city/vs/answering-service sources retargeted on-site (Atlas GO): receptionist intent -> /ai-receptionist-for-growing-teams/, /kit (offer) -> /founding. /answers, /blog, /firstdeploy, /pricing unchanged.
-# 2026-11-07: remaining trade sources -> agenthiveinc.com/concierge (scope reset). Trade-only splats; must precede /ai-receptionist/*.
+# 2026-11-07: remaining trade sources -> agenthiveinc.com/concierge (scope reset). Exact hubs only.
+# 2026-12-10: /ai-receptionist/ is the city index. Do not add a forced splat under that prefix.
+# A splat shadows /ai-receptionist/<industry>/<city>/. Old HVAC city URLs stay exact.
 /ai-receptionist/hvac                                        https://agenthiveinc.com/concierge  301!
 /ai-receptionist/hvac/                                       https://agenthiveinc.com/concierge  301!
-/ai-receptionist/hvac/*                                      https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/daytona-beach-fl                       https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/daytona-beach-fl/                      https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/deltona-fl                             https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/deltona-fl/                            https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/ormond-beach-fl                        https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/ormond-beach-fl/                       https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/palm-coast-fl                          https://agenthiveinc.com/concierge  301!
+/ai-receptionist/hvac/palm-coast-fl/                         https://agenthiveinc.com/concierge  301!
 /ai-receptionist/plumbers                                    https://agenthiveinc.com/concierge  301!
 /ai-receptionist/plumbers/                                   https://agenthiveinc.com/concierge  301!
 /ai-receptionist/plumbers/*                                  https://agenthiveinc.com/concierge  301!
@@ -102,9 +111,6 @@
 /ai-receptionist/home-services                               https://agenthiveinc.com/concierge  301!
 /ai-receptionist/home-services/                              https://agenthiveinc.com/concierge  301!
 /ai-receptionist/home-services/*                             https://agenthiveinc.com/concierge  301!
-/ai-receptionist                                             /ai-receptionist-for-growing-teams/  301!
-/ai-receptionist/                                            /ai-receptionist-for-growing-teams/  301!
-/ai-receptionist/*                                           /ai-receptionist-for-growing-teams/  301!
 /blog                                                        /guides/  301!
 /blog/                                                       /guides/  301!
 /blog/*                                                      /guides/  301!
