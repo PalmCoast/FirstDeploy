@@ -297,3 +297,13 @@
 
 /deploy/success/*
   X-Robots-Tag: noindex, nofollow
+
+# Sample dirt calculator. Keep it out of the firstdeploy.ai index.
+/dirt-price-calculator
+  X-Robots-Tag: noindex, nofollow
+
+/dirt-price-calculator/
+  X-Robots-Tag: noindex, nofollow
+
+/dirt-price-calculator/*
+  X-Robots-Tag: noindex, nofollow
