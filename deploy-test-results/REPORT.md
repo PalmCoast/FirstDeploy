@@ -254,3 +254,52 @@ RO, replacements) with the called-out junk gone; Small Town services honestly
 empty deterministically (its list lives behind booking — the LLM path grounds
 content from crawled text, now without tagline-repeat/meta FAQs); Discount Tire
 still `site_unreadable`; La Piazza unchanged-good. Tests 32/32.
+
+## Round 4 fixes (owner live test of b23a016 on preview, grok-4.3)
+
+Passing already: cache v2, Discount Tire 422, REN policy scrub, placeholders,
+La Piazza, REN chat, 390px. Two failures fixed:
+
+1. **REN services (LLM path)**: extraction tiers now prefer JSON-LD offers >
+   JSON-LD Product/Service names > embedded JSON > nav product categories >
+   dash/service text lines > product-page items > list items > headings
+   (cap 8, was 12). `serviceJunkReason` hard-rejects the exact leaked strings:
+   spec-table rows ("Carbon stage Chlorine, taste and odor", "Lead/VOC or PFAS
+   Ultimate tiers only"), about/story headings ("Why REN Water was started",
+   "Our experience and commitment"), benefit-outcome lines ("Treated water
+   everywhere"), support/help hubs ("Support & Install Center", "Help by
+   topic", "Support beyond the sale"), and installation-guide/manual titles
+   ("…Installation", manual/PDF titles). `groundKit` then backfills survivors
+   from the high-confidence crawl tiers, so the real mega-menu catalogue
+   (Whole House Water Filtration, Complete Combo Protection, Water Softeners
+   & Conditioners, Compact Filtration Systems, UV Purification) always wins.
+   Deterministic REN now returns exactly that catalogue (+ Reverse Osmosis,
+   Filter Replacements & Maintenance from the manuals page headings).
+2. **Small Town Roots empty services/FAQs**: root causes found by live crawl —
+   (a) its services are dash-prefixed text lines on the homepage, not `<li>`
+   or headings; now captured via a service-lines tier (deterministic list:
+   Hair cuts and styles, Full Natural Hair color, Smoothing treatments, Hair
+   extensions). (b) In the LLM path, junk entries overrode deterministic
+   facts pre-grounding and were then all dropped. Grounded items now survive:
+   grounding backfills from crawl tiers/facts when the LLM list empties, FAQ
+   top-up to 6 from grounded fallback FAQs, lenient sourceUrl matching with
+   rewrite-to-best-page for grounded answers (still dropping tagline repeats,
+   meta prefixes, duplicates, ungrounded phones/emails). Deterministic FAQs
+   now 6, incl. "Who owns the business? — Chris and Rebecca" and the Vagaro
+   booking line, both derived from site text. `/specialities` is also crawled
+   now (page scoring).
+
+`ENGINE_VERSION` bumped 2 → 3 (cache keys `…/v3`) so preview URLs cached under
+v2 regenerate with these fixes. Tests 41/41 (9 new round-4 tests with the exact
+reject/keep strings).
+
+**LLM latency (~8s → ~18-22s)**: checked prompt history. Round 2/3 prompt
+additions were small (~250 system tokens total: name/policy bullets, FAQ
+quality clause, placeholder line) plus up to 1200 chars/page embedded data.
+The step change coincides with the round-2 default-model switch from
+`grok-4.1-fast-non-reasoning` to `grok-4.3` (reasoning model; the old default
+404s at xAI), combined with the long 10-15-FAQ / 3200-token output ask.
+Trimmed: total page text 18k → 12k chars (per-page 4000 → 2600, embedded data
+1200 → 600), FAQ ask 10-15 → 6-10 concise 1-2-sentence answers, `max_tokens`
+3200 → 2400, and a one-line services-quality rule added. No local LLM key to
+re-time; preview kit timings will show the effect.

@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 2);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v2$/);
-  const readableV2 = { id: "dk_1", version: 2, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 3);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v3$/);
+  const readableV2 = { id: "dk_1", version: 3, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 2 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 3 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -499,4 +499,218 @@ test("services round-3b: documents/badges rejected; nav product categories kept 
   const services = extractServices([page]);
   assert.ok(services.includes("Whole House Water Filtration"), services.join(";"));
   assert.ok(!services.some((s) => /^(city|well) water$/i.test(s) || /compare/i.test(s)), services.join(";"));
+});
+
+// ---------- round-4 fixes ----------
+
+const REN_REJECT = [
+  "Carbon stage Chlorine, taste and odor",
+  "Lead/VOC or PFAS Ultimate tiers only",
+  "Why REN Water was started",
+  "Our experience and commitment",
+  "Treated water everywhere",
+  "Support beyond the sale",
+  "Support & Install Center",
+  "Help by topic",
+  "Whole House Filtration Installation",
+  "Compact System Installation",
+  "Water Softener & Conditioner Installation",
+  "UV Installation Manual (PDF)",
+  "Product Manuals & Technical Specs",
+];
+const REN_KEEP = [
+  "Whole House Water Filtration",
+  "Complete Combo Protection",
+  "Water Softeners & Conditioners",
+  "Compact Filtration Systems",
+  "UV Purification",
+  "Reverse Osmosis",
+];
+const SALON_REJECT = [
+  "Where hairstyling comes to life",
+  "You and Your hair deserve the best",
+];
+const SALON_KEEP = [
+  "Hair cuts and styles",
+  "Full Natural Hair color",
+  "Smoothing treatments",
+  "Hair extensions",
+];
+
+test("round-4 services: exact REN junk strings rejected, real products kept", () => {
+  for (const junk of REN_REJECT) assert.ok(serviceJunkReason(junk, true), junk);
+  for (const good of REN_KEEP) assert.equal(serviceJunkReason(good, true), null, good);
+});
+
+test("round-4 services: exact Small Town strings — goods kept, tagline/second-person rejected", () => {
+  for (const junk of SALON_REJECT) assert.ok(serviceJunkReason(junk, true), junk);
+  for (const good of SALON_KEEP) assert.equal(serviceJunkReason(good, true), null, good);
+});
+
+const REN_HTML = `<html><head><title>Whole House Water Filters & Softeners | REN Water</title></head><body>
+<header><nav><ul>
+<li>Whole House Water Filtration</li><li>Complete Combo Protection</li><li>Water Softeners &amp; Conditioners</li>
+<li>Compact Filtration Systems</li><li>UV Purification</li><li>Find Your Water System</li><li>Compare Systems</li>
+<li>City Water</li><li>Well Water</li><li>Learning Center</li><li>Support &amp; Install Center</li><li>FAQ</li>
+</ul></nav></header>
+<h1>Whole-house filtration and scale control in one system.</h1><h2>Treated water everywhere</h2><h2>Best-selling systems</h2>
+<ul><li>Condos and townhouses</li><li>Carbon stage Chlorine, taste and odor</li></ul>
+</body></html>`;
+const REN_MANUALS_HTML = `<html><head><title>Support & Install Center | REN Water</title></head><body>
+<h2>Support &amp; Install Center</h2><h2>Help by topic</h2>
+<h3>Whole House Filtration Installation</h3><h3>Compact System Installation</h3><h3>UV Purification</h3>
+<ul><li>Carbon stage Chlorine, taste and odor</li><li>Lead/VOC or PFAS Ultimate tiers only</li><li>UV Installation Manual (PDF)</li></ul>
+</body></html>`;
+const REN_ABOUT_HTML = `<html><head><title>About REN Water</title></head><body>
+<h2>Why REN Water was started</h2><h2>Our experience and commitment</h2><h2>Support beyond the sale</h2>
+<p>Family-run in Daytona Beach, FL since 2015.</p>
+</body></html>`;
+
+test("round-4 REN extraction: nav product categories win; manuals/about junk never surfaces; cap 8", () => {
+  const pages = [
+    extractPage(REN_HTML, "https://renwater.com/"),
+    extractPage(REN_MANUALS_HTML, "https://renwater.com/pages/manuals-faqs"),
+    extractPage(REN_ABOUT_HTML, "https://renwater.com/pages/about-us"),
+  ];
+  const services = extractServices(pages);
+  assert.ok(services.length <= 8, services.join(";"));
+  for (const good of ["Whole House Water Filtration", "Complete Combo Protection", "Water Softeners & Conditioners", "Compact Filtration Systems", "UV Purification"])
+    assert.ok(services.includes(good), `${good} missing from ${services.join("; ")}`);
+  for (const junk of REN_REJECT)
+    assert.ok(!services.includes(junk), `junk leaked: ${junk}`);
+  assert.ok(!services.some((s) => /installation|manual|stage|tiers only|support|support|why|experience/i.test(s)), services.join("; "));
+});
+
+const SALON_HOME_HTML = `<html><head><title>Home</title><meta name="description" content="Where hairstyling comes to life"></head><body>
+<h2>Where hairstyling comes to life</h2>
+<p>Services:<br>- Hair cuts and styles<br>-Full Natural Hair color<br>-Smoothing treatments<br>-Hair extensions<br>&amp; More!</p>
+<p>Book online through vagaro or give us a call or text at (386) 302-0005</p>
+<p>Small Town Roots salon in Palm Coast, FL.</p>
+</body></html>`;
+const SALON_ABOUT_HTML = `<html><head><title>About</title></head><body>
+<h2>About the owners.</h2>
+<p>Chris and Rebecca are Palm Coast locals. Rebecca has been a licensed hairstylist since 2009.</p>
+</body></html>`;
+
+test("round-4 Small Town extraction: dash-list services captured from text lines", () => {
+  const pages = [
+    extractPage(SALON_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const facts = extractFacts(pages, new URL("https://www.smalltownrootsorganicsalon.com/"));
+  for (const good of SALON_KEEP) assert.ok(facts.services.includes(good), `${good} missing from ${facts.services.join("; ")}`);
+  assert.ok(!facts.services.includes("Where hairstyling comes to life"));
+});
+
+test("round-4 Small Town fallback FAQs: 4+ substantive (services, owners, booking), no tagline/meta", async () => {
+  const { fallbackFaqs } = await import("../functions-src/deploy/shared.mjs");
+  const pages = [
+    extractPage(SALON_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const facts = extractFacts(pages, new URL("https://www.smalltownrootsorganicsalon.com/"));
+  const faqs = fallbackFaqs(facts, pages);
+  assert.ok(faqs.length >= 4, JSON.stringify(faqs.map((f) => f.q)));
+  assert.ok(faqs.some((f) => /Hair cuts/.test(f.a)), JSON.stringify(faqs));
+  assert.ok(faqs.some((f) => /Chris and Rebecca/.test(f.a)), JSON.stringify(faqs));
+  assert.ok(faqs.some((f) => /vagaro/i.test(f.a)), JSON.stringify(faqs));
+  assert.ok(!faqs.some((f) => f.a === "Where hairstyling comes to life"));
+  assert.ok(!faqs.some((f) => /^from our website/i.test(f.a)));
+});
+
+const makeCrawl = (pages) => ({
+  rootUrl: new URL(pages[0].url),
+  finalUrl: new URL(pages[0].url),
+  pages,
+  crawlReport: pages.map((p) => ({ url: p.url, status: 200 })),
+  corpusText: pages.map((p) => `${p.text}\n${p.dataText || ""}`).join("\n"),
+});
+
+test("round-4 groundKit REN: LLM junk list replaced by real nav products, capped at 8", () => {
+  const pages = [
+    extractPage(REN_HTML, "https://renwater.com/"),
+    extractPage(REN_MANUALS_HTML, "https://renwater.com/pages/manuals-faqs"),
+    extractPage(REN_ABOUT_HTML, "https://renwater.com/pages/about-us"),
+  ];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: null, services: [...REN_REJECT, "UV Purification"], hours: [], tone: [], location: { city: "Daytona Beach", region: "FL", country: "US" }, contact: { phone: null, email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Be helpful.", greeting: "Thanks for calling — how can I help?", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  assert.ok(g.profile.services.length <= 8, g.profile.services.join("; "));
+  assert.ok(g.profile.services.includes("UV Purification"));
+  assert.ok(g.profile.services.includes("Whole House Water Filtration"), g.profile.services.join("; "));
+  assert.ok(g.profile.services.includes("Complete Combo Protection"), g.profile.services.join("; "));
+  for (const junk of REN_REJECT) assert.ok(!g.profile.services.includes(junk), `junk survived: ${junk}`);
+});
+
+test("round-4 groundKit Small Town: grounded services survive; mega-string dropped, dash items backfilled", () => {
+  const pages = [
+    extractPage(SALON_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: null, services: ["Hair cuts and styles, full natural hair color, smoothing treatments, hair extensions", "You and Your hair deserve the best"], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 302-0005", email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Be helpful.", greeting: "Thanks for calling — how can I help?", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  for (const good of SALON_KEEP) assert.ok(g.profile.services.includes(good), `${good} missing from ${g.profile.services.join("; ")}`);
+  assert.ok(!g.profile.services.some((s) => /,/.test(s) && s.length > 56), g.profile.services.join("; "));
+  assert.ok(g.profile.services.length <= 8);
+});
+
+test("round-4 groundKit FAQs: grounded answers survive URL variants; meta/tagline still dropped", () => {
+  const pages = [
+    extractPage(SALON_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: null, tagline: "Where hairstyling comes to life", whatTheySell: "Where hairstyling comes to life", services: [], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: null, email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Be helpful.", greeting: "Thanks for calling — how can I help?", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [
+      { q: "Who owns the salon?", a: "Chris and Rebecca are Palm Coast locals who own the salon.", sourceUrl: "https://www.smalltownrootsorganicsalon.com/about" },
+      { q: "How do I book?", a: "Book online through vagaro or call or text the salon.", sourceUrl: "https://unknown.example/book" },
+      { q: "What do you do?", a: "Where hairstyling comes to life", sourceUrl: "https://www.smalltownrootsorganicsalon.com/" },
+      { q: "Services?", a: "From our website: hair cuts and smoothing treatments.", sourceUrl: "https://www.smalltownrootsorganicsalon.com/" },
+    ],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  assert.equal(g.faqs.length, 2, JSON.stringify(g.faqs));
+  assert.ok(g.faqs.every((f) => g.faqs.length && crawl.pages.some((p) => p.url === f.sourceUrl)), JSON.stringify(g.faqs.map((f) => f.sourceUrl)));
+  assert.match(g.faqs[0].a, /Chris and Rebecca/);
+  assert.match(g.faqs[1].a, /vagaro/i);
+});
+
+test("round-4 assembleKit: LLM kit with emptied services/FAQs backfilled from grounded facts", async () => {
+  const { fallbackFaqs } = await import("../functions-src/deploy/shared.mjs");
+  const pages = [
+    extractPage(SALON_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const crawl = makeCrawl(pages);
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const llmRaw = {
+    profile: { name: null, services: ["You and Your hair deserve the best"], hours: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 302-0005", email: null, contactPage: null }, tone: [] },
+    voiceAgent: { systemPrompt: "Be helpful.", greeting: "Hi!", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [{ q: "What do you do?", a: "Where hairstyling comes to life", sourceUrl: "https://www.smalltownrootsorganicsalon.com/" }],
+    demoQuestions: [],
+  };
+  const kit = assembleKit({ facts, crawl, llmRaw, model: "grok-4.3" });
+  assert.ok(kit.profile.services.length >= 3, kit.profile.services.join("; "));
+  assert.ok(kit.profile.services.includes("Hair extensions"));
+  assert.ok(kit.faqs.length >= 4, JSON.stringify(kit.faqs.map((f) => f.q)));
+  assert.ok(!kit.faqs.some((f) => f.a === "Where hairstyling comes to life"));
+  assert.ok(kit.faqs.some((f) => /Chris and Rebecca/.test(f.a)), JSON.stringify(kit.faqs.map((f) => f.a)));
 });

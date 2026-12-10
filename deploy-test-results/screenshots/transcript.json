@@ -10,14 +10,14 @@
     "slug": "renwater",
     "id": "dk_renwater",
     "question": "What services do you offer?",
-    "panel": "REN Water\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! I'm the assistant for REN Water. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat services do you offer?\nOur services include: Carbon stage Chlorine, taste and odor; Lead/VOC or PFAS Ultimate tiers only; Treated water everywhere; Support & Install Center; Help by topic; Whole House Filtration Installation; Compact System Installation; Water Softener & Conditioner Installation; UV Purification; Reverse Osmosis; Filter Replacements & Maintenance; Troubleshooting.\nSend",
+    "panel": "REN Water\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! I'm the assistant for REN Water. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat services do you offer?\nOur services include: Whole House Water Filtration; Complete Combo Protection; Water Softeners & Conditioners; Compact Filtration Systems; UV Purification; Replacement Parts; Reverse Osmosis; Filter Replacements & Maintenance.\nSend",
     "screenshot": "deploy-test-results/screenshots/renwater.png"
   },
   {
     "slug": "smalltownrootsorganicsalon",
     "id": "dk_smalltownrootsorganicsalon",
-    "question": "Where are you located?",
-    "panel": "Ask us\n×\nWhere are you located?\nHow can I contact you?\nCan I book an appointment?\nHi! Ask me about this business — hours, services, location — or leave a message and the team will follow up.\nWhere are you located?\nWe're in Palm Coast, FL. Call (386) 302-0005 for directions.\nSend",
+    "question": "What services do you offer?",
+    "panel": "Ask us\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! Ask me about this business — hours, services, location — or leave a message and the team will follow up.\nWhat services do you offer?\nOur services include: Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Women's haircut & style $65+; meN's haircut & STYLE $30+; PARTIAL Highlights $150+; FULL HIGHLIGHTS $190+.\nSend",
     "screenshot": "deploy-test-results/screenshots/smalltownrootsorganicsalon.png"
   }
 ]

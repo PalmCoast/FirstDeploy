@@ -83,16 +83,17 @@ const KIT_SCHEMA_HINT = `Return ONLY a JSON object with this shape:
 export async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
   if (!cfg?.apiKey) throw new Error("XAI_API_KEY not set");
   const pageText = pages
-    .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 1200)}\n` : ""}${(p.text || "").slice(0, 4000)}`)
+    .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 600)}\n` : ""}${(p.text || "").slice(0, 2600)}`)
     .join("\n\n")
-    .slice(0, 18_000);
+    .slice(0, 12_000);
   const system = `You build an "AI employee kit" for a small business from ONLY the website text provided.
 Rules:
 - NEVER invent facts. If something (address, hours, prices, phone) is not in the text, use null / omit it. Guessing is a failure.
 - Business name: use the name exactly as it appears in the text. Never expand, guess, or reconstruct a name from the domain/URL. If no name appears in the text, profile.name must be null.
 - POLICIES: never state a business policy that is not explicitly in the text — nothing about booking or appointments ("we don't book appointments", "walk-ins only", "by appointment only"), cancellations, refunds, or payment methods. When in doubt, the script should offer to take a booking request or a message for the team instead.
 - Location is city/region level only: never include a street address.
-- FAQs: produce 10-15 question/answer pairs, each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 10, produce fewer — never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
+- profile.services: at most 8 real product/service names, preferring product pages, nav-menu product categories, and any structured Product/Service data in the text. Never use headings phrased as sentences or questions, about/story headings, support/help/guide/manual or installation-guide titles, or spec-table rows.
+- FAQs: produce 6-10 concise question/answer pairs (1-2 sentence answers), each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 6, produce fewer — never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
 - Never leave template placeholders (like [Name], {name}, or <agent>) anywhere in the output.
 - voiceAgent.systemPrompt: a prompt for a phone voice agent for this business, in the business's tone, including a greeting. The server appends mandatory call-handling rules, so focus on identity, offers, and tone.
 - chatWidget.systemPrompt: same idea for a website chat widget.
@@ -110,7 +111,7 @@ ${pageText}`;
       { role: "system", content: system },
       { role: "user", content: user },
     ],
-    maxTokens: 3200,
+    maxTokens: 2400,
     fetchImpl,
   });
   const kit = parseJsonObject(content);

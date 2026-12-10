@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 
 // Kit schema/engine version. Bump whenever extraction, grounding, or kit shape
 // changes materially — the URL cache key embeds it, so stale kits are never served.
-export const ENGINE_VERSION = 2;
+export const ENGINE_VERSION = 3;
 export const BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 export const CAPS = {
   maxPages: 6, // homepage + up to 5 same-domain pages
@@ -369,6 +369,36 @@ export function extractPage(html, pageUrl) {
     .map((l) => l.replace(/[ \t]+/g, " ").trim())
     .filter((l) => l.length >= 2)
     .join("\n");
+  // Service lists are often plain dash-prefixed text lines ("Services:
+  // - Hair cuts and styles -Smoothing treatments …"), not <li> items.
+  const serviceLines = [];
+  {
+    const seenSvc = new Set();
+    const addSvc = (s) => {
+      const v = cleanText(s).replace(/^[-•·*]\s*/, "").trim();
+      if (v.length >= 3 && v.length <= 80 && !seenSvc.has(v.toLowerCase())) {
+        seenSvc.add(v.toLowerCase());
+        serviceLines.push(v);
+      }
+    };
+    let inServices = false;
+    let run = 0;
+    for (const line of text.split("\n")) {
+      if (/^(our\s+)?(services|offerings|specialities|specialties|treatments)\s*:?$/i.test(line)) {
+        inServices = true;
+        run = 0;
+        continue;
+      }
+      if (inServices) {
+        if (/^&?\s*more!?$/i.test(line)) { inServices = false; continue; }
+        addSvc(line);
+        if (++run >= 8) inServices = false;
+        continue;
+      }
+      const dash = line.match(/^[-•·*]\s*(.+)$/);
+      if (dash) addSvc(dash[1]);
+    }
+  }
   const dataText = [
     ...embedded.names, ...embedded.phones, ...embedded.emails, ...embedded.hours, ...embedded.services,
     ...embedded.addresses.flatMap((a) => [a.city, a.region, a.country].filter(Boolean)),
@@ -382,6 +412,7 @@ export function extractPage(html, pageUrl) {
     ogTitle: cleanText(ogTitle),
     headings,
     listItems,
+    serviceLines,
     navItems,
     links,
     telHrefs,
@@ -575,7 +606,7 @@ const GENERIC_HEADINGS = new Set([
   "store details", "business hours", "find us", "subscribe to our mailing list", "our offering", "awards",
   "learning center", "compare systems", "compare", "resources", "blog", "news", "careers", "support",
   "shop", "collections", "products", "systems", "view all", "see all", "shop all", "gift cards",
-  "learn", "company",
+  "learn", "company", "faq",
 ]);
 
 /**
@@ -587,6 +618,7 @@ const GENERIC_HEADINGS = new Set([
 export function serviceJunkReason(raw, heading = false) {
   const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
   const key = t.toLowerCase();
+  const words = t.split(/\s+/).filter(Boolean);
   if (t.length < 3 || t.length > 56) return "too long or too short";
   if (GENERIC_HEADINGS.has(key)) return "generic label";
   if (/^(home|menu|search|cart)\b/i.test(t)) return "navigation label";
@@ -596,9 +628,23 @@ export function serviceJunkReason(raw, heading = false) {
   if (/book online|schedule online|\(\d{3}\)|\d{3}[-.]\d{4}/i.test(t)) return "booking prompt or phone number";
   if (/\b(subscribe|sign up|join our|follow us|get directions)\b/i.test(t)) return "call-to-action, not a service";
   if (/\b(yelp|tripadvisor|google reviews?|testimonials?)\b/i.test(t)) return "review/footer label";
-  if (/\(pdf\)|\bmanual\b/i.test(t)) return "document, not a service";
+  if (/\(pdf\)|\bmanuals?\b/i.test(t)) return "document, not a service";
   if (/\bwarrant(y|ies)\b|\bfree shipping\b|\bcustomers? say\b|\b\d+-\s*day returns?\b/i.test(t)) return "trust/conversion badge, not a service";
   if (/\btalk to\b/i.test(t)) return "utility link, not a service";
+  // Round-4 hard rejects (live REN Water preview leaks): support/help hubs,
+  // question & about/story headings, spec-table rows, benefit-outcome lines,
+  // and installation-guide/manual titles are not offerings.
+  if (/^(support|help)\b/i.test(t)) return "support/help hub label, not a service";
+  if (/\b(support|help)\s*(?:&|and)\b/i.test(t) && /\b(center|centre|hub)\b/i.test(t)) return "support/help hub label, not a service";
+  if (/^(why|where|when|who|how)\b/i.test(t)) return "question heading, not a service name";
+  if (/^our\b[^.]{0,30}\b(experience|commitment|story|journey|mission|history|values|promise)\b/i.test(t))
+    return "about/story heading, not a service";
+  if (/\btiers?\s+only\b/i.test(t) || (heading && words.length >= 4 && /\bonly$/i.test(t)))
+    return "table row/spec phrase, not a service";
+  if (/\bstage\b/i.test(t) && /,/.test(t)) return "table row/spec phrase, not a service";
+  if (heading && /,/.test(t) && words.length >= 5) return "table row/spec phrase, not a service";
+  if (/\b(everywhere|anywhere)\b/i.test(t)) return "benefit outcome line, not a service";
+  if (/\binstallation\s+(guide|manual)\b/i.test(t)) return "installation-guide title, not a service";
   // Audience/home-type lists ("Condos and townhouses", "Utility closets…") are not
   // offerings — unless the item also names a service ("Apartment Cleaning").
   if (/\b(condos?|townhouses?|apartments?|utility closets?|limited-space)\b/i.test(t) &&
@@ -608,7 +654,6 @@ export function serviceJunkReason(raw, heading = false) {
   if (/^(last|latest|new)\s+(yelp|reviews?|news|blog|post)/i.test(t)) return "news/footer label";
   if (/!/.test(t)) return "exclamatory marketing line";
   if (/\.\s/.test(t)) return "multi-sentence marketing line";
-  const words = t.split(/\s+/);
   if (words.length > 6) return "sentence, not a service name";
   if (/[.!?]$/.test(t) && words.length > 3) return "sentence-like heading";
   if (/^about\b/i.test(t) && words.length > 2) return "about-blurb, not a service";
@@ -616,26 +661,57 @@ export function serviceJunkReason(raw, heading = false) {
     if (/\b(better|best|benefits?|less|fewer)\b/i.test(t)) return "benefit claim, not a service name";
     if (/^(reduces|protects|eliminates|prevents|stops|kills|removes|enjoy|discover|find|get|make|save|turn|keep|bring|say|experience)\b/i.test(t))
       return "verb-led benefit heading, not a service name";
+    if (/\b(was|were|is|are|has been|have been)\b/i.test(t) && words.length >= 4)
+      return "sentence heading, not a service name";
+    if (/\binstallation\b/i.test(t)) return "installation-guide title, not a service";
+    if (/\b(guide|instructions?)\b/i.test(t)) return "guide/document title, not a service";
+    if (/\b(blog|finder|glance|affiliate|news)\b/i.test(t)) return "nav/content label, not a service";
+    if (/\b(privacy policy|terms of|return policy|shipping policy)\b/i.test(t)) return "policy/footer label, not a service";
   }
   return null;
 }
 
-export function extractServices(pages) {
+const PRODUCT_PAGE_RE = /\b(products?|collections?|shop|services?|specialit\w*|offerings?|menu|treatments?)\b/i;
+
+function jsonldProductNames(pages) {
+  const out = [];
+  const walk = (node, depth) => {
+    if (!node || depth > 8 || out.length > 40) return;
+    if (Array.isArray(node)) { for (const v of node) walk(v, depth + 1); return; }
+    if (typeof node !== "object") return;
+    const types = [].concat(node["@type"] || []);
+    if (types.some((t) => /^(product|service)$/i.test(String(t))) && typeof node.name === "string") out.push(node.name);
+    for (const v of Object.values(node)) walk(v, depth + 1);
+  };
+  for (const page of pages) for (const item of page.jsonld || []) walk(item, 0);
+  return out;
+}
+
+/**
+ * Service/product names in source-trust order, capped at 8:
+ * JSON-LD offers > JSON-LD Product/Service names > embedded JSON >
+ * nav product categories (mega-menus often hold the real catalogue) >
+ * dash/service-section text lines > product-page items > list items > headings.
+ * With preferredOnly, only the high-confidence tiers run (used to backfill
+ * grounded LLM kits without re-admitting marketing headings).
+ */
+export function extractServices(pages, { max = 8, preferredOnly = false } = {}) {
   const found = [];
   const seen = new Set();
   const push = (raw, heading = false, nav = false) => {
     const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
     const key = t.toLowerCase();
-    if (!t || seen.has(key)) return;
+    if (!t || seen.has(key) || found.length >= max) return;
     if (serviceJunkReason(t, heading)) return;
     // Nav-tier only: hub/source labels and utility links are not offerings.
     if (nav && /^(city|well|county|municipal)\s+water$/i.test(t)) return;
-    if (nav && /^(compare|find your|learning|resources?|get started|book now)\b/i.test(t)) return;
+    if (nav && /^(compare|find|learning|resources?|get started|book now)\b/i.test(t)) return;
     if (nav && (t.split(/\s+/).length < 2 || /\b(help|support|returns?|shipping|email|call us|contact|login|sign in|account|cart)\b/i.test(t))) return;
     seen.add(key);
     found.push(t);
   };
-  // Priority: structured offers > embedded JSON > list items > headings.
+  const done = () => found.length >= max;
+  // 1. Structured offers (JSON-LD makesOffer / hasOfferCatalog / offers).
   for (const page of pages) {
     for (const item of page.jsonld || []) {
       const offers = item.makesOffer || item.hasOfferCatalog?.itemListElement || item.offers;
@@ -646,18 +722,38 @@ export function extractServices(pages) {
         else if (o?.itemListElement) for (const e of o.itemListElement) push(e?.name || e?.item?.name || "");
       }
     }
-    if (found.length >= 12) return found.slice(0, 12);
+    if (done()) return found.slice(0, max);
   }
+  // 2. JSON-LD Product/Service entity names wherever they nest.
+  for (const n of jsonldProductNames(pages)) push(n);
+  if (done()) return found.slice(0, max);
+  // 3. Embedded-JSON curated service keys.
   for (const page of pages) for (const s of page.embedded?.services || []) push(s);
-  if (found.length >= 12) return found.slice(0, 12);
-  for (const page of pages) for (const li of page.listItems || []) push(li);
-  if (found.length >= 12) return found.slice(0, 12);
-  for (const page of pages) for (const h of page.headings || []) push(h, true);
-  if (found.length >= 12) return found.slice(0, 12);
-  // Last resort: nav-menu items under the strict heading filters (product
-  // categories often live only in mega-menus).
+  if (done()) return found.slice(0, max);
+  // 4. Nav product categories under the strict heading filters.
   for (const page of pages) for (const n of page.navItems || []) push(n, true, true);
-  return found.slice(0, 12);
+  if (done()) return found.slice(0, max);
+  // 5. Dash-prefixed / "Services:"-section text lines.
+  for (const page of pages) for (const s of page.serviceLines || []) push(s);
+  if (done()) return found.slice(0, max);
+  // 6. Items on product/service pages first, then remaining list items.
+  for (const page of pages) {
+    if (!PRODUCT_PAGE_RE.test(page.url || "")) continue;
+    for (const li of page.listItems || []) push(li);
+    for (const h of page.headings || []) push(h, true);
+    if (done()) return found.slice(0, max);
+  }
+  if (preferredOnly) return found.slice(0, max);
+  for (const page of pages) for (const li of page.listItems || []) push(li);
+  if (done()) return found.slice(0, max);
+  // 7. Headings, strictest pass.
+  for (const page of pages) for (const h of page.headings || []) push(h, true);
+  return found.slice(0, max);
+}
+
+/** High-confidence services only (structured/nav/dash tiers) for kit backfill. */
+export function preferredServices(pages) {
+  return extractServices(pages, { preferredOnly: true });
 }
 
 export function extractFaqs(pages) {
@@ -801,8 +897,9 @@ export function extractFacts(pages, rootUrl) {
 // ---------- candidate page discovery ----------
 
 const PAGE_SCORE_WORDS = [
-  ["about", 5], ["service", 5], ["contact", 5], ["faq", 5], ["hour", 4], ["location", 4],
-  ["menu", 3], ["book", 3], ["appointment", 3], ["team", 2], ["price", 2], ["areas", 2], ["review", 1],
+  ["about", 5], ["service", 5], ["contact", 5], ["faq", 5], ["offering", 5], ["specialit", 5],
+  ["hour", 4], ["location", 4], ["menu", 3], ["book", 3], ["appointment", 3], ["treatment", 3],
+  ["team", 2], ["price", 2], ["areas", 2], ["review", 1],
 ];
 const SKIP_EXT = /\.(pdf|jpg|jpeg|png|gif|svg|webp|zip|mp4|mp3|xml|json|css|js|ico|woff2?|txt)(\?|#|$)/i;
 
@@ -978,6 +1075,42 @@ export function fallbackFaqs(facts, pages) {
   // not a short tagline fragment ("Where hairstyling comes to life").
   if (facts.whatTheySell && facts.whatTheySell.length >= 60)
     push("What does your business do?", facts.whatTheySell, pages[0]?.url || "");
+  // Owners named near an "owner" mention ("About the owners. Chris and
+  // Rebecca are Palm Coast locals. …") — substantive and grounded.
+  for (const page of pages) {
+    const flat = String(page.text || "").replace(/\s+/g, " ");
+    const ownerIdx = flat.search(/\bowners?\b/i);
+    if (ownerIdx < 0) continue;
+    const m = flat.slice(ownerIdx, ownerIdx + 500).match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+and\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:are|is)\b/);
+    if (m) {
+      push("Who owns the business?", `The owners are ${m[1]}.`, page.url);
+      break;
+    }
+  }
+  // Booking channel stated on the site ("Book online through vagaro …") or
+  // carried by a booking-platform link (vagaro.com/<slug>).
+  {
+    let done = false;
+    for (const page of pages) {
+      const line = String(page.text || "").split("\n").find((l) => /\bbook[^.\n]*\bthrough\s+[A-Za-z]/i.test(l));
+      if (line) {
+        push("How can I book an appointment?", line.charAt(0).toUpperCase() + line.slice(1), page.url);
+        done = true;
+        break;
+      }
+    }
+    if (!done) {
+      for (const page of pages) {
+        const href = (page.links || []).find((h) => /(vagaro|square\.site|booking\.|schedule\.)/i.test(h));
+        if (href) {
+          const host = String(href).replace(/^https?:\/\//i, "").split(/[/:?]/)[0].replace(/^www\./i, "");
+          const provider = host.split(".")[0].replace(/\b\w/g, (c) => c.toUpperCase());
+          push("How can I book an appointment?", `Book online through ${provider}.`, page.url);
+          break;
+        }
+      }
+    }
+  }
   return faqs.slice(0, 15);
 }
 
@@ -1191,6 +1324,14 @@ export function groundKit(kit, crawl) {
   const p = kit.profile || (kit.profile = {});
   const contact = p.contact || (p.contact = {});
   const corpNorm = normalizeForGround(corpus);
+  // Tagline norms for repeat detection: LLM-supplied fields plus the crawl's
+  // own meta description / first long heading, so a tagline-repeat is caught
+  // even when the LLM nulls those fields.
+  const firstPage = (crawl.pages || [])[0] || {};
+  const crawlTagNorms = [
+    firstPage.metaDescription,
+    (firstPage.headings || []).find((h) => h.length >= 25),
+  ].filter(Boolean).map((s) => normalizeForGround(String(s).split(/(?<=[.!])\s+/)[0]));
 
   // The business name must appear on the site (never reconstructed from the domain).
   if (p.name && !corpNorm.includes(normalizeForGround(p.name))) {
@@ -1198,9 +1339,12 @@ export function groundKit(kit, crawl) {
     p.name = null;
   }
   // Services must be real offerings, not marketing headings or footer labels,
-  // and not just the tagline repeated as a "service".
+  // and not just the tagline repeated as a "service". Survivors keep LLM order;
+  // high-confidence crawl tiers (JSON-LD Product/Service, nav product
+  // categories, dash service lists, product pages) then backfill up to 8 so a
+  // junky LLM list can never crowd out the site's real catalogue.
   if (Array.isArray(p.services)) {
-    const svcTagNorms = [normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || "")].filter(Boolean);
+    const svcTagNorms = [...new Set([normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || ""), ...crawlTagNorms].filter(Boolean))];
     p.services = p.services.filter((s) => {
       if (svcTagNorms.includes(normalizeForGround(String(s || "")))) {
         dropped.push(`service "${String(s).slice(0, 60)}" removed: repeats tagline`);
@@ -1213,6 +1357,16 @@ export function groundKit(kit, crawl) {
       }
       return true;
     });
+    const haveSvc = new Set(p.services.map((s) => normalizeForGround(String(s))));
+    for (const s of preferredServices(crawl.pages || [])) {
+      if (p.services.length >= 8) break;
+      const n = normalizeForGround(s);
+      if (!haveSvc.has(n)) {
+        p.services.push(s);
+        haveSvc.add(n);
+      }
+    }
+    p.services = p.services.slice(0, 8);
   }
 
   if (contact.phone && !phoneInCorpus(contact.phone, corpusDigits)) {
@@ -1234,8 +1388,24 @@ export function groundKit(kit, crawl) {
   }
   // FAQ quality: no meta prefixes ("From our website: …"), no answers that merely
   // repeat the tagline/what-they-sell line, no duplicate answers.
-  const tagNorms = [normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || "")].filter(Boolean);
+  const tagNorms = [...new Set([normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || ""), ...crawlTagNorms].filter(Boolean))];
   const seenAnswers = new Set();
+  // Source URLs are matched leniently (trailing slash / www / scheme): an LLM
+  // FAQ whose answer is grounded in the crawl survives with its sourceUrl
+  // rewritten to the crawled page it matches best. Only ungrounded answers,
+  // tagline repeats, meta prefixes, duplicates, and ungrounded
+  // phones/emails are dropped.
+  const normUrlKey = (u) => {
+    try {
+      const x = new URL(String(u));
+      return `${x.hostname.toLowerCase().replace(/^www\./, "")}${x.pathname.replace(/\/+$/, "")}`;
+    } catch {
+      return String(u || "").toLowerCase().replace(/\/+$/, "");
+    }
+  };
+  const knownByNorm = new Map([...knownUrls].map((u) => [normUrlKey(u), u]));
+  const corpTokens = new Set(corpNorm.split(" ").filter(Boolean));
+  const pageNorms = (crawl.pages || []).map((pg) => normalizeForGround(`${pg.text || ""} ${(pg.dataText || "")}`));
   // A phone/email anywhere in an FAQ answer must also be grounded.
   kit.faqs = (kit.faqs || []).filter((f) => {
     if (!f?.q || !f?.a) return false;
@@ -1252,11 +1422,29 @@ export function groundKit(kit, crawl) {
       dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: duplicate answer`);
       return false;
     }
-    seenAnswers.add(aNorm);
-    if (f.sourceUrl && !knownUrls.has(f.sourceUrl)) {
-      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: source URL not crawled`);
-      return false;
+    if (f.sourceUrl) {
+      const canonical = knownUrls.has(f.sourceUrl) ? f.sourceUrl : knownByNorm.get(normUrlKey(f.sourceUrl));
+      if (canonical) {
+        f.sourceUrl = canonical;
+      } else {
+        const contentWords = aNorm.split(" ").filter((w) => w.length > 3);
+        const groundedCount = contentWords.filter((w) => corpTokens.has(w)).length;
+        if (contentWords.length >= 3 && groundedCount / contentWords.length >= 0.5) {
+          let best = -1;
+          let bestScore = -1;
+          (crawl.pages || []).forEach((pg, i) => {
+            const score = contentWords.filter((w) => pageNorms[i].includes(w)).length;
+            if (score > bestScore) { bestScore = score; best = i; }
+          });
+          f.sourceUrl = best >= 0 ? crawl.pages[best].url : [...knownUrls][0] || f.sourceUrl;
+          dropped.push(`faq "${String(f.q).slice(0, 60)}" sourceUrl rewritten to crawled page`);
+        } else {
+          dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: source URL not crawled`);
+          return false;
+        }
+      }
     }
+    seenAnswers.add(aNorm);
     const phones = String(f.a).match(/(\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4})/g) || [];
     if (phones.some((ph) => !phoneInCorpus(ph, corpusDigits))) {
       dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: ungrounded phone`);
@@ -1274,7 +1462,7 @@ export function groundKit(kit, crawl) {
     name: p.name || null,
     tagline: p.tagline || null,
     whatTheySell: p.whatTheySell || null,
-    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 12) : [],
+    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 8) : [],
     hours: Array.isArray(p.hours) ? p.hours.filter(Boolean).slice(0, 8) : [],
     location: { city: loc.city || null, region: loc.region || null, country: loc.country || null },
     contact: { phone: contact.phone || null, email: contact.email || null, contactPage: contact.contactPage || null },
@@ -1529,6 +1717,26 @@ export function assembleKit({ facts, crawl, llmRaw = null, llmError = null, mode
     if (!raw.faqs?.length) raw.faqs = fallbackFaqs(facts, crawl.pages);
     if (!raw.demoQuestions?.length) raw.demoQuestions = fallbackDemoQuestions(facts);
     const { kit } = groundKit(raw, crawl);
+    // Grounding can legitimately empty an LLM list whose entries all failed
+    // the junk filters; backfill from the deterministic (already filtered)
+    // facts so grounded catalogue content is never lost.
+    if (!kit.profile.services?.length && facts.services?.length) {
+      kit.profile.services = [...facts.services].slice(0, 8);
+    }
+    // Top up thin FAQ sets with grounded fallback FAQs (services, owners,
+    // booking channel, hours, location, contact) up to 6.
+    if ((kit.faqs || []).length < 4) {
+      const normQ = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9à-ÿ ]/g, " ").replace(/\s+/g, " ").trim();
+      const seenQ = new Set(kit.faqs.map((f) => normQ(f.q)));
+      const seenA = new Set(kit.faqs.map((f) => normQ(f.a)));
+      for (const f of fallbackFaqs(facts, crawl.pages)) {
+        if (kit.faqs.length >= 6) break;
+        if (seenQ.has(normQ(f.q)) || seenA.has(normQ(f.a))) continue;
+        seenQ.add(normQ(f.q));
+        seenA.add(normQ(f.a));
+        kit.faqs.push(f);
+      }
+    }
     kit.grounding.llmUsed = true;
     kit.grounding.model = model;
     return kit;

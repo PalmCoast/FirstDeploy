@@ -787,7 +787,7 @@ var getStore = (input, options) => {
 // functions-src/deploy/shared.mjs
 import { lookup } from "node:dns/promises";
 import { createHash } from "node:crypto";
-var ENGINE_VERSION = 2;
+var ENGINE_VERSION = 3;
 var BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 var CAPS = {
   maxPages: 6,
@@ -1180,6 +1180,37 @@ function extractPage(html, pageUrl) {
   let body = raw.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<noscript\b[\s\S]*?<\/noscript>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ");
   body = body.replace(/<\/(p|div|li|h[1-6]|section|article|tr|dt|dd)>/gi, "\n").replace(/<br\s*\/?>/gi, "\n");
   const text = decodeEntities(body.replace(/<[^>]+>/g, " ")).split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).filter((l) => l.length >= 2).join("\n");
+  const serviceLines = [];
+  {
+    const seenSvc = /* @__PURE__ */ new Set();
+    const addSvc = (s) => {
+      const v = cleanText(s).replace(/^[-•·*]\s*/, "").trim();
+      if (v.length >= 3 && v.length <= 80 && !seenSvc.has(v.toLowerCase())) {
+        seenSvc.add(v.toLowerCase());
+        serviceLines.push(v);
+      }
+    };
+    let inServices = false;
+    let run = 0;
+    for (const line of text.split("\n")) {
+      if (/^(our\s+)?(services|offerings|specialities|specialties|treatments)\s*:?$/i.test(line)) {
+        inServices = true;
+        run = 0;
+        continue;
+      }
+      if (inServices) {
+        if (/^&?\s*more!?$/i.test(line)) {
+          inServices = false;
+          continue;
+        }
+        addSvc(line);
+        if (++run >= 8) inServices = false;
+        continue;
+      }
+      const dash = line.match(/^[-•·*]\s*(.+)$/);
+      if (dash) addSvc(dash[1]);
+    }
+  }
   const dataText = [
     ...embedded.names,
     ...embedded.phones,
@@ -1197,6 +1228,7 @@ function extractPage(html, pageUrl) {
     ogTitle: cleanText(ogTitle),
     headings,
     listItems,
+    serviceLines,
     navItems,
     links,
     telHrefs,
@@ -1418,11 +1450,13 @@ var GENERIC_HEADINGS = /* @__PURE__ */ new Set([
   "shop all",
   "gift cards",
   "learn",
-  "company"
+  "company",
+  "faq"
 ]);
 function serviceJunkReason(raw, heading = false) {
   const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
   const key = t.toLowerCase();
+  const words = t.split(/\s+/).filter(Boolean);
   if (t.length < 3 || t.length > 56) return "too long or too short";
   if (GENERIC_HEADINGS.has(key)) return "generic label";
   if (/^(home|menu|search|cart)\b/i.test(t)) return "navigation label";
@@ -1432,16 +1466,26 @@ function serviceJunkReason(raw, heading = false) {
   if (/book online|schedule online|\(\d{3}\)|\d{3}[-.]\d{4}/i.test(t)) return "booking prompt or phone number";
   if (/\b(subscribe|sign up|join our|follow us|get directions)\b/i.test(t)) return "call-to-action, not a service";
   if (/\b(yelp|tripadvisor|google reviews?|testimonials?)\b/i.test(t)) return "review/footer label";
-  if (/\(pdf\)|\bmanual\b/i.test(t)) return "document, not a service";
+  if (/\(pdf\)|\bmanuals?\b/i.test(t)) return "document, not a service";
   if (/\bwarrant(y|ies)\b|\bfree shipping\b|\bcustomers? say\b|\b\d+-\s*day returns?\b/i.test(t)) return "trust/conversion badge, not a service";
   if (/\btalk to\b/i.test(t)) return "utility link, not a service";
+  if (/^(support|help)\b/i.test(t)) return "support/help hub label, not a service";
+  if (/\b(support|help)\s*(?:&|and)\b/i.test(t) && /\b(center|centre|hub)\b/i.test(t)) return "support/help hub label, not a service";
+  if (/^(why|where|when|who|how)\b/i.test(t)) return "question heading, not a service name";
+  if (/^our\b[^.]{0,30}\b(experience|commitment|story|journey|mission|history|values|promise)\b/i.test(t))
+    return "about/story heading, not a service";
+  if (/\btiers?\s+only\b/i.test(t) || heading && words.length >= 4 && /\bonly$/i.test(t))
+    return "table row/spec phrase, not a service";
+  if (/\bstage\b/i.test(t) && /,/.test(t)) return "table row/spec phrase, not a service";
+  if (heading && /,/.test(t) && words.length >= 5) return "table row/spec phrase, not a service";
+  if (/\b(everywhere|anywhere)\b/i.test(t)) return "benefit outcome line, not a service";
+  if (/\binstallation\s+(guide|manual)\b/i.test(t)) return "installation-guide title, not a service";
   if (/\b(condos?|townhouses?|apartments?|utility closets?|limited-space)\b/i.test(t) && !/\b(cleaning|repair|treatment|installation|filtration|systems?|softeners?|service)\b/i.test(t))
     return "home-type/audience label, not a service";
   if (/\b(party|event|fundraiser|new years? eve|christmas|halloween)\b/i.test(t)) return "event name, not an offering";
   if (/^(last|latest|new)\s+(yelp|reviews?|news|blog|post)/i.test(t)) return "news/footer label";
   if (/!/.test(t)) return "exclamatory marketing line";
   if (/\.\s/.test(t)) return "multi-sentence marketing line";
-  const words = t.split(/\s+/);
   if (words.length > 6) return "sentence, not a service name";
   if (/[.!?]$/.test(t) && words.length > 3) return "sentence-like heading";
   if (/^about\b/i.test(t) && words.length > 2) return "about-blurb, not a service";
@@ -1449,23 +1493,47 @@ function serviceJunkReason(raw, heading = false) {
     if (/\b(better|best|benefits?|less|fewer)\b/i.test(t)) return "benefit claim, not a service name";
     if (/^(reduces|protects|eliminates|prevents|stops|kills|removes|enjoy|discover|find|get|make|save|turn|keep|bring|say|experience)\b/i.test(t))
       return "verb-led benefit heading, not a service name";
+    if (/\b(was|were|is|are|has been|have been)\b/i.test(t) && words.length >= 4)
+      return "sentence heading, not a service name";
+    if (/\binstallation\b/i.test(t)) return "installation-guide title, not a service";
+    if (/\b(guide|instructions?)\b/i.test(t)) return "guide/document title, not a service";
+    if (/\b(blog|finder|glance|affiliate|news)\b/i.test(t)) return "nav/content label, not a service";
+    if (/\b(privacy policy|terms of|return policy|shipping policy)\b/i.test(t)) return "policy/footer label, not a service";
   }
   return null;
 }
-function extractServices(pages) {
+var PRODUCT_PAGE_RE = /\b(products?|collections?|shop|services?|specialit\w*|offerings?|menu|treatments?)\b/i;
+function jsonldProductNames(pages) {
+  const out = [];
+  const walk = (node, depth) => {
+    if (!node || depth > 8 || out.length > 40) return;
+    if (Array.isArray(node)) {
+      for (const v of node) walk(v, depth + 1);
+      return;
+    }
+    if (typeof node !== "object") return;
+    const types = [].concat(node["@type"] || []);
+    if (types.some((t) => /^(product|service)$/i.test(String(t))) && typeof node.name === "string") out.push(node.name);
+    for (const v of Object.values(node)) walk(v, depth + 1);
+  };
+  for (const page of pages) for (const item of page.jsonld || []) walk(item, 0);
+  return out;
+}
+function extractServices(pages, { max = 8, preferredOnly = false } = {}) {
   const found = [];
   const seen = /* @__PURE__ */ new Set();
   const push = (raw, heading = false, nav = false) => {
     const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
     const key = t.toLowerCase();
-    if (!t || seen.has(key)) return;
+    if (!t || seen.has(key) || found.length >= max) return;
     if (serviceJunkReason(t, heading)) return;
     if (nav && /^(city|well|county|municipal)\s+water$/i.test(t)) return;
-    if (nav && /^(compare|find your|learning|resources?|get started|book now)\b/i.test(t)) return;
+    if (nav && /^(compare|find|learning|resources?|get started|book now)\b/i.test(t)) return;
     if (nav && (t.split(/\s+/).length < 2 || /\b(help|support|returns?|shipping|email|call us|contact|login|sign in|account|cart)\b/i.test(t))) return;
     seen.add(key);
     found.push(t);
   };
+  const done = () => found.length >= max;
   for (const page of pages) {
     for (const item of page.jsonld || []) {
       const offers = item.makesOffer || item.hasOfferCatalog?.itemListElement || item.offers;
@@ -1476,16 +1544,30 @@ function extractServices(pages) {
         else if (o?.itemListElement) for (const e of o.itemListElement) push(e?.name || e?.item?.name || "");
       }
     }
-    if (found.length >= 12) return found.slice(0, 12);
+    if (done()) return found.slice(0, max);
   }
+  for (const n of jsonldProductNames(pages)) push(n);
+  if (done()) return found.slice(0, max);
   for (const page of pages) for (const s of page.embedded?.services || []) push(s);
-  if (found.length >= 12) return found.slice(0, 12);
-  for (const page of pages) for (const li of page.listItems || []) push(li);
-  if (found.length >= 12) return found.slice(0, 12);
-  for (const page of pages) for (const h of page.headings || []) push(h, true);
-  if (found.length >= 12) return found.slice(0, 12);
+  if (done()) return found.slice(0, max);
   for (const page of pages) for (const n of page.navItems || []) push(n, true, true);
-  return found.slice(0, 12);
+  if (done()) return found.slice(0, max);
+  for (const page of pages) for (const s of page.serviceLines || []) push(s);
+  if (done()) return found.slice(0, max);
+  for (const page of pages) {
+    if (!PRODUCT_PAGE_RE.test(page.url || "")) continue;
+    for (const li of page.listItems || []) push(li);
+    for (const h of page.headings || []) push(h, true);
+    if (done()) return found.slice(0, max);
+  }
+  if (preferredOnly) return found.slice(0, max);
+  for (const page of pages) for (const li of page.listItems || []) push(li);
+  if (done()) return found.slice(0, max);
+  for (const page of pages) for (const h of page.headings || []) push(h, true);
+  return found.slice(0, max);
+}
+function preferredServices(pages) {
+  return extractServices(pages, { preferredOnly: true });
 }
 function extractFaqs(pages) {
   const faqs = [];
@@ -1616,11 +1698,14 @@ var PAGE_SCORE_WORDS = [
   ["service", 5],
   ["contact", 5],
   ["faq", 5],
+  ["offering", 5],
+  ["specialit", 5],
   ["hour", 4],
   ["location", 4],
   ["menu", 3],
   ["book", 3],
   ["appointment", 3],
+  ["treatment", 3],
   ["team", 2],
   ["price", 2],
   ["areas", 2],
@@ -1776,6 +1861,38 @@ function fallbackFaqs(facts, pages) {
     push("What services do you offer?", `Our services include: ${facts.services.join("; ")}.`, pageFor(/service/i));
   if (facts.whatTheySell && facts.whatTheySell.length >= 60)
     push("What does your business do?", facts.whatTheySell, pages[0]?.url || "");
+  for (const page of pages) {
+    const flat = String(page.text || "").replace(/\s+/g, " ");
+    const ownerIdx = flat.search(/\bowners?\b/i);
+    if (ownerIdx < 0) continue;
+    const m = flat.slice(ownerIdx, ownerIdx + 500).match(/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?\s+and\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:are|is)\b/);
+    if (m) {
+      push("Who owns the business?", `The owners are ${m[1]}.`, page.url);
+      break;
+    }
+  }
+  {
+    let done = false;
+    for (const page of pages) {
+      const line = String(page.text || "").split("\n").find((l) => /\bbook[^.\n]*\bthrough\s+[A-Za-z]/i.test(l));
+      if (line) {
+        push("How can I book an appointment?", line.charAt(0).toUpperCase() + line.slice(1), page.url);
+        done = true;
+        break;
+      }
+    }
+    if (!done) {
+      for (const page of pages) {
+        const href = (page.links || []).find((h) => /(vagaro|square\.site|booking\.|schedule\.)/i.test(h));
+        if (href) {
+          const host = String(href).replace(/^https?:\/\//i, "").split(/[/:?]/)[0].replace(/^www\./i, "");
+          const provider = host.split(".")[0].replace(/\b\w/g, (c) => c.toUpperCase());
+          push("How can I book an appointment?", `Book online through ${provider}.`, page.url);
+          break;
+        }
+      }
+    }
+  }
   return faqs.slice(0, 15);
 }
 function fallbackDemoQuestions(facts) {
@@ -1943,12 +2060,17 @@ function groundKit(kit, crawl) {
   const p = kit.profile || (kit.profile = {});
   const contact = p.contact || (p.contact = {});
   const corpNorm = normalizeForGround(corpus);
+  const firstPage = (crawl.pages || [])[0] || {};
+  const crawlTagNorms = [
+    firstPage.metaDescription,
+    (firstPage.headings || []).find((h) => h.length >= 25)
+  ].filter(Boolean).map((s) => normalizeForGround(String(s).split(/(?<=[.!])\s+/)[0]));
   if (p.name && !corpNorm.includes(normalizeForGround(p.name))) {
     dropped.push(`profile.name "${p.name}" not found on site`);
     p.name = null;
   }
   if (Array.isArray(p.services)) {
-    const svcTagNorms = [normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || "")].filter(Boolean);
+    const svcTagNorms = [...new Set([normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || ""), ...crawlTagNorms].filter(Boolean))];
     p.services = p.services.filter((s) => {
       if (svcTagNorms.includes(normalizeForGround(String(s || "")))) {
         dropped.push(`service "${String(s).slice(0, 60)}" removed: repeats tagline`);
@@ -1961,6 +2083,16 @@ function groundKit(kit, crawl) {
       }
       return true;
     });
+    const haveSvc = new Set(p.services.map((s) => normalizeForGround(String(s))));
+    for (const s of preferredServices(crawl.pages || [])) {
+      if (p.services.length >= 8) break;
+      const n = normalizeForGround(s);
+      if (!haveSvc.has(n)) {
+        p.services.push(s);
+        haveSvc.add(n);
+      }
+    }
+    p.services = p.services.slice(0, 8);
   }
   if (contact.phone && !phoneInCorpus(contact.phone, corpusDigits)) {
     dropped.push(`profile.contact.phone "${contact.phone}" not found on site`);
@@ -1979,8 +2111,19 @@ function groundKit(kit, crawl) {
     dropped.push(`profile.location.region "${loc.region}" not found on site`);
     loc.region = null;
   }
-  const tagNorms = [normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || "")].filter(Boolean);
+  const tagNorms = [...new Set([normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || ""), ...crawlTagNorms].filter(Boolean))];
   const seenAnswers = /* @__PURE__ */ new Set();
+  const normUrlKey = (u) => {
+    try {
+      const x = new URL(String(u));
+      return `${x.hostname.toLowerCase().replace(/^www\./, "")}${x.pathname.replace(/\/+$/, "")}`;
+    } catch {
+      return String(u || "").toLowerCase().replace(/\/+$/, "");
+    }
+  };
+  const knownByNorm = new Map([...knownUrls].map((u) => [normUrlKey(u), u]));
+  const corpTokens = new Set(corpNorm.split(" ").filter(Boolean));
+  const pageNorms = (crawl.pages || []).map((pg) => normalizeForGround(`${pg.text || ""} ${pg.dataText || ""}`));
   kit.faqs = (kit.faqs || []).filter((f) => {
     if (!f?.q || !f?.a) return false;
     if (/^(from our website|from the website|according to (our|the) website|on our website)[:\s]/i.test(String(f.a).trim())) {
@@ -1996,11 +2139,32 @@ function groundKit(kit, crawl) {
       dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: duplicate answer`);
       return false;
     }
-    seenAnswers.add(aNorm);
-    if (f.sourceUrl && !knownUrls.has(f.sourceUrl)) {
-      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: source URL not crawled`);
-      return false;
+    if (f.sourceUrl) {
+      const canonical = knownUrls.has(f.sourceUrl) ? f.sourceUrl : knownByNorm.get(normUrlKey(f.sourceUrl));
+      if (canonical) {
+        f.sourceUrl = canonical;
+      } else {
+        const contentWords = aNorm.split(" ").filter((w) => w.length > 3);
+        const groundedCount = contentWords.filter((w) => corpTokens.has(w)).length;
+        if (contentWords.length >= 3 && groundedCount / contentWords.length >= 0.5) {
+          let best = -1;
+          let bestScore = -1;
+          (crawl.pages || []).forEach((pg, i) => {
+            const score = contentWords.filter((w) => pageNorms[i].includes(w)).length;
+            if (score > bestScore) {
+              bestScore = score;
+              best = i;
+            }
+          });
+          f.sourceUrl = best >= 0 ? crawl.pages[best].url : [...knownUrls][0] || f.sourceUrl;
+          dropped.push(`faq "${String(f.q).slice(0, 60)}" sourceUrl rewritten to crawled page`);
+        } else {
+          dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: source URL not crawled`);
+          return false;
+        }
+      }
     }
+    seenAnswers.add(aNorm);
     const phones = String(f.a).match(/(\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4})/g) || [];
     if (phones.some((ph) => !phoneInCorpus(ph, corpusDigits))) {
       dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: ungrounded phone`);
@@ -2017,7 +2181,7 @@ function groundKit(kit, crawl) {
     name: p.name || null,
     tagline: p.tagline || null,
     whatTheySell: p.whatTheySell || null,
-    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 12) : [],
+    services: Array.isArray(p.services) ? p.services.filter(Boolean).slice(0, 8) : [],
     hours: Array.isArray(p.hours) ? p.hours.filter(Boolean).slice(0, 8) : [],
     location: { city: loc.city || null, region: loc.region || null, country: loc.country || null },
     contact: { phone: contact.phone || null, email: contact.email || null, contactPage: contact.contactPage || null },
@@ -2119,6 +2283,21 @@ function assembleKit({ facts, crawl, llmRaw = null, llmError = null, model = nul
     if (!raw.faqs?.length) raw.faqs = fallbackFaqs(facts, crawl.pages);
     if (!raw.demoQuestions?.length) raw.demoQuestions = fallbackDemoQuestions(facts);
     const { kit: kit2 } = groundKit(raw, crawl);
+    if (!kit2.profile.services?.length && facts.services?.length) {
+      kit2.profile.services = [...facts.services].slice(0, 8);
+    }
+    if ((kit2.faqs || []).length < 4) {
+      const normQ = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9à-ÿ ]/g, " ").replace(/\s+/g, " ").trim();
+      const seenQ = new Set(kit2.faqs.map((f) => normQ(f.q)));
+      const seenA = new Set(kit2.faqs.map((f) => normQ(f.a)));
+      for (const f of fallbackFaqs(facts, crawl.pages)) {
+        if (kit2.faqs.length >= 6) break;
+        if (seenQ.has(normQ(f.q)) || seenA.has(normQ(f.a))) continue;
+        seenQ.add(normQ(f.q));
+        seenA.add(normQ(f.a));
+        kit2.faqs.push(f);
+      }
+    }
     kit2.grounding.llmUsed = true;
     kit2.grounding.model = model;
     return kit2;
@@ -2194,15 +2373,16 @@ async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
   const pageText = pages.map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---
 Title: ${p.title}
 Headings: ${(p.headings || []).join("; ")}
-${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 1200)}
-` : ""}${(p.text || "").slice(0, 4e3)}`).join("\n\n").slice(0, 18e3);
+${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 600)}
+` : ""}${(p.text || "").slice(0, 2600)}`).join("\n\n").slice(0, 12e3);
   const system = `You build an "AI employee kit" for a small business from ONLY the website text provided.
 Rules:
 - NEVER invent facts. If something (address, hours, prices, phone) is not in the text, use null / omit it. Guessing is a failure.
 - Business name: use the name exactly as it appears in the text. Never expand, guess, or reconstruct a name from the domain/URL. If no name appears in the text, profile.name must be null.
 - POLICIES: never state a business policy that is not explicitly in the text \u2014 nothing about booking or appointments ("we don't book appointments", "walk-ins only", "by appointment only"), cancellations, refunds, or payment methods. When in doubt, the script should offer to take a booking request or a message for the team instead.
 - Location is city/region level only: never include a street address.
-- FAQs: produce 10-15 question/answer pairs, each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 10, produce fewer \u2014 never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
+- profile.services: at most 8 real product/service names, preferring product pages, nav-menu product categories, and any structured Product/Service data in the text. Never use headings phrased as sentences or questions, about/story headings, support/help/guide/manual or installation-guide titles, or spec-table rows.
+- FAQs: produce 6-10 concise question/answer pairs (1-2 sentence answers), each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 6, produce fewer \u2014 never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
 - Never leave template placeholders (like [Name], {name}, or <agent>) anywhere in the output.
 - voiceAgent.systemPrompt: a prompt for a phone voice agent for this business, in the business's tone, including a greeting. The server appends mandatory call-handling rules, so focus on identity, offers, and tone.
 - chatWidget.systemPrompt: same idea for a website chat widget.
@@ -2220,7 +2400,7 @@ ${pageText}`;
       { role: "system", content: system },
       { role: "user", content: user }
     ],
-    maxTokens: 3200,
+    maxTokens: 2400,
     fetchImpl
   });
   const kit = parseJsonObject(content);
