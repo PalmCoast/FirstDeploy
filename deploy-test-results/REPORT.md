@@ -635,3 +635,32 @@ Preview: https://6b1a0003709ed63a6e2fad76--first-deploy-ai.netlify.app/
   test card 4242…; expect kit paid=true, PostHog `paid`, delivery email.
   PR #38 was merged by Daniel at 01:17Z (round 9); round 10 ships as PR
   #39 from the same branch. Agent did not merge.
+
+### Round 11 — Daniel's branding for PR #39 (2026-12-10)
+- Landing hero is now "Always open. Even when you're closed." with the
+  exact subhead "Put in your website and get an assistant that answers
+  your customers' questions, day or night." Paste box sits directly
+  under it; input label is "Your website address". Visible copy across
+  the landing was rewritten in plain everyday words (no "URL" in
+  headline copy, "small piece of code" instead of embed-snippet jargon,
+  "Questions it can answer" instead of FAQs), aimed at small business
+  owners. All price/plan facts unchanged.
+- New logo recreated as clean SVG: navy (#0B1F4D) rounded browser window
+  with three top-bar dots, bottom-left chat-bubble tail, lime (#8BE11F)
+  bolt; wordmark "Deploy in" navy / "2" lime / "Minutes" electric blue
+  (#1F6BFF) on line two. Assets: site/deploy/logo.svg (header lockup,
+  displayed at 52px), site/deploy/favicon.svg (icon-only; used as the
+  landing page favicon — the site-wide favicon on other pages was left
+  untouched). Landing theme switched to white to sit the logo on white
+  as briefed; no orange or rust anywhere. The success page was not
+  restyled in this round.
+- og-deploy.png regenerated at 1200x630 (white, logo lockup, new
+  headline, subhead, firstdeploy.ai/deploy). og:title and twitter:title
+  are now "Always open. Even when you're closed. | Deploy in 2 Minutes".
+- Tests: 91/91, including the forbidden-wording assertions (no
+  guarantee/money-back/free-trial wording, no competitor names, no
+  hardcoded Stripe links) plus new headline/title/logo/no-URL-jargon
+  assertions. Screenshots: landing hero/preview/plans + success at 1440
+  and 390 — all pass, zero horizontal overflow at 390.
+  No env vars changed (separate test-key process noted by Daniel).
+  Not merged.

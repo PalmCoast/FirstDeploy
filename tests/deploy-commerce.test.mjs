@@ -415,6 +415,16 @@ test("round-10 landing page: plans, buy_click, OG card, polling, no forbidden wo
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /\/api\/deploy\/checkout/);
   assert.match(html, /Palm Coast, FL/);
+  // Daniel's picked branding (round 11): headline, subhead, titles, logo.
+  assert.match(html, /<h1>Always open\. Even when you're closed\.<\/h1>/);
+  assert.match(html, /Put in your website and get an assistant that answers your customers' questions, day or night\./);
+  assert.match(html, /property="og:title" content="Always open\. Even when you're closed\. \| Deploy in 2 Minutes"/);
+  assert.match(html, /name="twitter:title" content="Always open\. Even when you're closed\. \| Deploy in 2 Minutes"/);
+  assert.match(html, /for="business-url">Your website address</);
+  assert.match(html, /src="\/deploy\/logo\.svg"/);
+  assert.match(html, /rel="icon" href="\/deploy\/favicon\.svg"/);
+  assert.equal(html.includes("Paste your URL"), false, "no URL jargon in headline copy");
+  assert.equal(/<h1>[^<]*URL/.test(html), false, "no URL jargon in the H1");
   const lower = html.toLowerCase();
   assert.equal(lower.includes("guarantee"), false, "no guarantee wording");
   assert.equal(lower.includes("money-back"), false, "no money-back wording");
