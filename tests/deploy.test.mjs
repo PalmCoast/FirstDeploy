@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 4);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v4$/);
-  const readableV2 = { id: "dk_1", version: 4, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 5);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v5$/);
+  const readableV2 = { id: "dk_1", version: 5, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 4 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 5 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -717,7 +717,7 @@ test("round-4 assembleKit: LLM kit with emptied services/FAQs backfilled from gr
 
 // ---------- round-5 fixes ----------
 
-import { NEUTRAL_BOOKING_LINE, dedupeOverlappingServices, detectBookingMethod, extractFaqs, normalizeOddCasing } from "../functions-src/deploy/shared.mjs";
+import { NEUTRAL_BOOKING_LINE, dedupeOverlappingServices, detectBookingMethod, extractFaqs, finalizeKit, normalizeOddCasing } from "../functions-src/deploy/shared.mjs";
 
 const EXACT_BOOKING_SENTENCE = "We don't take bookings over the phone, but I can take your request and pass it to the team.";
 
@@ -809,17 +809,18 @@ test("round-5 menu notes: dietary/modifier strings rejected as services; real me
 });
 
 test("round-5 casing: odd site casing normalized, normal casing/acronyms preserved", () => {
-  assert.equal(normalizeOddCasing("meN's haircut & STYLE $30+"), "Men's haircut & style $30+");
-  assert.equal(normalizeOddCasing("PARTIAL Highlights $150+"), "Partial Highlights $150+");
-  assert.equal(normalizeOddCasing("FULL HIGHLIGHTS $190+"), "Full highlights $190+");
+  assert.equal(normalizeOddCasing("meN's haircut & STYLE $30+"), "Men's haircut & STYLE $30+");
+  assert.equal(normalizeOddCasing("PARTIAL Highlights $150+"), "PARTIAL Highlights $150+");
+  assert.equal(normalizeOddCasing("FULL HIGHLIGHTS $190+"), "FULL HIGHLIGHTS $190+");
   assert.equal(normalizeOddCasing("Women's haircut & style $65+"), "Women's haircut & style $65+");
   assert.equal(normalizeOddCasing("Palm Coast, FL — UV Purification"), "Palm Coast, FL — UV Purification");
 });
 
 test("round-5 dedupe: price variants overlapping a generic service dropped; distinct kept", () => {
   const out = dedupeOverlappingServices(["Hair cuts and styles", "Women's haircut & style $65+", "Men's haircut & style $30+", "PARTIAL Highlights $150+", "Smoothing treatments"]);
-  assert.ok(out.includes("Hair cuts and styles"), out.join("; "));
-  assert.ok(!out.some((s) => /haircut/i.test(s)), out.join("; "));
+  assert.ok(!out.includes("Hair cuts and styles"), out.join("; "));
+  assert.ok(out.some((s) => /Women's haircut/.test(s)), out.join("; "));
+  assert.ok(out.some((s) => /Men's haircut/.test(s)), out.join("; "));
   assert.ok(out.some((s) => /Highlights/.test(s)), out.join("; "));
 });
 
@@ -868,7 +869,8 @@ test("round-5 Small Town: name from copyright line; non-question FAQ dropped; en
   const { kit: g } = groundKit(llmKit, makeCrawl(pages));
   assert.equal(g.faqs.length, 1, JSON.stringify(g.faqs.map((f) => f.q)));
   assert.ok(!g.profile.services.some((s) => /meN/.test(s)), g.profile.services.join("; "));
-  assert.ok(g.profile.services.includes("Hair cuts and styles"), g.profile.services.join("; "));
+  assert.ok(!g.profile.services.includes("Hair cuts and styles"), g.profile.services.join("; "));
+  assert.ok(g.profile.services.some((s) => /Men's haircut/.test(s)), g.profile.services.join("; "));
 });
 
 test("round-5 question filter: noun-phrase FAQs kept, CTA lines dropped", () => {
@@ -880,4 +882,55 @@ test("round-5 question filter: noun-phrase FAQs kept, CTA lines dropped", () => 
   const qs = extractFaqs([page]).map((f) => f.q);
   assert.ok(qs.includes("Low water pressure?"), qs.join("; "));
   assert.ok(!qs.some((q) => /still stuck|not sure/i.test(q)), qs.join("; "));
+});
+
+test("round-6 casing: REN Water preserved everywhere; wrong-cased LLM name re-cased to site casing", () => {
+  const pages = [extractPage(REN_HTML, "https://renwater.com/")];
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: "Ren Water", services: ["Whole House Water Filtration"], hours: [], tone: [], location: { city: null, region: null, country: null }, contact: { phone: null, email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "You answer calls for Ren Water. REN Water sells filtration.", greeting: "Hello, this is Ren Water — how can I help?", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Chat assistant for REN Water." },
+    faqs: [],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  assert.equal(g.profile.name, "REN Water");
+  assert.match(g.voiceAgent.greeting, /REN Water/);
+  assert.ok(!/\bren Water\b/.test(g.voiceAgent.greeting), g.voiceAgent.greeting);
+  assert.ok(g.voiceAgent.systemPrompt.includes("REN Water"), g.voiceAgent.systemPrompt.slice(0, 200));
+  assert.ok(!/Ren Water|ren Water/.test(g.voiceAgent.systemPrompt), g.voiceAgent.systemPrompt.slice(0, 300));
+  assert.ok(g.chatWidget.systemPrompt.includes("REN Water"));
+  assert.equal(normalizeOddCasing("REN Water"), "REN Water");
+});
+
+test("round-6 casing: protected tokens, 3+ caps runs, letters never substituted (FOILYAGE)", () => {
+  assert.equal(normalizeOddCasing("BALAYAGE/FOILYAGE"), "BALAYAGE/FOILYAGE");
+  assert.ok(normalizeOddCasing("BALAYAGE/FOILYAGE SPECIAL COLOR SERVICE").toLowerCase().includes("balayage/foilyage"));
+  assert.ok(!/foliage/i.test(normalizeOddCasing("BALAYAGE/FOILYAGE SPECIAL COLOR SERVICE")));
+  assert.equal(normalizeOddCasing("FULL HIGHLIGHTS AND COLOR"), "Full highlights and color");
+  const prot = new Set(["REN"]);
+  assert.equal(normalizeOddCasing("REN WATER FILTRATION SYSTEMS", prot), "REN water filtration systems");
+  assert.equal(normalizeOddCasing("profile.whatTheySell is unknown"), "profile.whatTheySell is unknown");
+});
+
+test("round-6 casing: grounding log field paths never altered by finalize casing walk", () => {
+  const crawl = fixtureCrawl();
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const kit = buildFallbackKit({ facts, crawl });
+  kit.grounding.dropped = ["profile.whatTheySell removed: repeats tagline", "faq sourceUrl rewritten"];
+  finalizeKit(kit, crawl, {}, facts);
+  assert.ok(kit.grounding.dropped.includes("profile.whatTheySell removed: repeats tagline"), kit.grounding.dropped.join(" | "));
+  assert.ok(!kit.grounding.dropped.some((d) => /whattheysell/i.test(d) && !d.includes("whatTheySell")), kit.grounding.dropped.join(" | "));
+});
+
+test("round-6 STR dedupe: gendered specifics kept, generic umbrella dropped consistently", () => {
+  const out = dedupeOverlappingServices(["Hair cuts and styles", "Full Natural Hair color", "Women's haircut & style $65+", "Men's haircut & style $30+", "Smoothing treatments"]);
+  assert.ok(!out.includes("Hair cuts and styles"), out.join("; "));
+  assert.ok(out.includes("Women's haircut & style $65+"), out.join("; "));
+  assert.ok(out.includes("Men's haircut & style $30+"), out.join("; "));
+  assert.ok(out.includes("Full Natural Hair color"), out.join("; "));
+  // Without specifics, the generic umbrella survives.
+  const out2 = dedupeOverlappingServices(["Hair cuts and styles", "Smoothing treatments"]);
+  assert.deepEqual(out2, ["Hair cuts and styles", "Smoothing treatments"]);
 });

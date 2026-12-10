@@ -348,3 +348,51 @@ tests). Live deterministic rerun: REN bookingRequest is the neutral line and
 no invented claim appears anywhere in the kit; La Piazza warning present with
 clean services; Small Town name/services/FAQs/casing all correct; Discount
 Tire still `site_unreadable`; mobile re-verified at 390px.
+
+## Round 6 fixes (owner live test of 0a849ef on preview, grok-4.3)
+
+Passing already: v4 cache, DT 422, REN neutral booking, negation grep clean,
+REN services, La Piazza services + owner-review warning, STR name/FAQs, 390px.
+Regressions fixed:
+
+1. **Casing normalizer brand safety**: round-5 normalization lowercased
+   all-caps tokens, turning "REN Water" into "Ren Water"/"ren Water" across
+   profile, greeting, prompts, and page title, and mangled camelCase log
+   paths ("profile.whatTheySell" → "profile.Whattheysell" variants in drops).
+   Rewritten rules: only (a) lowercase-then-single-capital broken tokens
+   ("meN's" → "Men's") and (b) runs of 3+ consecutive ALL-CAPS words are
+   touched, and only case is ever changed — letters are never substituted
+   ("BALAYAGE/FOILYAGE" can no longer become "Balayage/Foliage"; the
+   substitution seen live was the LLM's, and our normalizer is case-only by
+   construction). Tokens appearing in that exact casing in the site's
+   title/OG/logo fields, or 2+ times anywhere in the crawl, are protected —
+   "REN" qualifies on both counts. The grounding-log subtree and
+   `profile.name` are never walked. Additionally the business name is
+   re-cased to the site's own casing (`siteCasedName`) and every
+   case-insensitive mention of it in the kit is rewritten to that casing, so
+   LLM outputs like "Ren Water" in prompts/greetings are corrected while the
+   site's "REN Water" is preserved everywhere (14 exact mentions in the live
+   deterministic kit, zero bad-casing variants; unit-tested incl. chat prompt
+   and greeting).
+2. **STR overlapping services**: dedupe policy flipped to specifics-win,
+   consistently: when gendered/priced variants exist ("Women's haircut &
+   style $65+", "Men's haircut & style $30+"), the generic umbrella ("Hair
+   cuts and styles", stem-subset of a specific) is dropped; without specifics
+   the generic survives. Live deterministic STR list now: Full Natural Hair
+   color, Smoothing treatments, Hair extensions, Women's/Men's haircut & style
+   (priced), PARTIAL Highlights $150+, FULL HIGHLIGHTS $190+.
+3. **LLM latency (STR 30s vs 17s)**: round-5 prompt delta was one ~110-token
+   booking-rule bullet; crawl size for STR is unchanged budgets-wise (its
+   whole page text is ~4.9k chars, well under caps; the /specialities page
+   was already crawled in round 4). The swing is output-side variance on the
+   reasoning model. Trimmed anyway: page budget 12k → 9k chars (per-page
+   2600 → 2000, embedded data 600 → 400; REN prompt drops 12,000 → 9,000
+   chars measured), FAQ ask 6–10 → 5–8, `max_tokens` 2400 → 2000. No local
+   LLM key to re-time; preview `timings` will confirm. If STR stays >20s, the
+   remaining lever is a non-reasoning `XAI_MODEL`.
+
+`ENGINE_VERSION` bumped 4 → 5 (cache keys `…/v5`). Tests 53/53 (4 new round-6
+tests; two round-5 casing/dedupe assertions updated to the new specified
+behavior). Live rerun: REN name/casing clean, STR specifics kept, La Piazza
+warning now cites the exact homepage-vs-about contradiction, Discount Tire
+still `site_unreadable`, mobile re-verified at 390px.

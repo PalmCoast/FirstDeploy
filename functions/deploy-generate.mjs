@@ -787,7 +787,7 @@ var getStore = (input, options) => {
 // functions-src/deploy/shared.mjs
 import { lookup } from "node:dns/promises";
 import { createHash } from "node:crypto";
-var ENGINE_VERSION = 4;
+var ENGINE_VERSION = 5;
 var BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 var CAPS = {
   maxPages: 6,
@@ -1525,8 +1525,9 @@ function jsonldProductNames(pages) {
 function extractServices(pages, { max = 8, preferredOnly = false } = {}) {
   const found = [];
   const seen = /* @__PURE__ */ new Set();
+  const casingProtected = protectedCasingTokens(pages);
   const push = (raw, heading = false, nav = false) => {
-    const t = normalizeOddCasing(cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim());
+    const t = normalizeOddCasing(cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim(), casingProtected);
     const key = t.toLowerCase();
     if (!t || seen.has(key) || found.length >= max) return;
     if (serviceJunkReason(t, heading)) return;
@@ -1576,11 +1577,17 @@ var serviceStemSet = (s) => new Set(
   normalizeForGround(s).split(" ").filter(Boolean).flatMap((w) => w === "haircut" || w === "haircuts" ? ["hair", "cut"] : [w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w])
 );
 function dedupeOverlappingServices(list) {
-  const genericSets = (list || []).filter((s) => !/\$\d/.test(String(s))).map(serviceStemSet);
-  return (list || []).filter((s) => {
+  const items = list || [];
+  const sets = items.map(serviceStemSet);
+  const isSpecific = items.map((s) => /\b(women|men|ladies|gentlemen|gents)\b/i.test(normalizeForGround(s)) || /\$\d/.test(String(s)));
+  const subsetOf = (a, b) => a.size >= 2 && a.size < b.size && [...a].every((tok) => b.has(tok));
+  const afterUmbrella = items.filter((s, i) => !sets.some((other, j) => j !== i && isSpecific[j] && subsetOf(sets[i], other)));
+  const survivingSets = afterUmbrella.filter((s) => !/\$\d/.test(String(s))).map(serviceStemSet);
+  return afterUmbrella.filter((s, i) => {
     if (!/\$\d/.test(String(s))) return true;
     const set = serviceStemSet(s);
-    return !genericSets.some((gs) => gs.size >= 2 && [...gs].every((tok) => set.has(tok)));
+    if (afterUmbrella.includes(s) && items.some((o, j) => /\b(women|men|ladies|gentlemen|gents)\b/i.test(normalizeForGround(o)) && subsetOf(serviceStemSet(o), set))) return true;
+    return !survivingSets.some((gs) => gs.size >= 2 && [...gs].every((tok) => set.has(tok)));
   });
 }
 var QUESTION_START_RE = /^(what|where|when|who|whom|why|how|do|does|did|are|is|can|could|will|would|should|have|has|may)\b/i;
@@ -2077,46 +2084,116 @@ function stripPlaceholdersFromKit(kit, dropped = null) {
   walk(kit, "");
 }
 var CASING_ACRONYMS = /* @__PURE__ */ new Set(["FL", "GA", "AL", "US", "USA", "LLC", "FAQ", "PDF", "DIY", "TV", "GPS", "CEO", "AM", "PM"]);
-function normalizeOddCasing(text) {
-  if (typeof text !== "string") return text;
-  return text.replace(/[A-Za-z][A-Za-z']*/g, (w, offset, full) => {
-    let sentenceStart = true;
-    for (let i = offset - 1; i >= 0; i--) {
-      const c = full[i];
-      if (c === " " || c === "	" || c === '"' || c === "'" || c === "(") continue;
-      sentenceStart = c === "." || c === "!" || c === "?" || c === "\n";
-      break;
+function protectedCasingTokens(pages, corpusText = "") {
+  const set = /* @__PURE__ */ new Set();
+  for (const p of pages || []) {
+    for (const s of [p.title, p.ogSiteName, p.ogTitle]) {
+      for (const w of String(s || "").match(/[A-Za-z][A-Za-z']*/g) || []) set.add(w);
     }
-    const letters = w.replace(/[^A-Za-z]/g, "");
-    const isAllCaps = letters.length >= 3 && letters === letters.toUpperCase() && !CASING_ACRONYMS.has(w.toUpperCase());
-    const mixedLate = /^[a-z]+[A-Z][A-Za-z']*$/.test(w);
-    if (!isAllCaps && !mixedLate) return w;
-    const lower = w.toLowerCase();
-    return sentenceStart ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
-  });
+  }
+  const src = corpusText || (pages || []).map((p) => `${p.text || ""}
+${p.dataText || ""}`).join("\n");
+  const counts = /* @__PURE__ */ new Map();
+  for (const w of src.match(/[A-Za-z][A-Za-z']*/g) || []) counts.set(w, (counts.get(w) || 0) + 1);
+  for (const [w, n] of counts) if (n >= 2) set.add(w);
+  return set;
 }
-function normalizeCasingFromKit(kit, dropped = null) {
+function normalizeOddCasing(text, protectedTokens = /* @__PURE__ */ new Set()) {
+  if (typeof text !== "string") return text;
+  const tokens = [...text.matchAll(/[A-Za-z][A-Za-z']*/g)].map((m) => ({ w: m[0], offset: m.index, end: m.index + m[0].length }));
+  const isCapsWord = (w) => {
+    const letters = w.replace(/[^A-Za-z]/g, "");
+    return letters.length >= 2 && letters === letters.toUpperCase() && !CASING_ACRONYMS.has(w.toUpperCase()) && !protectedTokens.has(w);
+  };
+  const inCapsRun = /* @__PURE__ */ new Set();
+  let run = [];
+  const flush = () => {
+    if (run.length >= 3) for (const t of run) inCapsRun.add(t.offset);
+    run = [];
+  };
+  for (const t of tokens) {
+    const gap = run.length ? text.slice(run[run.length - 1].end, t.offset) : "";
+    if (isCapsWord(t.w) && (!run.length || /^[\s\/&-]+$/.test(gap))) run.push(t);
+    else {
+      flush();
+      if (isCapsWord(t.w)) run.push(t);
+    }
+  }
+  flush();
+  const isBrokenMixed = (w) => {
+    if (protectedTokens.has(w)) return false;
+    const letters = w.replace(/[^A-Za-z]/g, "");
+    const uppers = letters.split("").filter((c) => c >= "A" && c <= "Z").length;
+    return uppers === 1 && /^[a-z]{2,}[A-Z](?:[a-z]+(?:'[a-z]+)?|'[a-z]+)?$/.test(w);
+  };
+  let out = "";
+  let last = 0;
+  for (const t of tokens) {
+    out += text.slice(last, t.offset);
+    let w = t.w;
+    if (!protectedTokens.has(w) && (inCapsRun.has(t.offset) || isBrokenMixed(w))) {
+      let sentenceStart = true;
+      for (let i = t.offset - 1; i >= 0; i--) {
+        const c = text[i];
+        if (c === " " || c === "	" || c === '"' || c === "'" || c === "(") continue;
+        sentenceStart = c === "." || c === "!" || c === "?" || c === "\n";
+        break;
+      }
+      const lower = w.toLowerCase();
+      w = sentenceStart ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
+    }
+    out += w;
+    last = t.end;
+  }
+  return out + text.slice(last);
+}
+function recaseNameInKit(kit, name) {
+  if (!name) return;
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  const re = new RegExp(`\\b${esc}\\b`, "gi");
   const walk = (obj, path) => {
-    if (!obj || typeof obj !== "object") return;
+    if (!obj || typeof obj !== "object" || path.startsWith("grounding")) return;
     for (const [k, v] of Object.entries(obj)) {
       if (PLACEHOLDER_SKIP_KEYS.has(k)) continue;
+      if (typeof v === "string") obj[k] = v.replace(re, name);
+      else if (Array.isArray(v)) v.forEach((item, i) => {
+        if (typeof item === "string") v[i] = item.replace(re, name);
+        else walk(item, `${path}.${k}[${i}]`);
+      });
+      else walk(v, path ? `${path}.${k}` : k);
+    }
+  };
+  walk(kit, "");
+}
+function siteCasedName(name, corpus) {
+  const esc = String(name || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  const m = String(corpus || "").match(new RegExp(esc, "i"));
+  return m ? m[0].replace(/\s+/g, " ").trim() : null;
+}
+function normalizeCasingFromKit(kit, dropped = null, protectedTokens = /* @__PURE__ */ new Set()) {
+  const walk = (obj, path) => {
+    if (!obj || typeof obj !== "object" || path.startsWith("grounding")) return;
+    for (const [k, v] of Object.entries(obj)) {
+      if (PLACEHOLDER_SKIP_KEYS.has(k)) continue;
+      if (path === "profile" && k === "name") continue;
+      const here = path ? `${path}.${k}` : k;
       if (typeof v === "string") {
-        const cleaned = normalizeOddCasing(v);
+        const cleaned = normalizeOddCasing(v, protectedTokens);
         if (cleaned !== v) {
-          if (dropped) dropped.push(`casing normalized in ${path ? path + "." : ""}${k}`);
+          if (dropped) dropped.push(`casing normalized in ${here}`);
           obj[k] = cleaned;
         }
       } else if (Array.isArray(v)) {
         v.forEach((item, i) => {
           if (typeof item === "string") {
-            const cleaned = normalizeOddCasing(item);
+            const cleaned = normalizeOddCasing(item, protectedTokens);
             if (cleaned !== item) {
-              if (dropped) dropped.push(`casing normalized in ${path ? path + "." : ""}${k}[${i}]`);
+              if (dropped) dropped.push(`casing normalized in ${here}[${i}]`);
               v[i] = cleaned;
             }
-          } else walk(item, `${path ? path + "." : ""}${k}[${i}]`);
+          } else walk(item, `${here}[${i}]`);
         });
-      } else walk(v, `${path ? path + "." : ""}${k}`);
+      } else walk(v, here);
     }
   };
   walk(kit, "");
@@ -2228,8 +2305,8 @@ function bookingWarnings(booking) {
 function groundKit(kit, crawl) {
   const dropped = [];
   stripPlaceholdersFromKit(kit, dropped);
-  normalizeCasingFromKit(kit, dropped);
   const corpus = crawl.corpusText || "";
+  normalizeCasingFromKit(kit, dropped, protectedCasingTokens(crawl.pages || [], corpus));
   const corpusDigits = digitsOnly(corpus);
   const corpusLower = corpus.toLowerCase();
   const knownUrls = /* @__PURE__ */ new Set([...crawl.crawlReport.map((r) => r.url), ...crawl.pages.map((p2) => p2.url)]);
@@ -2245,10 +2322,15 @@ function groundKit(kit, crawl) {
     firstPage.metaDescription,
     (firstPage.headings || []).find((h) => h.length >= 25)
   ].filter(Boolean).map((s) => normalizeForGround(String(s).split(/(?<=[.!])\s+/)[0]));
-  if (p.name && !corpNorm.includes(normalizeForGround(p.name))) {
-    dropped.push(`profile.name "${p.name}" not found on site`);
-    p.name = null;
+  if (p.name) {
+    const sited = siteCasedName(p.name, corpus);
+    if (sited) p.name = sited;
+    else if (!corpNorm.includes(normalizeForGround(p.name))) {
+      dropped.push(`profile.name "${p.name}" not found on site`);
+      p.name = null;
+    }
   }
+  if (p.name) recaseNameInKit(kit, p.name);
   if (Array.isArray(p.services)) {
     const svcTagNorms = [...new Set([normalizeForGround(p.tagline || ""), normalizeForGround(p.whatTheySell || ""), ...crawlTagNorms].filter(Boolean))];
     p.services = p.services.filter((s) => {
@@ -2384,6 +2466,10 @@ function groundKit(kit, crawl) {
   const rules = MANDATORY_VOICE_RULES(profileNorm, btext.promptLine);
   let greeting = scrubUngroundedPolicies(String(kit.voiceAgent?.greeting || "").trim(), "voiceAgent.greeting", corpNorm, dropped, scrubChunksNorm, scrubExact);
   const groundedGreeting = profileNorm.name ? `Thanks for calling ${profileNorm.name} \u2014 how can I help?` : "Thanks for calling \u2014 how can I help?";
+  if (profileNorm.name && greeting) {
+    const escName = profileNorm.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    greeting = greeting.replace(new RegExp(escName.replace(/\s+/g, "\\s+"), "gi"), profileNorm.name);
+  }
   if (profileNorm.name) {
     if (!normalizeForGround(greeting).includes(normalizeForGround(profileNorm.name))) {
       if (greeting) dropped.push(`voiceAgent.greeting replaced (name not grounded): "${greeting.slice(0, 60)}"`);
@@ -2422,7 +2508,9 @@ ${chatRules}`.trim(),
 }
 function finalizeKit(kit, crawl, timings, facts) {
   stripPlaceholdersFromKit(kit);
-  normalizeCasingFromKit(kit);
+  const casingProtected = protectedCasingTokens(crawl.pages || [], crawl.corpusText || "");
+  for (const w of String(kit.profile?.name || "").match(/[A-Za-z][A-Za-z']*/g) || []) casingProtected.add(w);
+  normalizeCasingFromKit(kit, null, casingProtected);
   if (!Array.isArray(kit.warnings)) kit.warnings = bookingWarnings(detectBookingMethod(crawl.pages || []));
   kit.version = ENGINE_VERSION;
   kit.createdAt = kit.createdAt || (/* @__PURE__ */ new Date()).toISOString();
@@ -2574,8 +2662,8 @@ async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
   const pageText = pages.map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---
 Title: ${p.title}
 Headings: ${(p.headings || []).join("; ")}
-${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 600)}
-` : ""}${(p.text || "").slice(0, 2600)}`).join("\n\n").slice(0, 12e3);
+${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 400)}
+` : ""}${(p.text || "").slice(0, 2e3)}`).join("\n\n").slice(0, 9e3);
   const system = `You build an "AI employee kit" for a small business from ONLY the website text provided.
 Rules:
 - NEVER invent facts. If something (address, hours, prices, phone) is not in the text, use null / omit it. Guessing is a failure.
@@ -2584,7 +2672,7 @@ Rules:
 - BOOKING RULE: never write any booking/appointment/reservation method or rule yourself, and set callHandlingRules.bookingRequest to an empty string. The server builds that rule deterministically from the site text (an explicit booking method if the site states one, otherwise a fixed neutral line) and removes any negative booking claim that is not on the site.
 - Location is city/region level only: never include a street address.
 - profile.services: at most 8 real product/service names, preferring product pages, nav-menu product categories, and any structured Product/Service data in the text. Never use headings phrased as sentences or questions, about/story headings, support/help/guide/manual or installation-guide titles, or spec-table rows.
-- FAQs: produce 6-10 concise question/answer pairs (1-2 sentence answers), each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 6, produce fewer \u2014 never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
+- FAQs: produce 5-8 concise question/answer pairs (1-2 sentence answers), each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 5, produce fewer \u2014 never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
 - Never leave template placeholders (like [Name], {name}, or <agent>) anywhere in the output.
 - voiceAgent.systemPrompt: a prompt for a phone voice agent for this business, in the business's tone, including a greeting. The server appends mandatory call-handling rules, so focus on identity, offers, and tone.
 - chatWidget.systemPrompt: same idea for a website chat widget.
@@ -2602,7 +2690,7 @@ ${pageText}`;
       { role: "system", content: system },
       { role: "user", content: user }
     ],
-    maxTokens: 2400,
+    maxTokens: 2e3,
     fetchImpl
   });
   const kit = parseJsonObject(content);

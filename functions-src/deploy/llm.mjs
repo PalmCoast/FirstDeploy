@@ -83,9 +83,9 @@ const KIT_SCHEMA_HINT = `Return ONLY a JSON object with this shape:
 export async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
   if (!cfg?.apiKey) throw new Error("XAI_API_KEY not set");
   const pageText = pages
-    .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 600)}\n` : ""}${(p.text || "").slice(0, 2600)}`)
+    .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 400)}\n` : ""}${(p.text || "").slice(0, 2000)}`)
     .join("\n\n")
-    .slice(0, 12_000);
+    .slice(0, 9_000);
   const system = `You build an "AI employee kit" for a small business from ONLY the website text provided.
 Rules:
 - NEVER invent facts. If something (address, hours, prices, phone) is not in the text, use null / omit it. Guessing is a failure.
@@ -94,7 +94,7 @@ Rules:
 - BOOKING RULE: never write any booking/appointment/reservation method or rule yourself, and set callHandlingRules.bookingRequest to an empty string. The server builds that rule deterministically from the site text (an explicit booking method if the site states one, otherwise a fixed neutral line) and removes any negative booking claim that is not on the site.
 - Location is city/region level only: never include a street address.
 - profile.services: at most 8 real product/service names, preferring product pages, nav-menu product categories, and any structured Product/Service data in the text. Never use headings phrased as sentences or questions, about/story headings, support/help/guide/manual or installation-guide titles, or spec-table rows.
-- FAQs: produce 6-10 concise question/answer pairs (1-2 sentence answers), each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 6, produce fewer — never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
+- FAQs: produce 5-8 concise question/answer pairs (1-2 sentence answers), each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 5, produce fewer — never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
 - Never leave template placeholders (like [Name], {name}, or <agent>) anywhere in the output.
 - voiceAgent.systemPrompt: a prompt for a phone voice agent for this business, in the business's tone, including a greeting. The server appends mandatory call-handling rules, so focus on identity, offers, and tone.
 - chatWidget.systemPrompt: same idea for a website chat widget.
@@ -112,7 +112,7 @@ ${pageText}`;
       { role: "system", content: system },
       { role: "user", content: user },
     ],
-    maxTokens: 2400,
+    maxTokens: 2000,
     fetchImpl,
   });
   const kit = parseJsonObject(content);

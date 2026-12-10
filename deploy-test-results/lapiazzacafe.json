@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "createdAt": "2026-12-10T00:44:41.450Z",
+  "version": 5,
+  "createdAt": "2026-12-10T00:50:46.029Z",
   "source": {
     "url": "https://www.lapiazzacafe.com/",
     "finalUrl": "https://www.lapiazzacafe.com/",
@@ -12,9 +12,9 @@
         "truncated": false
       },
       {
-        "url": "https://www.lapiazzacafe.com/about",
+        "url": "https://www.lapiazzacafe.com/contact",
         "status": 200,
-        "bytes": 71444,
+        "bytes": 78469,
         "truncated": false,
         "skipped": null
       },
@@ -26,9 +26,9 @@
         "skipped": null
       },
       {
-        "url": "https://www.lapiazzacafe.com/new-menu",
+        "url": "https://www.lapiazzacafe.com/about",
         "status": 200,
-        "bytes": 78649,
+        "bytes": 71444,
         "truncated": false,
         "skipped": null
       },
@@ -40,9 +40,9 @@
         "skipped": null
       },
       {
-        "url": "https://www.lapiazzacafe.com/contact",
+        "url": "https://www.lapiazzacafe.com/new-menu",
         "status": 200,
-        "bytes": 78469,
+        "bytes": 78649,
         "truncated": false,
         "skipped": null
       }
@@ -140,13 +140,13 @@
     "dropped": []
   },
   "timings": {
-    "robotsMs": 57,
-    "crawlMs": 163,
-    "extractMs": 4,
+    "robotsMs": 68,
+    "crawlMs": 226,
+    "extractMs": 6,
     "llmMs": 0,
     "pagesFetched": 6,
     "bytesFetched": 416786,
-    "totalMs": 168
+    "totalMs": 233
   },
   "id": "dk_lapiazzacafe",
   "testUrl": "https://www.lapiazzacafe.com"
