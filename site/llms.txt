@@ -50,6 +50,7 @@
 
 ## Deploy in 2 Minutes (website chat assistant)
 - Deploy in 2 Minutes: a chat assistant for a small business website, built from the business's own site and live in about 2 minutes. It answers customers' questions day or night and takes a message when it isn't sure. Keep It is $49 one-time setup plus $29/mo. Agency is $199/mo for up to 10 client sites. https://firstdeploy.ai/deploy/
+- After-hours pages by industry and city, plus fictional example assistants: https://firstdeploy.ai/ai-receptionist/
 
 ## Pages
 - [First Deploy](https://firstdeploy.ai/): a free 30-minute Architecture & Spend Triage, then the $2,500 Agent Audit & Stabilization Sprint (5 business days), then the $3,500/mo Fractional AI Ops retainer.
