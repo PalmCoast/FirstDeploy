@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deploy engine test (internal) | First Deploy</title>
+<meta name="theme-color" content="#061A2E">
+<style>
+:root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
+main{max-width:860px;margin:0 auto;padding:2.5rem 1rem 4rem}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:1.7rem;margin:.6rem 0 .4rem}
+p{color:var(--mute);line-height:1.6}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.25rem;margin:1.25rem 0}
+.card h2{font-size:1.05rem;color:var(--neon);margin:.2rem 0 .8rem}
+label{display:block;font-weight:600;margin-bottom:.4rem}
+input[type=url]{width:100%;font:inherit;background:var(--void);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem}
+button{font:inherit;font-weight:700;background:var(--neon);color:var(--void);border:0;border-radius:10px;padding:.7rem 1.3rem;cursor:pointer;margin-top:.9rem}
+button:disabled{opacity:.55;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{color:#fda4af}
+.meta{color:var(--mute);font-size:.92rem;line-height:1.65}
+a{color:var(--neon)}
+.timings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
+.timings div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem}
+.timings b{display:block;font-size:1.15rem}
+.timings span{color:var(--mute);font-size:.8rem}
+pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.78rem;max-height:300px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">Internal test — phase 1</span>
+<h1>Deploy in 2 Minutes engine test</h1>
+<p>Paste a business website. The engine crawls the homepage plus a few same-domain pages (respecting robots.txt), extracts only facts found on the site, generates the agent kit, and returns a working chat preview. Unlisted and noindexed; added for internal testing ahead of the public page (phase 2).</p>
+
+<form id="deploy-form" class="card" novalidate>
+<label for="business-url">Business website URL</label>
+<input id="business-url" name="url" type="url" required autocomplete="off" placeholder="https://yourbusiness.com" maxlength="500">
+<div class="hp" aria-hidden="true"><label for="company_website">Leave blank</label><input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
+<button id="run-btn" type="submit">Generate agent kit</button>
+<p id="status" class="meta" role="status"></p>
+<p id="error" class="err" role="alert"></p>
+</form>
+
+<section id="result" class="card" hidden>
+<h2 id="result-title">Kit</h2>
+<div class="timings" id="timings"></div>
+<p class="meta" id="result-meta"></p>
+<p><a id="preview-link" href="#" target="_blank" rel="noopener">Open the chat preview</a> · <a id="kit-link" href="#" target="_blank" rel="noopener">Kit JSON</a></p>
+<details><summary class="meta">Kit JSON</summary><pre id="kit-json"></pre></details>
+</section>
+</main>
+
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+<script>
+(function () {
+  var form = document.getElementById("deploy-form");
+  var statusEl = document.getElementById("status");
+  var errorEl = document.getElementById("error");
+  var result = document.getElementById("result");
+  var btn = document.getElementById("run-btn");
+  function fmt(ms) { return ms == null ? "—" : ms >= 1000 ? (ms / 1000).toFixed(1) + "s" : Math.round(ms) + "ms"; }
+  function fire(props) { try { if (window.posthog && posthog.capture) posthog.capture("deploy_test_run", props); } catch (e) {} }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    errorEl.textContent = "";
+    result.hidden = true;
+    var url = document.getElementById("business-url").value.trim();
+    var honey = document.getElementById("company_website").value;
+    if (!url) { errorEl.textContent = "Paste a business website URL first."; return; }
+    btn.disabled = true;
+    statusEl.textContent = "Crawling politely (robots.txt respected), extracting facts, generating the kit… this can take up to a minute on slow sites.";
+    var headers = { "content-type": "application/json" };
+    var tok = sessionStorage.getItem("fd_deploy_token");
+    if (tok) headers["x-deploy-token"] = tok;
+    fire({ phase: "attempt" });
+    function showError(data) {
+      btn.disabled = false;
+      statusEl.textContent = "";
+      var msg = (data && data.error) || "Something went wrong. Try another site.";
+      if (data && data.needs && data.needs.length) msg += " " + data.needs.join(" ");
+      errorEl.textContent = msg;
+      fire({ phase: "error", code: (data && data.code) || "unknown" });
+    }
+    function renderResult(data) {
+      btn.disabled = false;
+      statusEl.textContent = "";
+      var kit = data.kit, tm = data.timings || kit.timings || {};
+      result.hidden = false;
+      document.getElementById("result-title").textContent = (kit.profile && kit.profile.name || "Business") + " — agent kit" + (data.cached ? " (cached)" : "");
+      document.getElementById("timings").innerHTML = [
+        ["Total", fmt(tm.totalMs)], ["Crawl", fmt(tm.crawlMs)], ["Extract", fmt(tm.extractMs)],
+        ["LLM", tm.llmMs ? fmt(tm.llmMs) : "skipped"], ["Pages", tm.pagesFetched], ["Bytes", tm.bytesFetched]
+      ].map(function (r) { return "<div><b>" + r[1] + "</b><span>" + r[0] + "</span></div>"; }).join("");
+      document.getElementById("result-meta").textContent =
+        "FAQs: " + (kit.faqs || []).length + " · Services: " + ((kit.profile || {}).services || []).length +
+        " · Unknowns (never guessed): " + ((kit.unknowns || []).join(", ") || "none") +
+        " · LLM used: " + (kit.grounding && kit.grounding.llmUsed ? "yes" : "no");
+      document.getElementById("preview-link").href = data.previewUrl;
+      document.getElementById("kit-link").href = "/api/deploy/kit/" + data.id;
+      document.getElementById("kit-json").textContent = JSON.stringify(kit, null, 2);
+      fire({ phase: "ok", total_ms: tm.totalMs, pages: tm.pagesFetched, llm_used: !!(kit.grounding && kit.grounding.llmUsed) });
+    }
+    // Async generation (round 9): poll /api/deploy/status/<jobId> until done.
+    function pollJob(jobId, startedAt) {
+      var tries = 0;
+      (function tick() {
+        fetch("/api/deploy/status/" + encodeURIComponent(jobId))
+          .then(function (res) { return res.json().catch(function () { return {}; }); })
+          .then(function (p) {
+            if (p.status === "done" && p.kit) { renderResult(p); return; }
+            if (p.status === "error") { showError(p); return; }
+            var secs = Math.round((Date.now() - startedAt) / 1000);
+            statusEl.textContent = (p.stage || "Building your assistant…") + " (" + secs + "s)";
+            if (++tries < 150) setTimeout(tick, 2000);
+            else showError({ error: "This is taking longer than usual. Please try again in a moment." });
+          })
+          .catch(function () {
+            if (++tries < 150) setTimeout(tick, 3000);
+            else showError({ error: "Couldn't check progress. Please try again." });
+          });
+      })();
+    }
+    var startedAt = Date.now();
+    fetch("/api/deploy/generate", {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({ url: url, company_website: honey })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
+    }).then(function (out) {
+      if (out.res.status === 401 && out.data.needsToken) {
+        btn.disabled = false;
+        statusEl.textContent = "";
+        var t = prompt("Internal test token (owner-set env var DEPLOY_TEST_TOKEN):");
+        if (t) { sessionStorage.setItem("fd_deploy_token", t); errorEl.textContent = "Token saved for this session — press Generate again."; }
+        return;
+      }
+      if (out.res.status === 202 && out.data.jobId) {
+        statusEl.textContent = (out.data.stage || "Reading your site…") + " (0s)";
+        pollJob(out.data.jobId, startedAt);
+        return;
+      }
+      if (!out.res.ok || !out.data.kit) { showError(out.data); return; }
+      renderResult(out.data);
+    }).catch(function () {
+      btn.disabled = false;
+      statusEl.textContent = "";
+      errorEl.textContent = "Network error. Try again.";
+    });
+  });
+})();
+</script>
+</body>
+</html>
