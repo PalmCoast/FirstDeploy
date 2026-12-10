@@ -894,7 +894,7 @@ async function rateLimit(store, scope, ip, limit, windowMs, now = Date.now()) {
 }
 
 // functions-src/deploy/llm.mjs
-var DEFAULT_XAI_MODEL = "grok-4.1-fast-non-reasoning";
+var DEFAULT_XAI_MODEL = "grok-4.3";
 var DEFAULT_XAI_BASE = "https://api.x.ai/v1";
 function xaiConfig(env = process.env) {
   return {
@@ -977,7 +977,10 @@ var deploy_chat_default = async (req, context) => {
       try {
         const reply2 = await answerWithLlm({ kit, message, history, cfg });
         return Response.json({ reply: reply2, mode: "llm", sources: [] }, { headers: JSON_H });
-      } catch {
+      } catch (e) {
+        console.error(
+          `deploy-chat: LLM REPLY FAILED model=${cfg.model} \u2014 falling back to grounded matcher. error=${String(e?.message || e).slice(0, 160)}`
+        );
       }
     }
     const { reply, sources } = answerChatDeterministic(kit, message);

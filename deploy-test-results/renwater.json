@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "createdAt": "2026-12-10T00:15:06.848Z",
+  "createdAt": "2026-12-10T00:26:20.520Z",
   "source": {
     "url": "https://renwater.com/",
     "finalUrl": "https://renwater.com/",
@@ -12,20 +12,6 @@
         "truncated": false
       },
       {
-        "url": "https://renwater.com/pages/contact-us",
-        "status": 200,
-        "bytes": 73596,
-        "truncated": false,
-        "skipped": null
-      },
-      {
-        "url": "https://renwater.com/pages/about-us",
-        "status": 200,
-        "bytes": 77126,
-        "truncated": false,
-        "skipped": null
-      },
-      {
         "url": "https://renwater.com/pages/manuals-faqs",
         "status": 200,
         "bytes": 108712,
@@ -33,16 +19,30 @@
         "skipped": null
       },
       {
-        "url": "https://renwater.com/pages/reviews",
+        "url": "https://renwater.com/pages/contact-us",
         "status": 200,
-        "bytes": 97407,
+        "bytes": 73593,
+        "truncated": false,
+        "skipped": null
+      },
+      {
+        "url": "https://renwater.com/pages/about-us",
+        "status": 200,
+        "bytes": 77129,
         "truncated": false,
         "skipped": null
       },
       {
         "url": "https://renwater.com/policies/terms-of-service",
         "status": 200,
-        "bytes": 116684,
+        "bytes": 116681,
+        "truncated": false,
+        "skipped": null
+      },
+      {
+        "url": "https://renwater.com/pages/reviews",
+        "status": 200,
+        "bytes": 97407,
         "truncated": false,
         "skipped": null
       }
@@ -54,18 +54,18 @@
     "tagline": "Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.",
     "whatTheySell": "Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.",
     "services": [
-      "The benefits of whole-home water treatment",
-      "Better-tasting water at every tap",
-      "Reduces targeted contaminants",
-      "Better showers and baths",
-      "Protects plumbing and appliances",
-      "Less bottled water",
-      "Treated water everywhere",
-      "Water you notice in every room",
-      "Big Water Protection. Small Space Solutions",
-      "Best-selling systems",
-      "What REN customers say",
-      "Lifetime warranty"
+      "Condos and townhouses",
+      "Utility closets and other limited-space spots",
+      "Whole House Water Filtration",
+      "Complete Combo Protection",
+      "Water Softeners & Conditioners",
+      "Compact Filtration Systems",
+      "UV Purification",
+      "Replacement Parts",
+      "Compare Systems",
+      "City Water",
+      "Well Water",
+      "Learning Center"
     ],
     "hours": [],
     "location": {
@@ -85,7 +85,7 @@
     ]
   },
   "voiceAgent": {
-    "systemPrompt": "You are the AI voice agent answering calls for REN Water.\nAbout the business: Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.\nBusiness name: REN Water\nWhat they sell / do: Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.\nServices (from their site): The benefits of whole-home water treatment; Better-tasting water at every tap; Reduces targeted contaminants; Better showers and baths; Protects plumbing and appliances; Less bottled water; Treated water everywhere; Water you notice in every room; Big Water Protection. Small Space Solutions; Best-selling systems; What REN customers say; Lifetime warranty\nLocation: Daytona Beach, FL\nPhone: (800) 240-5574\nEmail: sales@renwater.com\nContact page: https://renwater.com/pages/contact-us\nTone: warm, local, family-run, premium, straightforward. Sound like a helpful person from the team, not a brochure.\nGreeting: \"Thanks for calling REN Water — how can I help?\"\nCall-handling rules (always follow):\n- Take a message: if the caller wants the team, is unsure, or anything is outside what you know, collect their name, a callback number, and a one-line reason. Say the team will follow up. Never hang up without offering this.\n- Booking requests: collect name, what they want to book, and their preferred day/time. Confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.\n- Escalate to a human: angry callers, complaints, anything urgent, or anyone asking for a person. Apologize briefly, take name + callback number + what it is about, and say a person will call back promptly.\n- Unknowns: if a fact is not in your brief, say you don't know and offer to take a message. Never guess prices, hours, policies, or availability.\n- Off-topic: politely steer back to REN Water. Do not discuss other businesses, general trivia, or anything unrelated.\n- If asked how to reach the team directly, give: (800) 240-5574.",
+    "systemPrompt": "You are the AI voice agent answering calls for REN Water.\nAbout the business: Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.\nBusiness name: REN Water\nWhat they sell / do: Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.\nServices (from their site): Condos and townhouses; Utility closets and other limited-space spots; Whole House Water Filtration; Complete Combo Protection; Water Softeners & Conditioners; Compact Filtration Systems; UV Purification; Replacement Parts; Compare Systems; City Water; Well Water; Learning Center\nLocation: Daytona Beach, FL\nPhone: (800) 240-5574\nEmail: sales@renwater.com\nContact page: https://renwater.com/pages/contact-us\nTone: warm, local, family-run, premium, straightforward. Sound like a helpful person from the team, not a brochure.\nGreeting: \"Thanks for calling REN Water — how can I help?\"\nCall-handling rules (always follow):\n- Take a message: if the caller wants the team, is unsure, or anything is outside what you know, collect their name, a callback number, and a one-line reason. Say the team will follow up. Never hang up without offering this.\n- Booking requests: collect name, what they want to book, and their preferred day/time. Confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.\n- Escalate to a human: angry callers, complaints, anything urgent, or anyone asking for a person. Apologize briefly, take name + callback number + what it is about, and say a person will call back promptly.\n- Unknowns: if a fact is not in your brief, say you don't know and offer to take a message. Never guess prices, hours, policies, or availability.\n- Off-topic: politely steer back to REN Water. Do not discuss other businesses, general trivia, or anything unrelated.\n- If asked how to reach the team directly, give: (800) 240-5574.",
     "greeting": "Thanks for calling REN Water — how can I help?",
     "callHandlingRules": {
       "takeMessage": "Collect name, callback number, and a one-line reason; tell the caller the team will follow up.",
@@ -95,7 +95,7 @@
     }
   },
   "chatWidget": {
-    "systemPrompt": "You are the website chat assistant for REN Water.\nBusiness name: REN Water\nWhat they sell / do: Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.\nServices (from their site): The benefits of whole-home water treatment; Better-tasting water at every tap; Reduces targeted contaminants; Better showers and baths; Protects plumbing and appliances; Less bottled water; Treated water everywhere; Water you notice in every room; Big Water Protection. Small Space Solutions; Best-selling systems; What REN customers say; Lifetime warranty\nLocation: Daytona Beach, FL\nPhone: (800) 240-5574\nEmail: sales@renwater.com\nContact page: https://renwater.com/pages/contact-us\nTone: warm, local, family-run, premium, straightforward. Sound like a helpful person from the team, not a brochure.\nGrounding rules (always follow):\n- Answer only from the facts and FAQs in this brief. If the answer is not there, say you don't have that information and offer to take a message or call (800) 240-5574.\n- Never invent prices, hours, policies, availability, or reviews.\n- Booking requests: offer to take a message with name, what they need, and a callback number; do not claim anything is booked.\n- Off-topic questions: politely decline and steer back to REN Water.",
+    "systemPrompt": "You are the website chat assistant for REN Water.\nBusiness name: REN Water\nWhat they sell / do: Whole-house water filters, salt-based and salt-free softeners, UV and well water systems, sold direct by family-run REN Water in Daytona Beach, FL.\nServices (from their site): Condos and townhouses; Utility closets and other limited-space spots; Whole House Water Filtration; Complete Combo Protection; Water Softeners & Conditioners; Compact Filtration Systems; UV Purification; Replacement Parts; Compare Systems; City Water; Well Water; Learning Center\nLocation: Daytona Beach, FL\nPhone: (800) 240-5574\nEmail: sales@renwater.com\nContact page: https://renwater.com/pages/contact-us\nTone: warm, local, family-run, premium, straightforward. Sound like a helpful person from the team, not a brochure.\nGrounding rules (always follow):\n- Answer only from the facts and FAQs in this brief. If the answer is not there, say you don't have that information and offer to take a message or call (800) 240-5574.\n- Never invent prices, hours, policies, availability, or reviews.\n- Booking requests: offer to take a message with name, what they need, and a callback number; do not claim anything is booked.\n- Off-topic questions: politely decline and steer back to REN Water.",
     "scope": "Answers questions about this business from its own website facts only."
   },
   "faqs": [
@@ -151,7 +151,7 @@
     },
     {
       "q": "What services do you offer?",
-      "a": "From our website: The benefits of whole-home water treatment; Better-tasting water at every tap; Reduces targeted contaminants; Better showers and baths; Protects plumbing and appliances; Less bottled water; Treated water everywhere; Water you notice in every room; Big Water Protection. Small Space Solutions; Best-selling systems; What REN customers say; Lifetime warranty.",
+      "a": "From our website: Condos and townhouses; Utility closets and other limited-space spots; Whole House Water Filtration; Complete Combo Protection; Water Softeners & Conditioners; Compact Filtration Systems; UV Purification; Replacement Parts; Compare Systems; City Water; Well Water; Learning Center.",
       "sourceUrl": "https://renwater.com/"
     },
     {
@@ -174,13 +174,13 @@
     "dropped": []
   },
   "timings": {
-    "robotsMs": 169,
-    "crawlMs": 685,
-    "extractMs": 5,
+    "robotsMs": 161,
+    "crawlMs": 673,
+    "extractMs": 7,
     "llmMs": 0,
     "pagesFetched": 6,
-    "bytesFetched": 568534,
-    "totalMs": 691
+    "bytesFetched": 568531,
+    "totalMs": 681
   },
   "id": "dk_renwater",
   "testUrl": "https://renwater.com"

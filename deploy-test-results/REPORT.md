@@ -161,3 +161,62 @@ No new Netlify config is needed: routes come from each function's `config` expor
   conversations (`screenshots/transcript.json`).
 - `netlify build` could not run in the agent environment (site not linked /
   no Netlify auth) — the deploy preview on this PR is the authoritative build check.
+
+---
+
+## Round 2 fixes (2026-12-10, after live preview test with grok-4.3)
+
+Owner's live LLM test on deploy-preview-38 passed grounding for phones, emails,
+hours and prices, and chat behaved well. Six fixes landed on the same branch:
+
+1. **Default model** — `grok-4.1-fast-non-reasoning` 404s at xAI; default is now
+   `grok-4.3` (`functions-src/deploy/llm.mjs`), `XAI_MODEL` still overrides.
+   LLM failures now log loudly (`LLM KIT GENERATION FAILED …` / `LLM REPLY FAILED …`
+   with model + error, check-your-env hint) in generate/chat handlers and the CLI,
+   in addition to being recorded in `kit.grounding.llmError`. Fallback behavior unchanged.
+2. **Mobile overflow** — `.meta`, table cells, links, headings and `<pre>` on the
+   preview page now use `overflow-wrap:anywhere`. Verified in Chromium at 390px:
+   `scrollWidth == innerWidth == 390` (was 837px). See `screenshots/mobile-renwater-390.png`.
+3. **Junk services** — new `serviceJunkReason()` predicate (shared by extraction and
+   grounding): rejects footer/review labels ("Last Yelp"), event names ("New Years
+   Eve Party"), benefit claims ("Better showers and baths", "The benefits of…",
+   verb-led benefit headings), CTAs and booking prompts, second-person lines.
+   Source priority is now JSON-LD offers > embedded JSON > list items > headings —
+   which is what finally surfaces REN's real offerings (Whole House Water
+   Filtration, Water Softeners & Conditioners, UV Purification, …).
+4. **Name grounding** — names are never reconstructed from the hostname anymore
+   (extractor), LLM names must appear in the crawl corpus or they are nulled
+   (`groundKit`), and the voice greeting is rebuilt server-side: grounded name
+   only, otherwise "Thanks for calling — how can I help?". Small Town Roots now
+   correctly yields `name: unknown` + generic greeting in deterministic mode
+   (the site body never states a full business name).
+5. **Policy claims** — LLM prompt now forbids inventing policies (booking,
+   walk-ins, cancellations, payments). Server-side, policy sentences in LLM
+   prompt bodies are scrubbed in `groundKit` unless the sentence appears on the
+   site (corpus check), before the mandatory take-a-message/booking-request
+   rules are appended. The REN "We don't book appointments" class of claim is
+   removed and recorded in `grounding.dropped`.
+6. **JS-rendered sites** — new tier-2 extraction from raw HTML: embedded JSON
+   payloads (`__NEXT_DATA__`, `application/json` app state, JSON-LD) walked for
+   name/phone/email/hours/address/services, itemprop metas, og/twitter
+   descriptions, plus a key-pattern sweep for unparseable payloads. Corpus for
+   grounding now includes meta/embedded data. If a site still yields <2 strong
+   facts, generate returns **422 `site_unreadable`** with a plain-language
+   explanation, what we need, and found/missing lists — no empty kit is stored.
+
+Testing note: the embedded-JSON walker initially had a dangling-else bug that
+made the services branch unreachable; the new unit tests caught it (24→25 tests).
+
+### Round-2 live rerun (local, deterministic — no preview token / no XAI key in agent env)
+
+| Site | Result | Total | FAQs | Notes |
+|---|---|---|---|---|
+| renwater.com | kit | 681 ms | 12 | services now real offerings; greeting grounded |
+| discounttire.com/store/fl/palm-coast | **422 site_unreadable** | 81 ms | 0 | tier-2 found only stray service strings; clear "couldn't read" result, no kit stored |
+| smalltownrootsorganicsalon.com | kit | 168 ms | 4 | name stays unknown (honest), generic greeting, only hours+name unknown |
+| lapiazzacafe.com | kit | 176 ms | 5 | services now real (Catering Menu, Banquet Room, …) |
+
+`npm test`: 25/25 pass, including a mocked-LLM end-to-end grounding test
+(hallucinated name/policy/junk service all corrected), embedded-JSON tier test,
+unreadable-detection test, and mobile-CSS assertions. Bundles rebuilt; kits and
+screenshots in this directory are the round-2 outputs.

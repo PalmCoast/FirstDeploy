@@ -48,7 +48,10 @@ export default async (req, context) => {
       try {
         const reply = await answerWithLlm({ kit, message, history, cfg });
         return Response.json({ reply, mode: "llm", sources: [] }, { headers: JSON_H });
-      } catch {
+      } catch (e) {
+        console.error(
+          `deploy-chat: LLM REPLY FAILED model=${cfg.model} — falling back to grounded matcher. error=${String(e?.message || e).slice(0, 160)}`
+        );
         // fall through to deterministic answer
       }
     }

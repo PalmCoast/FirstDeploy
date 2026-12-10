@@ -292,13 +292,19 @@ export function extractPage(html, pageUrl) {
   let metaDescription = "";
   let ogSiteName = "";
   let ogTitle = "";
+  let ogDescription = "";
+  const metaItems = [];
   for (const m of raw.matchAll(/<meta\b[^>]*>/gi)) {
     const tag = m[0];
     const name = (attr(tag, "name") || attr(tag, "property")).toLowerCase();
     if (name === "description") metaDescription = attr(tag, "content");
     else if (name === "og:site_name") ogSiteName = attr(tag, "content");
     else if (name === "og:title") ogTitle = attr(tag, "content");
+    else if (name === "og:description" || name === "twitter:description") ogDescription = attr(tag, "content");
+    const itemprop = attr(tag, "itemprop").toLowerCase();
+    if (itemprop) metaItems.push({ itemprop, content: attr(tag, "content") });
   }
+  if (!metaDescription) metaDescription = ogDescription;
   const jsonld = [];
   for (const m of raw.matchAll(/<script[^>]+type\s*=\s*"application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
@@ -312,6 +318,15 @@ export function extractPage(html, pageUrl) {
     const t = cleanText(m[2].replace(/<[^>]+>/g, " "));
     if (t && t.length <= 120) headings.push(t);
   }
+  const listItems = [];
+  for (const m of raw.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const t = cleanText(m[1].replace(/<[^>]+>/g, " "));
+    if (t && t.length >= 3 && t.length <= 80) listItems.push(t);
+  }
+  // Tier 2 (JS-rendered sites): embedded JSON payloads (__NEXT_DATA__, app state)
+  // and meta itemprop data are part of the served HTML, so facts found there are
+  // still "on the site" — collect them before any rendering is needed.
+  const embedded = collectEmbeddedFacts(raw, metaItems);
   const links = [];
   const telHrefs = [];
   const mailtoHrefs = [];
@@ -341,6 +356,11 @@ export function extractPage(html, pageUrl) {
     .map((l) => l.replace(/[ \t]+/g, " ").trim())
     .filter((l) => l.length >= 2)
     .join("\n");
+  const dataText = [
+    ...embedded.names, ...embedded.phones, ...embedded.emails, ...embedded.hours, ...embedded.services,
+    ...embedded.addresses.flatMap((a) => [a.city, a.region, a.country].filter(Boolean)),
+    ...metaItems.map((m) => m.content),
+  ].filter(Boolean).join(" ").slice(0, 8000);
   return {
     url: pageUrl,
     title,
@@ -348,13 +368,89 @@ export function extractPage(html, pageUrl) {
     ogSiteName: cleanText(ogSiteName),
     ogTitle: cleanText(ogTitle),
     headings,
+    listItems,
     links,
     telHrefs,
     mailtoHrefs,
     jsonld,
+    embedded,
+    dataText,
     detailFaqs,
     text,
   };
+}
+
+/** Walk embedded JSON payloads + itemprop metas, collecting business-shaped values. */
+function collectEmbeddedFacts(raw, metaItems = []) {
+  const out = { names: [], phones: [], emails: [], hours: [], addresses: [], services: [] };
+  const seen = { names: new Set(), phones: new Set(), emails: new Set(), hours: new Set(), services: new Set() };
+  const add = (bucket, v) => {
+    const s = cleanText(v);
+    if (s && !seen[bucket].has(s)) { seen[bucket].add(s); out[bucket].push(s); }
+  };
+  for (const m of metaItems) {
+    if (m.itemprop === "telephone") add("phones", m.content);
+    else if (m.itemprop === "email") add("emails", m.content);
+    else if (m.itemprop === "name") add("names", m.content);
+    else if (m.itemprop === "addresslocality" || m.itemprop === "addressregion") {
+      const cur = out.addresses[out.addresses.length - 1] || (out.addresses[0] = { city: null, region: null, country: null });
+      if (m.itemprop === "addresslocality") cur.city = cleanText(m.content) || null;
+      else cur.region = cleanText(m.content) || null;
+    }
+  }
+  let nodes = 0;
+  const walk = (value, depth) => {
+    if (!value || depth > 14 || nodes++ > 8000) return;
+    if (Array.isArray(value)) {
+      for (const v of value) walk(v, depth + 1);
+      return;
+    }
+    if (typeof value !== "object") return;
+    const keys = Object.keys(value);
+    const city = value.addressLocality || value.city;
+    const region = value.addressRegion || value.state || value.region;
+    if (city || region) {
+      const addr = { city: cleanText(city || "") || null, region: cleanText(region || "") || null, country: cleanText(value.addressCountry || value.country || "") || null };
+      if (!out.addresses.some((a) => a.city === addr.city && a.region === addr.region)) out.addresses.push(addr);
+    }
+    const businessish = Boolean(value.address || value.telephone || value.phone || value["@type"]);
+    for (const k of keys) {
+      const lk = k.toLowerCase();
+      const v = value[k];
+      if (typeof v === "string") {
+        if (["telephone", "phone", "phonenumber", "phone_number", "mobile", "tel"].includes(lk)) add("phones", v);
+        else if (lk === "email" || lk === "emailaddress") add("emails", v);
+        else if (lk === "openinghours" || lk === "hours") add("hours", v);
+        else if (businessish && ["name", "storename", "businessname", "locationname"].includes(lk)) add("names", v);
+      } else if (Array.isArray(v)) {
+        if (lk === "openinghours" || lk === "hours") {
+          for (const s of v) if (typeof s === "string") add("hours", s);
+        } else if (["services", "service", "offerings", "specialties", "categories"].includes(lk)) {
+          for (const s of v) {
+            if (typeof s === "string") add("services", s);
+            else if (s && typeof s === "object" && typeof s.name === "string") add("services", s.name);
+          }
+        }
+        walk(v, depth + 1);
+      } else if (v && typeof v === "object") walk(v, depth + 1);
+    }
+  };
+  for (const m of raw.matchAll(/<script\b[^>]*(?:type\s*=\s*"application\/(?:ld\+)?json"|id\s*=\s*"__NEXT_DATA__")[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      walk(JSON.parse(m[1].trim()), 0);
+    } catch {
+      // Unparseable/truncated payload: fall back to key-pattern sweep below.
+    }
+  }
+  // Pattern sweep over the raw HTML catches values in payloads that did not parse.
+  for (const m of raw.matchAll(/"addressLocality"\s*:\s*"([^"]{1,60})"/g)) {
+    if (!out.addresses.some((a) => a.city === cleanText(m[1]))) out.addresses.push({ city: cleanText(m[1]), region: null, country: null });
+  }
+  for (const m of raw.matchAll(/"(?:telephone|phone)"\s*:\s*"([^"]{7,30})"/gi)) add("phones", m[1]);
+  for (const m of raw.matchAll(/"openingHours"\s*:\s*\[([^\]]{0,400})\]/g)) {
+    for (const s of m[1].matchAll(/"([^"]{3,80})"/g)) add("hours", s[1]);
+  }
+  return out;
 }
 
 // ---------- fact extraction ----------
@@ -373,9 +469,13 @@ export function extractPhones(page) {
     if (p) found.set(p.digits, p.display);
   }
   const re = /(?:\+?1[\s.-]?)?(\(?\d{3}\)?)[\s.-](\d{3})[\s.-](\d{4})\b/g;
-  for (const m of page.text.matchAll(re)) {
+  for (const m of (page.text + "\n" + (page.dataText || "")).matchAll(re)) {
     const p = normalizePhone(m[0]);
     if (p && !/^555/.test(p.digits.slice(3))) found.set(p.digits, p.display);
+  }
+  for (const ph of page.embedded?.phones || []) {
+    const p = normalizePhone(ph);
+    if (p) found.set(p.digits, p.display);
   }
   return [...found.values()];
 }
@@ -383,7 +483,7 @@ export function extractPhones(page) {
 export function extractEmails(page) {
   const found = new Set();
   const re = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-  const candidates = [...(page.mailtoHrefs || []), ...page.text.matchAll(re)];
+  const candidates = [...(page.mailtoHrefs || []), ...(page.embedded?.emails || []), ...page.text.matchAll(re), ...(page.dataText || "").matchAll(re)];
   for (const c of candidates) {
     const e = String(c?.[0] ?? c).trim().toLowerCase();
     if (!e || /example\.|@2x\.|\.png$|\.jpg$|sentry|wixpress|domain\.com/i.test(e)) continue;
@@ -407,6 +507,7 @@ export function extractHours(pages) {
       if (Array.isArray(oh)) oh.forEach((o) => push(typeof o === "string" ? o : `${o?.dayOfWeek || ""} ${o?.opens || ""}-${o?.closes || ""}`));
       else if (typeof oh === "string") push(oh);
     }
+    for (const h of page.embedded?.hours || []) push(h);
     for (const line of page.text.split("\n")) {
       if (DAY_LINE_RE.test(line) && /(\d\s*(am|pm|:\d{2})|\bclosed\b|24\s*hours?)/i.test(line)) push(line);
       if (lines.length >= 10) break;
@@ -432,6 +533,11 @@ export function extractLocation(pages) {
       }
     }
   }
+  for (const page of pages) {
+    for (const a of page.embedded?.addresses || []) {
+      if (a.city || a.region) return { city: a.city || null, region: a.region || null, country: a.country || null };
+    }
+  }
   const counts = new Map();
   const re = /\b([A-Z][a-zA-Z.'-]+(?:\s[A-Z][a-zA-Z.'-]+)?),\s*([A-Z]{2})\b/g;
   const blocked = new Set(["mon", "tue", "wed", "thu", "fri", "sat", "sun", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
@@ -451,29 +557,56 @@ export function extractLocation(pages) {
 
 const GENERIC_HEADINGS = new Set([
   "home", "menu", "navigation", "search", "login", "sign in", "cart", "welcome to our website",
-  "contact us", "get in touch", "learn more", "read more", "our services", "services", "about us", "about",
-  "store details", "business hours", "find us", "subscribe to our mailing list",
+  "contact us", "contact", "get in touch", "learn more", "read more", "our services", "services", "about us", "about",
+  "store details", "business hours", "find us", "subscribe to our mailing list", "our offering", "awards",
 ]);
+
+/**
+ * Why a candidate is not a real offering, or null if it passes.
+ * Headings get the strictest pass: on marketing sites they are benefit claims
+ * ("Better showers and baths"), event names ("New Years Eve Party"), or footer
+ * labels ("Last Yelp") far more often than they are services.
+ */
+export function serviceJunkReason(raw, heading = false) {
+  const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
+  const key = t.toLowerCase();
+  if (t.length < 3 || t.length > 56) return "too long or too short";
+  if (GENERIC_HEADINGS.has(key)) return "generic label";
+  if (/^(home|menu|search|cart)\b/i.test(t)) return "navigation label";
+  if (/^(call|subscribe|find us|send us)\b/i.test(t)) return "call-to-action, not a service";
+  if (/^(reserve|book a|make a reservation)\b/i.test(t)) return "booking prompt, not a service";
+  if (/\byou(r)?\b/i.test(t)) return "second-person marketing/CTA line";
+  if (/book online|schedule online|\(\d{3}\)|\d{3}[-.]\d{4}/i.test(t)) return "booking prompt or phone number";
+  if (/\b(subscribe|sign up|join our|follow us|get directions)\b/i.test(t)) return "call-to-action, not a service";
+  if (/\b(yelp|tripadvisor|google reviews?|testimonials?)\b/i.test(t)) return "review/footer label";
+  if (/\b(party|event|fundraiser|new years? eve|christmas|halloween)\b/i.test(t)) return "event name, not an offering";
+  if (/^(last|latest|new)\s+(yelp|reviews?|news|blog|post)/i.test(t)) return "news/footer label";
+  if (/!/.test(t)) return "exclamatory marketing line";
+  if (/\.\s/.test(t)) return "multi-sentence marketing line";
+  const words = t.split(/\s+/);
+  if (words.length > 6) return "sentence, not a service name";
+  if (/[.!?]$/.test(t) && words.length > 3) return "sentence-like heading";
+  if (/^about\b/i.test(t) && words.length > 2) return "about-blurb, not a service";
+  if (heading) {
+    if (/\b(better|best|benefits?|less|fewer)\b/i.test(t)) return "benefit claim, not a service name";
+    if (/^(reduces|protects|eliminates|prevents|stops|kills|removes|enjoy|discover|find|get|make|save|turn|keep|bring|say|experience)\b/i.test(t))
+      return "verb-led benefit heading, not a service name";
+  }
+  return null;
+}
 
 export function extractServices(pages) {
   const found = [];
   const seen = new Set();
-  const push = (raw) => {
+  const push = (raw, heading = false) => {
     const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
     const key = t.toLowerCase();
-    if (t.length < 3 || t.length > 56 || GENERIC_HEADINGS.has(key) || seen.has(key)) return;
-    if (/^(home|menu|search|cart)\b/i.test(t)) return;
-    if (/^(call|subscribe|find us|send us)\b/i.test(t)) return;
-    if (/book online|\(\d{3}\)|\d{3}[-.]\d{4}/i.test(t)) return;
-    // Headings on marketing sites are often full sentences ("You and your hair
-    // deserve the best."). Real services are short noun phrases: cap word count
-    // and reject sentence-punctuated headings.
-    if (t.split(/\s+/).length > 6) return;
-    if (/[.!?]$/.test(t) && t.split(/\s+/).length > 3) return;
-    if (/^about\b/i.test(t) && t.split(/\s+/).length > 2) return;
+    if (!t || seen.has(key)) return;
+    if (serviceJunkReason(t, heading)) return;
     seen.add(key);
     found.push(t);
   };
+  // Priority: structured offers > embedded JSON > list items > headings.
   for (const page of pages) {
     for (const item of page.jsonld || []) {
       const offers = item.makesOffer || item.hasOfferCatalog?.itemListElement || item.offers;
@@ -484,9 +617,13 @@ export function extractServices(pages) {
         else if (o?.itemListElement) for (const e of o.itemListElement) push(e?.name || e?.item?.name || "");
       }
     }
-    for (const h of page.headings || []) push(h);
-    if (found.length >= 12) break;
+    if (found.length >= 12) return found.slice(0, 12);
   }
+  for (const page of pages) for (const s of page.embedded?.services || []) push(s);
+  if (found.length >= 12) return found.slice(0, 12);
+  for (const page of pages) for (const li of page.listItems || []) push(li);
+  if (found.length >= 12) return found.slice(0, 12);
+  for (const page of pages) for (const h of page.headings || []) push(h, true);
   return found.slice(0, 12);
 }
 
@@ -528,7 +665,7 @@ const TONE_SIGNALS = [
 ];
 
 export function extractFacts(pages, rootUrl) {
-  const allText = pages.map((p) => p.text).join("\n");
+  const allText = pages.map((p) => `${p.text}\n${p.dataText || ""}`).join("\n");
   const first = pages[0] || {};
   let name = null;
   const typeLooksBusiness = (t) =>
@@ -583,12 +720,21 @@ export function extractFacts(pages, rootUrl) {
     }
   }
   if (!name) {
-    // Hostname last resort — only when it prettifies cleanly; a long fused token
-    // ("smalltownrootsorganicsalon") is worse than an honest unknown.
-    const label = rootUrl.hostname.replace(/^www\./, "").split(".")[0];
-    if (label.includes("-")) name = label.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    else if (label.length <= 10) name = label.replace(/\b\w/g, (c) => c.toUpperCase());
+    // Embedded-JSON tier: a business name carried in the page's own data payload.
+    for (const page of pages) {
+      for (const cand of page.embedded?.names || []) {
+        const c = cleanText(cand);
+        if (c.length >= 2 && c.split(/\s+/).length <= 6 && !/^(home|welcome)\b/i.test(c)) {
+          name = c;
+          break;
+        }
+      }
+      if (name) break;
+    }
   }
+  // No hostname fallback: a name reconstructed from the domain (e.g. expanding
+  // "smalltownrootsorganicsalon") is a guess, and guesses corrupt greetings and
+  // prompts. Unknown name stays unknown.
   const phones = [...new Set(pages.flatMap(extractPhones))];
   const emails = [...new Set(pages.flatMap(extractEmails))];
   const location = extractLocation(pages);
@@ -719,7 +865,9 @@ export async function crawlSite(startUrl, opts = {}) {
     crawlReport: report,
     robotsRespected: true,
     timings: { robotsMs, crawlMs: now() - started },
-    corpusText: pages.map((p) => `${p.title}\n${p.text}`).join("\n\n"),
+    corpusText: pages
+      .map((p) => `${p.title}\n${p.metaDescription}\n${p.ogSiteName} ${p.ogTitle}\n${(p.headings || []).join("\n")}\n${p.dataText || ""}\n${p.text}`)
+      .join("\n\n"),
   };
 }
 
@@ -850,6 +998,25 @@ export function buildFallbackKit({ facts, crawl, timings = {}, llmUsed = false, 
   return kit;
 }
 
+/**
+ * Can we build a trustworthy kit from these facts? A JS-shell page (title only,
+ * no body facts even after the embedded-JSON tier) is unreadable: the caller
+ * should say so clearly instead of storing an empty kit.
+ */
+export function assessReadability(facts, faqCount = 0) {
+  const checks = [
+    ["what the business sells", Boolean(facts.whatTheySell)],
+    ["services", Boolean(facts.services?.length)],
+    ["hours", Boolean(facts.hours?.length)],
+    ["location (city/region)", Boolean(facts.location?.city || facts.location?.region)],
+    ["phone", Boolean(facts.phones?.length)],
+    ["email", Boolean(facts.emails?.length)],
+  ];
+  const strong = checks.filter(([, ok]) => ok).map(([label]) => label);
+  const missing = checks.filter(([, ok]) => !ok).map(([label]) => label);
+  return { readable: strong.length >= 2 || faqCount >= 3, strong, missing };
+}
+
 export function computeUnknowns(kit) {
   const p = kit.profile || {};
   const out = [];
@@ -873,6 +1040,34 @@ const phoneInCorpus = (phone, corpusDigits) => {
 };
 const emailInCorpus = (email, corpusLower) => !!email && corpusLower.includes(String(email).toLowerCase());
 
+const normalizeForGround = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9à-ÿ ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const POLICY_RE =
+  /\b(?:don'?t|do not|doesn'?t|does not|never|not)\s+(?:\w+\s+){0,2}?(?:book|accept|take|offer|provide)\b|\b(?:bookings?|appointments?)\s+(?:are\s+)?(?:not|never)\b|\bwalk-?ins?\s+only\b|\bby appointment only\b|\bno\s+(?:refunds?|cancellations?)\b/i;
+
+/**
+ * Remove policy sentences (booking/cancellation/etc.) that do not appear on the
+ * site. A policy that IS on the site survives: its normalized text is in the corpus.
+ */
+function scrubUngroundedPolicies(text, label, corpNorm, dropped) {
+  const chunks = String(text || "").split(/(?<=[.!?])\s+|\n+/).map((c) => c.trim()).filter(Boolean);
+  const kept = [];
+  for (const ch of chunks) {
+    if (POLICY_RE.test(ch) && !corpNorm.includes(normalizeForGround(ch))) {
+      dropped.push(`${label} policy claim removed (not on site): "${ch.slice(0, 80)}"`);
+      continue;
+    }
+    kept.push(ch);
+  }
+  return kept.join(" ").trim();
+}
+
 /**
  * Drop or null anything in an LLM kit that the crawl does not support.
  * Mutates and returns { kit, dropped: string[] }.
@@ -885,6 +1080,24 @@ export function groundKit(kit, crawl) {
   const knownUrls = new Set([...crawl.crawlReport.map((r) => r.url), ...crawl.pages.map((p) => p.url)]);
   const p = kit.profile || (kit.profile = {});
   const contact = p.contact || (p.contact = {});
+  const corpNorm = normalizeForGround(corpus);
+
+  // The business name must appear on the site (never reconstructed from the domain).
+  if (p.name && !corpNorm.includes(normalizeForGround(p.name))) {
+    dropped.push(`profile.name "${p.name}" not found on site`);
+    p.name = null;
+  }
+  // Services must be real offerings, not marketing headings or footer labels.
+  if (Array.isArray(p.services)) {
+    p.services = p.services.filter((s) => {
+      const reason = serviceJunkReason(String(s || ""), true);
+      if (reason) {
+        dropped.push(`service "${String(s).slice(0, 60)}" removed: ${reason}`);
+        return false;
+      }
+      return true;
+    });
+  }
 
   if (contact.phone && !phoneInCorpus(contact.phone, corpusDigits)) {
     dropped.push(`profile.contact.phone "${contact.phone}" not found on site`);
@@ -934,15 +1147,33 @@ export function groundKit(kit, crawl) {
     tone: Array.isArray(p.tone) ? p.tone.filter(Boolean).slice(0, 4) : [],
   };
   kit.profile = profileNorm;
+  // Scrub invented policies from LLM prompt bodies BEFORE appending the mandatory
+  // rules; the default stays "offer to take a booking request / message".
+  const voiceBody = scrubUngroundedPolicies(kit.voiceAgent?.systemPrompt || "", "voiceAgent.systemPrompt", corpNorm, dropped);
+  const chatBody = scrubUngroundedPolicies(kit.chatWidget?.systemPrompt || "", "chatWidget.systemPrompt", corpNorm, dropped);
   const rules = MANDATORY_VOICE_RULES(profileNorm);
+  // Greeting may only use a name found on the site (profileNorm.name is grounded above).
+  let greeting = String(kit.voiceAgent?.greeting || "").trim();
+  const groundedGreeting = profileNorm.name
+    ? `Thanks for calling ${profileNorm.name} — how can I help?`
+    : "Thanks for calling — how can I help?";
+  if (profileNorm.name) {
+    if (!normalizeForGround(greeting).includes(normalizeForGround(profileNorm.name))) {
+      if (greeting) dropped.push(`voiceAgent.greeting replaced (name not grounded): "${greeting.slice(0, 60)}"`);
+      greeting = groundedGreeting;
+    }
+  } else if (greeting) {
+    dropped.push(`voiceAgent.greeting replaced (no grounded business name): "${greeting.slice(0, 60)}"`);
+    greeting = groundedGreeting;
+  }
   kit.voiceAgent = {
-    systemPrompt: `${String(kit.voiceAgent?.systemPrompt || "").trim()}\n\n${rules}`.trim(),
-    greeting: String(kit.voiceAgent?.greeting || `Thanks for calling ${profileNorm.name || "us"} — how can I help?`),
+    systemPrompt: `${voiceBody}\n\n${rules}`.trim(),
+    greeting,
     callHandlingRules: kit.voiceAgent?.callHandlingRules || {},
   };
   const chatRules = MANDATORY_CHAT_RULES(profileNorm);
   kit.chatWidget = {
-    systemPrompt: `${String(kit.chatWidget?.systemPrompt || "").trim()}\n\n${chatRules}`.trim(),
+    systemPrompt: `${chatBody}\n\n${chatRules}`.trim(),
     scope: String(kit.chatWidget?.scope || "Answers questions about this business from its own website facts only."),
   };
   kit.demoQuestions = (Array.isArray(kit.demoQuestions) ? kit.demoQuestions.filter(Boolean) : []).slice(0, 3);
@@ -1089,13 +1320,13 @@ export function renderPreviewHtml(kit) {
 :root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
 main{max-width:880px;margin:0 auto;padding:2rem 1rem 8rem}
-h1{font-size:1.6rem;margin:.2rem 0}.sub{color:var(--mute);line-height:1.55}
+h1{font-size:1.6rem;margin:.2rem 0;overflow-wrap:anywhere}.sub{color:var(--mute);line-height:1.55;overflow-wrap:anywhere}
 .tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.25rem;margin:1rem 0}
 .card h2{font-size:1.05rem;margin:.2rem 0 .6rem;color:var(--neon)}
-.meta{color:var(--mute);font-size:.9rem;line-height:1.6}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-top:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top}
-a{color:var(--neon)}pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto}
+.meta{color:var(--mute);font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-top:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+a{color:var(--neon);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto}
 .fd-demo-q{display:block;width:100%;text-align:left;margin:.35rem 0;background:transparent;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;font:inherit}
 .fd-demo-q:hover{border-color:var(--neon)}
 </style>

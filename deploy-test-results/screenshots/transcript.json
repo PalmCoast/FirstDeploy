@@ -1,12 +1,5 @@
 [
   {
-    "slug": "discounttire-store-fl-palm-coast",
-    "id": "dk_discounttire-store-fl-palm-coast",
-    "question": "What are your hours?",
-    "panel": "Discount Tire\n×\nHi! I'm the assistant for Discount Tire. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat are your hours?\nI don't have that information on the website I was trained on, but I can take a message — please share your name, a callback number, and what it's about, and the team will follow up.\nSend",
-    "screenshot": "deploy-test-results/screenshots/discounttire-store-fl-palm-coast.png"
-  },
-  {
     "slug": "lapiazzacafe",
     "id": "dk_lapiazzacafe",
     "question": "What are your hours?",
@@ -17,14 +10,14 @@
     "slug": "renwater",
     "id": "dk_renwater",
     "question": "What services do you offer?",
-    "panel": "REN Water\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! I'm the assistant for REN Water. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat services do you offer?\nFrom our website: The benefits of whole-home water treatment; Better-tasting water at every tap; Reduces targeted contaminants; Better showers and baths; Protects plumbing and appliances; Less bottled water; Treated water everywhere; Water you notice in every room; Big Water Protection. Small Space Solutions; Best-selling systems; What REN customers say; Lifetime warranty.\nSend",
+    "panel": "REN Water\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! I'm the assistant for REN Water. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat services do you offer?\nFrom our website: Condos and townhouses; Utility closets and other limited-space spots; Whole House Water Filtration; Complete Combo Protection; Water Softeners & Conditioners; Compact Filtration Systems; UV Purification; Replacement Parts; Compare Systems; City Water; Well Water; Learning Center.\nSend",
     "screenshot": "deploy-test-results/screenshots/renwater.png"
   },
   {
     "slug": "smalltownrootsorganicsalon",
     "id": "dk_smalltownrootsorganicsalon",
     "question": "What services do you offer?",
-    "panel": "Ask us\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! Ask me about this business — hours, services, location — or leave a message and the team will follow up.\nWhat services do you offer?\nFrom our website: Where hairstyling comes to life; Helping you be you; Contact.\nSend",
+    "panel": "Ask us\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! Ask me about this business — hours, services, location — or leave a message and the team will follow up.\nWhat services do you offer?\nFrom our website: Where hairstyling comes to life.\nSend",
     "screenshot": "deploy-test-results/screenshots/smalltownrootsorganicsalon.png"
   }
 ]

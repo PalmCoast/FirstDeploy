@@ -2,10 +2,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DeployError, answerChatDeterministic, assembleKit, buildFallbackKit, crawlSite,
-  extractFacts, extractPage, groundKit, isPrivateIp, parseRobots, pickCandidatePages,
-  rateLimit, renderPreviewHtml, templatePrompts, validateBusinessUrl,
+  DeployError, answerChatDeterministic, assessReadability, assembleKit, buildFallbackKit, crawlSite,
+  extractFacts, extractPage, extractServices, groundKit, isPrivateIp, parseRobots, pickCandidatePages,
+  rateLimit, renderPreviewHtml, serviceJunkReason, templatePrompts, validateBusinessUrl,
 } from "../functions-src/deploy/shared.mjs";
+import { DEFAULT_XAI_MODEL, generateKitWithLlm } from "../functions-src/deploy/llm.mjs";
 
 const throwsCode = (fn, code) =>
   assert.throws(fn, (e) => e instanceof DeployError && e.code === code);
@@ -126,6 +127,9 @@ test("groundKit: invented phone/email/location dropped, FAQ bad source dropped, 
   assert.match(g.voiceAgent.systemPrompt, /Booking requests/);
   assert.match(g.chatWidget.systemPrompt, /Never invent prices/);
   assert.ok(g.unknowns.includes("profile.contact.phone"));
+  // Greeting without the grounded name is rebuilt from the grounded name.
+  assert.equal(g.profile.name, "Sunny Day Plumbing LLC");
+  assert.match(g.voiceAgent.greeting, /Sunny Day Plumbing LLC/);
 });
 
 test("assembleKit without LLM: fallback kit is complete and grounded", () => {
@@ -230,4 +234,140 @@ test("crawlSite rejects private DNS answers (SSRF)", async () => {
     }),
     (e) => e instanceof DeployError && e.code === "url_private_dns"
   );
+});
+
+// ---------- round-2 fixes ----------
+
+test("xAI default model is grok-4.3 (4.1-fast-non-reasoning 404s)", () => {
+  assert.equal(DEFAULT_XAI_MODEL, "grok-4.3");
+});
+
+test("serviceJunkReason: footer labels, events, benefit headings rejected; real offerings pass", () => {
+  for (const junk of ["Last Yelp", "New Years Eve Party", "Better showers and baths", "The benefits of whole-home water treatment",
+    "Reduces targeted contaminants", "Less bottled water", "Subscribe to our mailing list", "Contact", "Call (386) 246-6366",
+    "For Reservations Book Online", "Find Us"])
+    assert.ok(serviceJunkReason(junk, true), junk);
+  for (const good of ["Water Heater Repair", "Drain Clearing", "Hair cuts and styles", "Full Natural Hair color", "Salt-Free Softeners", "Transmission Repair"])
+    assert.equal(serviceJunkReason(good, true), null, good);
+});
+
+test("extractServices prefers list items and embedded services over junk headings", () => {
+  const html = `<html><head><title>Shop</title></head><body>
+    <h2>Last Yelp</h2><h2>New Years Eve Party</h2><h2>Better showers and baths</h2><h2>Water Heater Repair</h2>
+    <ul><li>Drain Clearing</li><li>Leak Repair</li></ul>
+    <script type="application/json">{"services":["Repiping","Gas Line Service"]}</script>
+    </body></html>`;
+  const page = extractPage(html, "https://shop.example/");
+  const services = extractServices([page]);
+  assert.ok(services.includes("Repiping"), services.join(";"));
+  assert.ok(services.includes("Drain Clearing"), services.join(";"));
+  assert.ok(!services.some((s) => /yelp|party|better/i.test(s)), services.join(";"));
+});
+
+test("extractFacts: no name is ever reconstructed from the hostname", () => {
+  const page = extractPage(
+    `<html><head><title>Home</title></head><body><p>Welcome in. Haircuts, color and smoothing treatments.</p></body></html>`,
+    "https://www.smalltownrootsorganicsalon.com/"
+  );
+  const facts = extractFacts([page], new URL("https://www.smalltownrootsorganicsalon.com/"));
+  assert.equal(facts.name, null);
+});
+
+test("embedded JSON tier: __NEXT_DATA__ store facts land in the kit facts", () => {
+  const html = `<html><head><title>Home</title>
+    <script id="__NEXT_DATA__" type="application/json">
+    {"props":{"store":{"name":"Palm Coast Tires","telephone":"(386) 555-0199","address":{"addressLocality":"Palm Coast","addressRegion":"FL"},"openingHours":["Mo-Fr 08:00-18:00"]}}}
+    </script></head><body><p>Tires and wheels.</p></body></html>`;
+  const page = extractPage(html, "https://tires.example/store");
+  const facts = extractFacts([page], new URL("https://tires.example/"));
+  assert.equal(facts.name, "Palm Coast Tires");
+  assert.deepEqual(facts.phones, ["(386) 555-0199"]);
+  assert.equal(facts.location.city, "Palm Coast");
+  assert.equal(facts.location.region, "FL");
+  assert.ok(facts.hours.some((h) => h.includes("Mo-Fr")));
+});
+
+test("assessReadability: JS-shell facts are unreadable, real facts pass", () => {
+  const shell = extractFacts([extractPage(`<html><head><title>Brand | Tires</title></head><body><div id="root"></div></body></html>`, "https://x.example/")], new URL("https://x.example/"));
+  assert.equal(assessReadability(shell, 0).readable, false);
+  const crawl = fixtureCrawl();
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  assert.equal(assessReadability(facts, facts.extractedFaqs.length).readable, true);
+});
+
+test("groundKit: hallucinated name nulled + generic greeting; invented policy scrubbed", () => {
+  const crawl = fixtureCrawl();
+  const kit = {
+    profile: {
+      name: "Small Town Roots Organic Salon", services: ["Better showers and baths", "Drain Clearing"], hours: [], tone: [],
+      location: { city: "Palm Coast", region: "FL", country: "US" },
+      contact: { phone: "(386) 555-0142", email: null, contactPage: null },
+    },
+    voiceAgent: {
+      systemPrompt: "You are the voice agent. We don't book appointments. You handle drain calls warmly.",
+      greeting: "Thanks for calling Small Town Roots Organic Salon!",
+      callHandlingRules: {},
+    },
+    chatWidget: { systemPrompt: "We do not accept bookings online. Be helpful." },
+    faqs: [{ q: "Are estimates free?", a: "Yes, free in Palm Coast.", sourceUrl: "https://sunny.example/" }],
+    demoQuestions: ["What are your hours?"],
+  };
+  const { kit: g, dropped } = groundKit(kit, crawl);
+  assert.equal(g.profile.name, null);
+  assert.equal(g.voiceAgent.greeting, "Thanks for calling — how can I help?");
+  assert.ok(!/don't book appointments/i.test(g.voiceAgent.systemPrompt));
+  assert.ok(!/do not accept bookings/i.test(g.chatWidget.systemPrompt));
+  assert.match(g.voiceAgent.systemPrompt, /Booking requests/); // mandatory default remains
+  assert.deepEqual(g.profile.services, ["Drain Clearing"]);
+  assert.ok(dropped.some((d) => d.includes("policy claim")), dropped.join(" | "));
+  assert.ok(dropped.some((d) => d.includes("profile.name")), dropped.join(" | "));
+});
+
+test("mocked LLM run: grounding fixes name, greeting, policy, and junk services end-to-end", async () => {
+  const crawl = fixtureCrawl();
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const llmKit = {
+    profile: {
+      name: "Sunny Day Plumbing Deluxe", tagline: null, whatTheySell: "Repairs without the drama.",
+      services: ["Better showers and baths", "Water Heaters"], hours: ["Monday - Friday 8am - 5pm"],
+      location: { city: "Palm Coast", region: "FL", country: "US" },
+      contact: { phone: "(386) 555-0142", email: null, contactPage: null }, tone: ["warm"],
+    },
+    voiceAgent: {
+      systemPrompt: "You answer calls for Sunny Day Plumbing Deluxe. We don't book appointments.",
+      greeting: "Hi from Sunny Day Plumbing Deluxe!",
+      callHandlingRules: {},
+    },
+    chatWidget: { systemPrompt: "You chat for the plumber.", scope: "chat" },
+    faqs: [{ q: "Are estimates free?", a: "Yes — estimates are free within Palm Coast.", sourceUrl: "https://sunny.example/" }],
+    demoQuestions: ["What are your hours?"],
+  };
+  const fakeFetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ choices: [{ message: { content: JSON.stringify(llmKit) } }], usage: { total_tokens: 42 } }),
+  });
+  const raw = await generateKitWithLlm({
+    facts, pages: crawl.pages,
+    cfg: { apiKey: "test-key", model: "grok-4.3", baseUrl: "https://api.x.ai/v1" },
+    fetchImpl: fakeFetch,
+  });
+  const kit = assembleKit({ facts, crawl, llmRaw: raw, model: "grok-4.3" });
+  assert.equal(kit.profile.name, null); // "Deluxe" name not on the site
+  assert.equal(kit.voiceAgent.greeting, "Thanks for calling — how can I help?");
+  assert.ok(!/don't book appointments/i.test(kit.voiceAgent.systemPrompt));
+  assert.match(kit.voiceAgent.systemPrompt, /take a message/i);
+  assert.deepEqual(kit.profile.services, ["Water Heaters"]);
+  assert.equal(kit.grounding.llmUsed, true);
+  assert.ok(kit.grounding.dropped.length >= 3, kit.grounding.dropped.join(" | "));
+});
+
+test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)", () => {
+  const crawl = fixtureCrawl();
+  const facts = extractFacts(crawl.pages, crawl.rootUrl);
+  const kit = buildFallbackKit({ facts, crawl });
+  kit.id = "dk_mobile1";
+  const html = renderPreviewHtml(kit);
+  assert.match(html, /\.meta\{[^}]*overflow-wrap:anywhere/);
+  assert.match(html, /td,th\{[^}]*overflow-wrap:anywhere/);
 });

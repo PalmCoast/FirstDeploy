@@ -3,7 +3,7 @@
 // Without XAI_API_KEY the deterministic extractor builds the kit; the endpoint still succeeds.
 import { getStore } from "@netlify/blobs";
 import {
-  CAPS, DeployError, assembleKit, crawlSite, extractFacts, finalizeKit,
+  CAPS, DeployError, assessReadability, assembleKit, crawlSite, extractFacts, finalizeKit,
   rateLimit, clientIp, sha256, validateBusinessUrl,
 } from "./deploy/shared.mjs";
 import { generateKitWithLlm, xaiConfig } from "./deploy/llm.mjs";
@@ -77,6 +77,29 @@ export default async (req, context) => {
     const facts = extractFacts(crawl.pages, crawl.rootUrl);
     const extractMs = Date.now() - tExtract;
 
+    // JS-shell sites: even after the embedded-JSON tier there may be nothing
+    // trustworthy to build from. Say so clearly instead of storing an empty kit.
+    const readability = assessReadability(facts, facts.extractedFaqs.length);
+    if (!readability.readable) {
+      console.error(
+        `deploy-generate: SITE UNREADABLE url=${url.hostname} strong=[${readability.strong.join(", ")}] missing=[${readability.missing.join(", ")}] pages=${crawl.crawlReport.length}`
+      );
+      return new Response(
+        JSON.stringify({
+          error:
+            "We couldn't read enough of this site to build a reliable kit. Many modern sites load their content with JavaScript after the page loads, so our polite crawler only saw an empty shell — and we won't guess the missing details.",
+          code: "site_unreadable",
+          needs: [
+            "A page whose HTML already contains the business text — try the homepage, or an /about, /services or /contact page the site serves as plain HTML.",
+            "Or paste your key pages as text in the public form (phase 2).",
+          ],
+          missing: readability.missing,
+          found: readability.strong,
+        }),
+        { status: 422, headers: JSON_H }
+      );
+    }
+
     const cfg = xaiConfig();
     let llmRaw = null;
     let llmMs = 0;
@@ -87,6 +110,9 @@ export default async (req, context) => {
         llmRaw = await generateKitWithLlm({ facts, pages: crawl.pages, cfg });
       } catch (e) {
         llmError = String(e?.message || "LLM failed").slice(0, 160);
+        console.error(
+          `deploy-generate: LLM KIT GENERATION FAILED model=${cfg.model} — falling back to deterministic kit (check XAI_API_KEY / XAI_MODEL; a 404 usually means the model id does not exist). error=${llmError}`
+        );
       }
       llmMs = Date.now() - tLlm;
     }

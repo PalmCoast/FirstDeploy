@@ -2,13 +2,14 @@
 // Configuration (Netlify env vars, never hardcode):
 //   XAI_API_KEY   required for LLM generation/chat; without it the engine
 //                 falls back to the deterministic extractor + grounded chat.
-//   XAI_MODEL     optional, default "grok-4.1-fast-non-reasoning". Note: xAI has
-//                 reported this model routed to Grok 4.3 (Dec 2026); set
-//                 XAI_MODEL=grok-4.3 if the owner prefers the direct name.
+//   XAI_MODEL     optional, default "grok-4.3". (The previous default,
+//                 "grok-4.1-fast-non-reasoning", returns 404 at xAI — verified
+//                 live on the deploy preview, Dec 2026.)
 //   XAI_BASE_URL  optional, default "https://api.x.ai/v1".
-// Keys are never logged. Any failure throws and the caller falls back.
+// Keys are never logged. Any failure throws; callers log loudly (console.error)
+// and fall back to the deterministic kit/chat.
 
-export const DEFAULT_XAI_MODEL = "grok-4.1-fast-non-reasoning";
+export const DEFAULT_XAI_MODEL = "grok-4.3";
 export const DEFAULT_XAI_BASE = "https://api.x.ai/v1";
 
 export function xaiConfig(env = process.env) {
@@ -82,12 +83,14 @@ const KIT_SCHEMA_HINT = `Return ONLY a JSON object with this shape:
 export async function generateKitWithLlm({ facts, pages, cfg, fetchImpl = fetch }) {
   if (!cfg?.apiKey) throw new Error("XAI_API_KEY not set");
   const pageText = pages
-    .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${(p.text || "").slice(0, 4000)}`)
+    .map((p, i) => `--- PAGE ${i + 1}: ${p.url} ---\nTitle: ${p.title}\nHeadings: ${(p.headings || []).join("; ")}\n${p.dataText ? `Embedded page data (JSON/meta from the HTML source): ${p.dataText.slice(0, 1200)}\n` : ""}${(p.text || "").slice(0, 4000)}`)
     .join("\n\n")
     .slice(0, 18_000);
   const system = `You build an "AI employee kit" for a small business from ONLY the website text provided.
 Rules:
 - NEVER invent facts. If something (address, hours, prices, phone) is not in the text, use null / omit it. Guessing is a failure.
+- Business name: use the name exactly as it appears in the text. Never expand, guess, or reconstruct a name from the domain/URL. If no name appears in the text, profile.name must be null.
+- POLICIES: never state a business policy that is not explicitly in the text — nothing about booking or appointments ("we don't book appointments", "walk-ins only", "by appointment only"), cancellations, refunds, or payment methods. When in doubt, the script should offer to take a booking request or a message for the team instead.
 - Location is city/region level only: never include a street address.
 - FAQs: produce 10-15 question/answer pairs, each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 10, produce fewer — never pad with invented answers.
 - voiceAgent.systemPrompt: a prompt for a phone voice agent for this business, in the business's tone, including a greeting. The server appends mandatory call-handling rules, so focus on identity, offers, and tone.

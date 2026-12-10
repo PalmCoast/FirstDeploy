@@ -808,13 +808,13 @@ function renderPreviewHtml(kit) {
 :root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
 main{max-width:880px;margin:0 auto;padding:2rem 1rem 8rem}
-h1{font-size:1.6rem;margin:.2rem 0}.sub{color:var(--mute);line-height:1.55}
+h1{font-size:1.6rem;margin:.2rem 0;overflow-wrap:anywhere}.sub{color:var(--mute);line-height:1.55;overflow-wrap:anywhere}
 .tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.25rem;margin:1rem 0}
 .card h2{font-size:1.05rem;margin:.2rem 0 .6rem;color:var(--neon)}
-.meta{color:var(--mute);font-size:.9rem;line-height:1.6}
-table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-top:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top}
-a{color:var(--neon)}pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto}
+.meta{color:var(--mute);font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-top:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+a{color:var(--neon);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto}
 .fd-demo-q{display:block;width:100%;text-align:left;margin:.35rem 0;background:transparent;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;font:inherit}
 .fd-demo-q:hover{border-color:var(--neon)}
 </style>

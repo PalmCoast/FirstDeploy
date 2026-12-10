@@ -3,8 +3,8 @@
 // Defaults to the four PR test sites. Uses XAI_API_KEY/XAI_MODEL from the
 // environment when set; otherwise the deterministic extractor. Writes
 // deploy-test-results/<slug>.json per site and prints a timing table.
-import { mkdir, writeFile } from "node:fs/promises";
-import { assembleKit, crawlSite, extractFacts, finalizeKit } from "../functions-src/deploy/shared.mjs";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { assessReadability, assembleKit, crawlSite, extractFacts, finalizeKit } from "../functions-src/deploy/shared.mjs";
 import { generateKitWithLlm, xaiConfig } from "../functions-src/deploy/llm.mjs";
 
 const DEFAULT_URLS = [
@@ -31,6 +31,13 @@ for (const url of urls) {
     const tE = Date.now();
     const facts = extractFacts(crawl.pages, crawl.rootUrl);
     const extractMs = Date.now() - tE;
+    const readability = assessReadability(facts, facts.extractedFaqs.length);
+    if (!readability.readable) {
+      await rm(`deploy-test-results/${slug}.json`, { force: true });
+      rows.push({ slug, url, ok: false, code: "site_unreadable", strong: readability.strong, missing: readability.missing, totalMs: Date.now() - t0 });
+      console.error(`SITE UNREADABLE ${slug} strong=[${readability.strong.join(", ")}] missing=[${readability.missing.join(", ")}]`);
+      continue;
+    }
     let llmRaw = null;
     let llmError = null;
     let llmMs = 0;
@@ -42,6 +49,7 @@ for (const url of urls) {
         usage = llmRaw.grounding?.usage || null;
       } catch (e) {
         llmError = String(e?.message || e).slice(0, 160);
+        console.error(`LLM KIT GENERATION FAILED model=${cfg.model} — falling back to deterministic kit. error=${llmError}`);
       }
       llmMs = Date.now() - tL;
     }
