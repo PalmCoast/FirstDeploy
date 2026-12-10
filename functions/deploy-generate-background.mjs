@@ -787,7 +787,7 @@ var getStore = (input, options) => {
 // functions-src/deploy/shared.mjs
 import { lookup } from "node:dns/promises";
 import { createHash } from "node:crypto";
-var ENGINE_VERSION = 8;
+var ENGINE_VERSION = 9;
 var BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 var CAPS = {
   maxPages: 6,
@@ -1643,8 +1643,11 @@ function extractServices(pages, { max = 10, preferredOnly = false } = {}) {
     const mergeStop = /* @__PURE__ */ new Set(["and", "the", "of", "with", "a", "s", "hair"]);
     const pricedSets = priced.map(serviceStemSet);
     const keptCats = rest.filter((cat) => {
-      const cs = serviceStemSet(cat);
-      return !pricedSets.some((ps) => [...cs].some((tok) => ps.has(tok) && !mergeStop.has(tok)));
+      const distinctive = [...serviceStemSet(cat)].filter((tok) => !mergeStop.has(tok));
+      return !pricedSets.some((ps) => {
+        const covered = distinctive.filter((tok) => ps.has(tok)).length;
+        return distinctive.length >= 2 && covered >= 2 && covered >= distinctive.length * 0.6;
+      });
     });
     const merged = [...keptCats, ...priced];
     const seenOut = /* @__PURE__ */ new Set();
@@ -2284,7 +2287,7 @@ function recaseNameInKit(kit, name) {
   };
   walk(kit, "");
 }
-var SERVICE_MINOR_WORDS = /* @__PURE__ */ new Set(["and", "or", "of", "the", "with", "a", "an"]);
+var SERVICE_MINOR_WORDS = /* @__PURE__ */ new Set(["and", "or", "of", "the", "with", "a", "an", "style", "styles"]);
 function titleCaseServiceName(name, protectedTokens = /* @__PURE__ */ new Set()) {
   let first = true;
   return String(name || "").replace(/[A-Za-z][A-Za-z']*/g, (w) => {

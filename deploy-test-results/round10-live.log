@@ -1,0 +1,7 @@
+OK  renwater  total=713ms crawl=690ms pages=6 faqs=9 unknowns=profile.hours llm=false
+SITE UNREADABLE discounttire-store-fl-palm-coast strong=[services] missing=[what the business sells, hours, location (city/region), phone, email]
+OK  smalltownrootsorganicsalon  total=286ms crawl=281ms pages=4 faqs=5 unknowns=profile.hours llm=false
+OK  lapiazzacafe  total=250ms crawl=242ms pages=6 faqs=5 unknowns=profile.contact.email llm=false
+
+summary -> deploy-test-results/summary.json
+EXIT=0

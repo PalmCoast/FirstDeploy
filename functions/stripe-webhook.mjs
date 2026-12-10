@@ -1,6 +1,4 @@
-import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);
-
-// src/node_modules/@netlify/runtime-utils/dist/main.js
+// node_modules/@netlify/runtime-utils/dist/main.js
 var getString = (input) => typeof input === "string" ? input : JSON.stringify(input);
 var base64Decode = globalThis.Buffer ? (input) => Buffer.from(input, "base64").toString() : (input) => atob(input);
 var base64Encode = globalThis.Buffer ? (input) => Buffer.from(getString(input)).toString("base64") : (input) => btoa(getString(input));
@@ -19,7 +17,7 @@ var getEnvironment = () => {
   };
 };
 
-// src/node_modules/@netlify/otel/dist/main.js
+// node_modules/@netlify/otel/dist/main.js
 var GET_TRACER = "__netlify__getTracer";
 var getTracer = (name, version) => {
   return globalThis[GET_TRACER]?.(name, version);
@@ -35,7 +33,7 @@ function withActiveSpan(tracer, name, optionsOrFn, contextOrFn, fn) {
   return tracer.withActiveSpan(name, optionsOrFn, contextOrFn, func);
 }
 
-// src/node_modules/@netlify/blobs/dist/chunk-FWVYH726.js
+// node_modules/@netlify/blobs/dist/chunk-FWVYH726.js
 var getEnvironmentContext = () => {
   const context = globalThis.netlifyBlobsContext || getEnvironment().get("NETLIFY_BLOBS_CONTEXT");
   if (typeof context !== "string" || !context) {
@@ -158,13 +156,13 @@ var DEFAULT_RETRY_DELAY = getEnvironment().get("NODE_ENV") === "test" ? 1 : 5e3;
 var MIN_RETRY_DELAY = 1e3;
 var MAX_RETRY = 5;
 var RATE_LIMIT_HEADER = "X-RateLimit-Reset";
-var fetchAndRetry = async (fetch, url, options, attemptsLeft = MAX_RETRY) => {
+var fetchAndRetry = async (fetch2, url, options, attemptsLeft = MAX_RETRY) => {
   try {
-    const res = await fetch(url, options);
+    const res = await fetch2(url, options);
     if (attemptsLeft > 0 && (res.status === 429 || res.status >= 500)) {
       const delay = getDelay(res.headers.get(RATE_LIMIT_HEADER));
       await sleep(delay);
-      return fetchAndRetry(fetch, url, options, attemptsLeft - 1);
+      return fetchAndRetry(fetch2, url, options, attemptsLeft - 1);
     }
     return res;
   } catch (error) {
@@ -173,7 +171,7 @@ var fetchAndRetry = async (fetch, url, options, attemptsLeft = MAX_RETRY) => {
     }
     const delay = getDelay();
     await sleep(delay);
-    return fetchAndRetry(fetch, url, options, attemptsLeft - 1);
+    return fetchAndRetry(fetch2, url, options, attemptsLeft - 1);
   }
 };
 var getDelay = (rateLimitReset) => {
@@ -187,11 +185,11 @@ var sleep = (ms) => new Promise((resolve) => {
 });
 var SIGNED_URL_ACCEPT_HEADER = "application/json;type=signed-url";
 var Client = class {
-  constructor({ apiURL, consistency, edgeURL, fetch, region, siteID, token, uncachedEdgeURL }) {
+  constructor({ apiURL, consistency, edgeURL, fetch: fetch2, region, siteID, token, uncachedEdgeURL }) {
     this.apiURL = apiURL;
     this.consistency = consistency ?? "eventual";
     this.edgeURL = edgeURL;
-    this.fetch = fetch ?? globalThis.fetch;
+    this.fetch = fetch2 ?? globalThis.fetch;
     this.region = region;
     this.siteID = siteID;
     this.token = token;
@@ -343,7 +341,7 @@ var getClientOptions = (options, contextOverride) => {
   return clientOptions;
 };
 
-// src/node_modules/@netlify/blobs/dist/main.js
+// node_modules/@netlify/blobs/dist/main.js
 var LEGACY_STORE_INTERNAL_PREFIX = "netlify-internal/legacy-namespace/";
 var STATUS_OK = 200;
 var STATUS_PRE_CONDITION_FAILED = 412;
@@ -786,32 +784,337 @@ var getStore = (input, options) => {
   );
 };
 
-// src/netlify/functions/stripe-webhook.mjs
+// functions-src/deploy/commerce.mjs
 import { createHmac, timingSafeEqual } from "node:crypto";
-var TOLERANCE_SEC = 300;
-function verifySignature(payload, header, secret, nowSec = Math.floor(Date.now() / 1e3)) {
+var SITE_ORIGIN = "https://firstdeploy.ai";
+var PH_HOST = "https://us.i.posthog.com";
+var PH_PROJECT_TOKEN = "phc_y9BPZxQLpF7FviUKN6JSBqSUD7fcnwXuXzHzDQ8asLjv";
+var DEFAULT_AGENTMAIL_INBOX = "hivesales@agentmail.to";
+var cleanPlan = (raw) => {
+  const p = String(raw || "").trim().toLowerCase();
+  if (p === "keep_it" || p === "keepit" || p === "keep") return "keep_it";
+  if (p === "agency") return "agency";
+  return null;
+};
+var isValidKitId = (s) => /^dk_[A-Za-z0-9_-]{4,60}$/.test(String(s || ""));
+var isValidAccountId = (s) => /^agency_[A-Za-z0-9_-]{4,80}$/.test(String(s || ""));
+var cleanUtm = (s, max = 100) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, max);
+var UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+function normalizeUtms(input) {
+  const src = input && typeof input === "object" ? input.utm && typeof input.utm === "object" ? input.utm : input : {};
+  const out = {};
+  for (const k of UTM_KEYS) {
+    const v = cleanUtm(src[k]);
+    if (v) out[k] = v;
+  }
+  return out;
+}
+var EMAIL_RE = /^[^\s@<>"',;]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+var cleanEmail = (s) => {
+  const e = String(s || "").trim().slice(0, 254);
+  return EMAIL_RE.test(e) ? e : "";
+};
+var checkoutKey = (sessionId) => `checkout/${sessionId}`;
+var orderKey = (sessionId) => `deploy-order/${sessionId}`;
+var agencyKey = (accountId) => `agency/${accountId}`;
+var subscriptionIndexKey = (subscriptionId) => `subscription/${subscriptionId}`;
+function embedSnippetForKit(kitId) {
+  return `<script src="${SITE_ORIGIN}/assets/deploy-widget.js" data-deploy-id="${kitId}" async></script>`;
+}
+var SIG_TOLERANCE_SEC = 300;
+function verifyStripeSignature(payload, header, secret, nowSec = Math.floor(Date.now() / 1e3)) {
   if (!header || !secret) return false;
   const parts = /* @__PURE__ */ Object.create(null);
   const v1 = [];
   for (const kv of String(header).split(",")) {
     const i = kv.indexOf("=");
     if (i < 0) continue;
-    const k = kv.slice(0, i).trim(), v = kv.slice(i + 1).trim();
+    const k = kv.slice(0, i).trim();
+    const v = kv.slice(i + 1).trim();
     if (k === "v1") v1.push(v);
     else parts[k] = v;
   }
   const t = parseInt(parts.t, 10);
-  if (!Number.isInteger(t) || Math.abs(nowSec - t) > TOLERANCE_SEC || !v1.length) return false;
+  if (!Number.isInteger(t) || Math.abs(nowSec - t) > SIG_TOLERANCE_SEC || !v1.length) return false;
   const expected = createHmac("sha256", secret).update(`${t}.${payload}`, "utf8").digest();
   return v1.some((sig) => {
     const b = Buffer.from(sig, "hex");
     return b.length === expected.length && timingSafeEqual(b, expected);
   });
 }
+function parseDeployCheckoutSession(session) {
+  const md = session?.metadata || {};
+  const ref = String(session?.client_reference_id || "");
+  const plan = cleanPlan(md.plan);
+  const kitId = isValidKitId(md.kit_id) ? md.kit_id : isValidKitId(ref) ? ref : "";
+  const accountId = isValidAccountId(md.account_id) ? md.account_id : isValidAccountId(ref) ? ref : "";
+  return {
+    plan,
+    kitId,
+    accountId,
+    customer: session?.customer || null,
+    subscription: typeof session?.subscription === "string" ? session.subscription : session?.subscription?.id || null,
+    email: cleanEmail(session?.customer_details?.email || session?.customer_email || ""),
+    amountTotal: session?.amount_total ?? null,
+    currency: session?.currency || null,
+    paymentStatus: session?.payment_status || null,
+    sessionId: session?.id || "",
+    utm: normalizeUtms(md)
+  };
+}
+async function capturePostHogEvent({ event, distinctId, properties = {}, fetchImpl = fetch, env = {}, timeoutMs = 2500 }) {
+  const apiKey = env.POSTHOG_API_KEY || PH_PROJECT_TOKEN;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(`${PH_HOST}/batch/`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        api_key: apiKey,
+        batch: [
+          {
+            event,
+            distinct_id: String(distinctId || "anonymous").slice(0, 400),
+            properties: { ...properties, $lib: "firstdeploy-server", source: "server" },
+            timestamp: (/* @__PURE__ */ new Date()).toISOString()
+          }
+        ]
+      })
+    });
+    if (!res.ok) throw new Error(`PostHog capture failed (${res.status})`);
+    return true;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+var escHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function composeDeliveryEmail({ businessName = "", plan, kitId = "", accountId = "", sessionId = "", origin = SITE_ORIGIN }) {
+  const name = businessName || "your business";
+  const embed = kitId ? embedSnippetForKit(kitId) : "";
+  const downloadUrl = kitId ? `${String(origin).replace(/\/$/, "")}/api/deploy/download/${kitId}?session_id=${encodeURIComponent(sessionId)}` : "";
+  const successUrl = `${String(origin).replace(/\/$/, "")}/deploy/success?session_id=${encodeURIComponent(sessionId)}`;
+  const subject = plan === "agency" ? "Your First Deploy Agency account is active" : `Your AI assistant for ${name} is ready`;
+  const lines = [
+    `Hi \u2014 thanks for choosing First Deploy.`,
+    plan === "agency" ? `Your Agency account (${accountId}) is active: up to 10 white-label client sites, with no First Deploy branding on your clients' sites.` : `Your AI chat assistant for ${name}, built from your website, is now paid and live-ready.`
+  ];
+  if (kitId) {
+    lines.push(``, `Add this snippet to your site (just before </body>):`, ``, embed, ``);
+    lines.push(`Download your full kit: ${downloadUrl}`);
+    lines.push(`Or open your success page anytime: ${successUrl}`);
+  } else {
+    lines.push(``, `Generate a client preview at ${String(origin).replace(/\/$/, "")}/deploy/ \u2014 paste the client site URL and you'll get a preview, embed snippet, and kit download for each site.`);
+    lines.push(`Your success page: ${successUrl}`);
+  }
+  lines.push(``, `Questions? Reply to this email.`, ``, `\u2014 First Deploy, Palm Coast, FL`);
+  const text = lines.join("\n");
+  const html = `<div style="font-family:system-ui,sans-serif;color:#0b1736;line-height:1.6">
+<p>Hi \u2014 thanks for choosing First Deploy.</p>
+<p>${escHtml(plan === "agency" ? `Your Agency account (${accountId}) is active: up to 10 white-label client sites, with no First Deploy branding on your clients' sites.` : `Your AI chat assistant for ${escHtml(name)}, built from your website, is now paid and live-ready.`)}</p>
+${kitId ? `<p>Add this snippet to your site (just before <code>&lt;/body&gt;</code>):</p><pre style="white-space:pre-wrap;background:#0b1736;color:#f8fafc;padding:12px;border-radius:10px">${escHtml(embed)}</pre><p><a href="${escHtml(downloadUrl)}">Download your full kit</a> \xB7 <a href="${escHtml(successUrl)}">Open your success page</a></p>` : `<p>Generate a client preview at <a href="${escHtml(String(origin).replace(/\/$/, "") + "/deploy/")}">${escHtml(String(origin).replace(/\/$/, "") + "/deploy/")}</a> \u2014 paste the client site URL and you'll get a preview, embed snippet, and kit download for each site.</p><p><a href="${escHtml(successUrl)}">Open your success page</a></p>`}
+<p>Questions? Reply to this email.</p>
+<p>\u2014 First Deploy, Palm Coast, FL</p>
+</div>`;
+  return { subject, text, html };
+}
+async function sendDeliveryEmail({ to, businessName, plan, kitId, accountId, sessionId, origin, env = {}, fetchImpl = fetch }) {
+  const apiKey = env.AGENTMAIL_API_KEY || "";
+  if (!apiKey) return { sent: false, configured: false };
+  const inbox = env.AGENTMAIL_INBOX_ID || DEFAULT_AGENTMAIL_INBOX;
+  const { subject, text, html } = composeDeliveryEmail({ businessName, plan, kitId, accountId, sessionId, origin });
+  const res = await fetchImpl(`https://api.agentmail.to/v0/inboxes/${encodeURIComponent(inbox)}/messages/send`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+    body: JSON.stringify({ to: [to], subject, text, html })
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`AgentMail send failed (${res.status}): ${detail.slice(0, 160)}`);
+  }
+  return { sent: true, configured: true };
+}
+async function storeGet(store, key) {
+  try {
+    return await store.get(key, { type: "json" }) || null;
+  } catch {
+    return null;
+  }
+}
+async function unlockKitForSession({ store, session, origin = SITE_ORIGIN, env = {}, fetchImpl = fetch, captureImpl, sendEmailImpl }) {
+  const info = parseDeployCheckoutSession(session);
+  if (!info.plan || session?.metadata?.source !== "deploy-checkout") return { handled: false };
+  const paid = info.paymentStatus === "paid";
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const existingOrder = await storeGet(store, orderKey(info.sessionId));
+  if (existingOrder?.status === "done") {
+    return { handled: true, alreadyProcessed: true, paid: true, ...info };
+  }
+  let kit = null;
+  if (paid && info.kitId) {
+    kit = await storeGet(store, info.kitId);
+    if (kit) {
+      kit.paid = true;
+      kit.plan = info.plan;
+      kit.customer = info.customer;
+      kit.subscription = info.subscription;
+      kit.checkoutSessionId = info.sessionId;
+      kit.paidAt = kit.paidAt || nowIso;
+      if (info.accountId) kit.accountId = info.accountId;
+      await store.setJSON(info.kitId, kit);
+    }
+  }
+  if (paid && info.accountId) {
+    const agency = await storeGet(store, agencyKey(info.accountId)) || { id: info.accountId, kitIds: [] };
+    agency.status = "active";
+    agency.plan = info.plan;
+    agency.customer = info.customer;
+    agency.subscription = info.subscription;
+    agency.email = info.email || agency.email || "";
+    agency.paidAt = agency.paidAt || nowIso;
+    agency.kitIds = [.../* @__PURE__ */ new Set([...agency.kitIds || [], ...info.kitId ? [info.kitId] : []])];
+    await store.setJSON(agencyKey(info.accountId), agency);
+  }
+  if (paid && info.subscription) {
+    await store.setJSON(subscriptionIndexKey(info.subscription), {
+      kitId: info.kitId || null,
+      accountId: info.accountId || null,
+      plan: info.plan,
+      customer: info.customer,
+      sessionId: info.sessionId
+    });
+  }
+  const order = {
+    ...existingOrder || {},
+    sessionId: info.sessionId,
+    plan: info.plan,
+    kitId: info.kitId || null,
+    accountId: info.accountId || null,
+    customer: info.customer,
+    subscription: info.subscription,
+    email: info.email || null,
+    amountTotal: info.amountTotal,
+    currency: info.currency,
+    utm: info.utm,
+    updatedAt: nowIso
+  };
+  if (!paid) {
+    order.status = "pending_payment";
+    await store.setJSON(orderKey(info.sessionId), order).catch(() => {
+    });
+    await store.setJSON(checkoutKey(info.sessionId), { ...order, status: "pending_payment" }).catch(() => {
+    });
+    return { handled: true, alreadyProcessed: false, paid: false, ...info };
+  }
+  order.status = "unlocked";
+  if (!order.posthogSent) {
+    const capture = captureImpl || ((args) => capturePostHogEvent({ ...args, fetchImpl, env }));
+    try {
+      await capture({
+        event: "paid",
+        distinctId: info.customer || info.kitId || info.accountId || info.sessionId,
+        properties: {
+          plan: info.plan,
+          kit_id: info.kitId || "",
+          account_id: info.accountId || "",
+          customer: info.customer || "",
+          subscription: info.subscription || "",
+          session_id: info.sessionId,
+          amount_total: info.amountTotal,
+          currency: info.currency,
+          business_name: kit?.profile?.name || "",
+          ...info.utm
+        }
+      });
+      order.posthogSent = true;
+    } catch (e) {
+      console.error("deploy-webhook: PostHog paid capture failed:", String(e?.message || e).slice(0, 160));
+    }
+  }
+  await store.setJSON(orderKey(info.sessionId), order).catch(() => {
+  });
+  let emailSent = !!order.emailSent;
+  let emailConfigured = !!(env.AGENTMAIL_API_KEY || sendEmailImpl);
+  if (!order.emailSent && info.email) {
+    const send = sendEmailImpl || ((args) => sendDeliveryEmail({ ...args, fetchImpl, env }));
+    try {
+      const r = await send({
+        to: info.email,
+        businessName: kit?.profile?.name || "",
+        plan: info.plan,
+        kitId: info.kitId,
+        accountId: info.accountId,
+        sessionId: info.sessionId,
+        origin
+      });
+      emailSent = !!r?.sent;
+      emailConfigured = r?.configured !== false;
+      if (emailSent) order.emailSent = true;
+    } catch (e) {
+      order.emailError = String(e?.message || e).slice(0, 200);
+      await store.setJSON(orderKey(info.sessionId), order).catch(() => {
+      });
+      throw e;
+    }
+  }
+  order.status = "done";
+  order.emailConfigured = emailConfigured;
+  await store.setJSON(orderKey(info.sessionId), order);
+  await store.setJSON(checkoutKey(info.sessionId), { ...order, status: "paid" }).catch(() => {
+  });
+  return { handled: true, alreadyProcessed: false, paid: true, emailSent, ...info };
+}
+async function relockForSubscriptionDeleted({ store, subscription }) {
+  const sub = subscription || {};
+  const md = sub.metadata || {};
+  let kitId = isValidKitId(md.kit_id) ? md.kit_id : "";
+  let accountId = isValidAccountId(md.account_id) ? md.account_id : "";
+  if (!kitId && !accountId && sub.id) {
+    const idx = await storeGet(store, subscriptionIndexKey(sub.id));
+    if (idx) {
+      kitId = idx.kitId || "";
+      accountId = idx.accountId || "";
+    }
+  }
+  if (!kitId && !accountId) return { handled: false };
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  if (kitId) {
+    const kit = await storeGet(store, kitId);
+    if (kit) {
+      kit.paid = false;
+      kit.subscriptionStatus = "deleted";
+      kit.relockedAt = nowIso;
+      await store.setJSON(kitId, kit);
+    }
+  }
+  if (accountId) {
+    const agency = await storeGet(store, agencyKey(accountId));
+    if (agency) {
+      agency.status = "canceled";
+      agency.relockedAt = nowIso;
+      await store.setJSON(agencyKey(accountId), agency);
+      for (const linkedKitId of agency.kitIds || []) {
+        if (!linkedKitId || linkedKitId === kitId) continue;
+        const linked = await storeGet(store, linkedKitId);
+        if (linked) {
+          linked.paid = false;
+          linked.subscriptionStatus = "deleted";
+          linked.relockedAt = nowIso;
+          await store.setJSON(linkedKitId, linked);
+        }
+      }
+    }
+  }
+  return { handled: true, kitId, accountId };
+}
+
+// functions-src/stripe-webhook.mjs
+var verifySignature = verifyStripeSignature;
 var stripe_webhook_default = async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const payload = await req.text();
-  if (!verifySignature(payload, req.headers.get("stripe-signature"), process.env.STRIPE_WEBHOOK_SECRET)) {
+  if (!verifyStripeSignature(payload, req.headers.get("stripe-signature"), process.env.STRIPE_WEBHOOK_SECRET)) {
     return new Response("Bad signature", { status: 400 });
   }
   let event;
@@ -848,6 +1151,28 @@ var stripe_webhook_default = async (req) => {
     } catch (e) {
       console.error("stripe-webhook: blob write failed", String(e).slice(0, 200));
       return new Response("Store failed", { status: 500 });
+    }
+  }
+  if ((type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") && s.metadata?.source === "deploy-checkout") {
+    try {
+      const kits = getStore({ name: "deploy-kits", consistency: "strong" });
+      const result = await unlockKitForSession({ store: kits, session: s, origin: new URL(req.url).origin, env: process.env });
+      console.log(`stripe-webhook: deploy checkout ${s.id} plan=${result.plan || ""} paid=${result.paid} already=${!!result.alreadyProcessed}`);
+      return new Response(JSON.stringify({ received: true }), { status: 200, headers: { "content-type": "application/json" } });
+    } catch (e) {
+      console.error("stripe-webhook: deploy unlock failed", String(e?.message || e).slice(0, 200));
+      return new Response("Unlock failed", { status: 500 });
+    }
+  }
+  if (type === "customer.subscription.deleted" && (s.metadata?.source === "deploy-checkout" || s.metadata?.kit_id || s.metadata?.account_id)) {
+    try {
+      const kits = getStore({ name: "deploy-kits", consistency: "strong" });
+      const result = await relockForSubscriptionDeleted({ store: kits, subscription: s });
+      console.log(`stripe-webhook: subscription deleted ${s.id} handled=${result.handled}`);
+      return new Response(JSON.stringify({ received: true }), { status: 200, headers: { "content-type": "application/json" } });
+    } catch (e) {
+      console.error("stripe-webhook: relock failed", String(e?.message || e).slice(0, 200));
+      return new Response("Relock failed", { status: 500 });
     }
   }
   return new Response(JSON.stringify({ received: true }), { status: 200, headers: { "content-type": "application/json" } });

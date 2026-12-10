@@ -511,3 +511,156 @@ re-verified at 390px (scrollWidth == innerWidth, no overflow). Note: with
 `XAI_API_KEY` set on the preview, first-time generation now completes via the
 background function and the client polls status — the owner live test should
 confirm no 504s and watch `XAI_GENERATE_MODEL` latency if set.
+
+---
+
+## Round 10 — Deploy in 2 Minutes goes public + Stripe commerce (2026-12-10)
+
+Same branch/PR #38, not merged. Daniel approved live Stripe pricing on
+acct_1SqPSHFJWYd4pYux (Palm Coast AI): Keep It = $49 one-time setup
+(price_1UkvzBFJWYd4pYuxQBmPBJJC) + $29/mo (price_1UkvzBFJWYd4pYuxTxZzutPa,
+prod_VmUz8vosJPPU37); Agency = $199/mo (price_1UkvzCFJWYd4pYuxFh6PObhw,
+prod_VmUzqbpgVjFCDo), up to 10 white-label client sites, no First Deploy
+branding.
+
+### Built
+- **Public landing `/deploy/`** (indexable now; noindex kept on
+  `/deploy/preview/*` and `/deploy/success/*` only): paste-URL hero →
+  free preview (async generate + status polling retained), preview
+  section with services/demo questions/live widget, Keep It + Agency
+  plan cards, how-it-works, no-guessing grounding section, FAQ, footer
+  "First Deploy · Palm Coast, FL". Open Graph + X large-card tags with
+  new 1200x630 navy/cyan share image (`/deploy/og-deploy.png`, headline
+  "Paste your URL. Meet your AI assistant."). No orange/rust, no
+  competitor names, no invented numbers, no money-back/guarantee/
+  free-trial wording (enforced by tests).
+- **Server-side Stripe Checkout** (`POST /api/deploy/checkout`): Keep It
+  = subscription mode with both line items (setup first, then monthly);
+  Agency = subscription mode, client_reference_id = agency account id.
+  Metadata: source/site/plan/kit_id/account_id + UTMs; subscription
+  metadata mirrors them. Key from existing `STRIPE_SECRET_KEY`; never
+  logged. Same-origin + honeypot + rate limit like generate.
+- **Webhook** (`POST /api/stripe/webhook`, same endpoint/secret as the
+  existing go-deposit flow, whose behavior is preserved):
+  `checkout.session.completed` + `async_payment_succeeded` with
+  metadata.source=deploy-checkout unlock the kit in Blobs
+  (paid=true, plan, customer, subscription), idempotent per session via
+  `deploy-order/<sessionId>`; `customer.subscription.deleted` relocks
+  the kit (and Agency-linked kits). Signature verified HMAC-SHA256 with
+  300s tolerance using `STRIPE_WEBHOOK_SECRET`. Server-side PostHog
+  `paid` event fires once per session.
+- **Success page** `/deploy/success?session_id=...`: verifies the session
+  server-side (`GET /api/deploy/checkout-status`); paid state shows the
+  embed snippet (copy button), kit download (`GET /api/deploy/download/:kitId`
+  re-verifies payment server-side), and next steps. Unpaid/unknown
+  sessions show preview-only messaging — no embed/download.
+- **Delivery email** via the repo's existing AgentMail path
+  (`POST api.agentmail.to/v0/inboxes/{inbox}/messages/send`, inbox
+  hivesales@agentmail.to): embed code + download link. No-op without
+  `AGENTMAIL_API_KEY`; a configured-but-failed send returns 500 from the
+  webhook so Stripe retries only the email step.
+- **PostHog**: `buy_click` on each plan button (plan, kit_id, UTMs via
+  sendBeacon), server `checkout_started` from the checkout function,
+  server `paid` from the webhook. UTMs captured on landing → sessionStorage
+  → Checkout metadata.
+- **Round-9 leftovers**: "Men's haircut & style" lowercase (style/styles
+  are minor words now); STR extraction includes literal "Smoothing
+  treatments" and "Full Natural Hair color" alongside priced Lasio/Color
+  Touch (category folds into a priced variant only when the variant
+  covers ≥2 distinctive tokens and ≥60% of distinctive tokens); status
+  endpoint returns **422 for `site_unreadable`** (payload shape unchanged;
+  pollers parse JSON regardless of HTTP status). `ENGINE_VERSION` 8 → 9.
+
+### Env vars / Stripe setup needed (see PR comment for full list)
+- Netlify: `STRIPE_SECRET_KEY` (existing), `STRIPE_WEBHOOK_SECRET`,
+  `AGENTMAIL_API_KEY` (new, required for delivery email). Optional:
+  `AGENTMAIL_INBOX_ID`, `STRIPE_PRICE_DEPLOY_KEEP_SETUP/_KEEP_MONTHLY/_AGENCY`
+  (test-mode overrides), `DEPLOY_RATE_CHECKOUT_PER_HOUR`.
+- Stripe webhook endpoint: `https://firstdeploy.ai/api/stripe/webhook`
+  with events `checkout.session.completed`,
+  `checkout.session.async_payment_succeeded`,
+  `customer.subscription.deleted` (the existing deposit events can share
+  the same endpoint/secret).
+
+### Tests
+- `npm test`: **91/91** (20 new round-10 tests: signature valid/tampered/
+  wrong-secret/expired; checkout params both plans + env overrides;
+  unlock idempotency — duplicate session sends no second email/capture;
+  unpaid never unlocks; email-failure retry semantics; Agency account
+  activation/linkage; relock via metadata and via subscription index;
+  success-payload gating; AgentMail request shape; landing/headers/
+  OG/forbidden-wording static assertions).
+- Live deterministic rerun (v9): STR services include literal "Smoothing
+  treatments" + "Full Natural Hair color", "Men's haircut & style $30+"
+  lowercase; REN Water casing intact; La Piazza online-vs-phone-in
+  conflict warning present; Discount Tire still `site_unreadable`.
+  (Local rerun ran llm=false — no XAI key in this environment; LLM path
+  is covered by fake-fetch unit tests. Preview LLM check is Daniel's.)
+- Screenshots (landing hero/preview/plans + paid success at 1440 and
+  390, in deploy-test-results/screenshots/): all pass, zero horizontal
+  overflow at 390. Note: screenshot stubs serve the embed snippet from
+  the local test server; production payloads use firstdeploy.ai.
+- Blocked without credentials in this environment: no Stripe test-mode
+  keys/prices visible, no `stripe` CLI, no Netlify CLI — so a real
+  end-to-end paid checkout + webhook delivery could not be executed
+  here. Signature verification is unit-tested; preview probes (bad
+  signature → 400, checkout validation) are in the PR comment. A true
+  E2E needs test-mode keys on the preview (see PR comment steps).
+
+### Round-10 preview probes (PR branch preview, 2026-12-10)
+Preview: https://6b1a0003709ed63a6e2fad76--first-deploy-ai.netlify.app/
+(deploy-preview of cursor/deploy-2min-engine-beff @ 400a98c, ready).
+
+- Landing: GET /deploy/ 200 with og:image + plan buttons; GET
+  /deploy/og-deploy.png 200 image/png. Preview responses carry Netlify's
+  automatic deploy-preview `X-Robots-Tag: noindex` on every path (platform
+  behavior; production does not get it, and prod /deploy/ stays indexable
+  via the updated site/_headers).
+- Webhook: POST /api/stripe/webhook with a forged signature → 400
+  "Bad signature" (verification live; STRIPE_WEBHOOK_SECRET is set on the
+  preview).
+- Checkout validation: bad plan → 400 bad_plan; Keep It without kit →
+  400 kit_required; Keep It with unknown kit → 404 kit_not_found.
+- Agency checkout: POST created a real Checkout session server-side
+  (cs_live_…; the preview env currently holds the LIVE key — the URL was
+  never opened, per instructions, and the unpaid session expires in 24h).
+  GET /api/deploy/checkout-status read it back server-side: paid=false,
+  plan=agency, accountId set. GET /api/deploy/download/:kitId with that
+  unpaid session → 403 payment_required.
+- Still blocked: a true paid E2E. Because the preview holds live keys,
+  do NOT complete a real-card checkout against the preview. For a safe
+  E2E, set Deploy-Preview-scoped test-mode values in Netlify
+  (STRIPE_SECRET_KEY test key, STRIPE_PRICE_DEPLOY_* test prices,
+  test-mode webhook secret for the preview endpoint) and pay with Stripe
+  test card 4242…; expect kit paid=true, PostHog `paid`, delivery email.
+  PR #38 was merged by Daniel at 01:17Z (round 9); round 10 ships as PR
+  #39 from the same branch. Agent did not merge.
+
+### Round 11 — Daniel's branding for PR #39 (2026-12-10)
+- Landing hero is now "Always open. Even when you're closed." with the
+  exact subhead "Put in your website and get an assistant that answers
+  your customers' questions, day or night." Paste box sits directly
+  under it; input label is "Your website address". Visible copy across
+  the landing was rewritten in plain everyday words (no "URL" in
+  headline copy, "small piece of code" instead of embed-snippet jargon,
+  "Questions it can answer" instead of FAQs), aimed at small business
+  owners. All price/plan facts unchanged.
+- New logo recreated as clean SVG: navy (#0B1F4D) rounded browser window
+  with three top-bar dots, bottom-left chat-bubble tail, lime (#8BE11F)
+  bolt; wordmark "Deploy in" navy / "2" lime / "Minutes" electric blue
+  (#1F6BFF) on line two. Assets: site/deploy/logo.svg (header lockup,
+  displayed at 52px), site/deploy/favicon.svg (icon-only; used as the
+  landing page favicon — the site-wide favicon on other pages was left
+  untouched). Landing theme switched to white to sit the logo on white
+  as briefed; no orange or rust anywhere. The success page was not
+  restyled in this round.
+- og-deploy.png regenerated at 1200x630 (white, logo lockup, new
+  headline, subhead, firstdeploy.ai/deploy). og:title and twitter:title
+  are now "Always open. Even when you're closed. | Deploy in 2 Minutes".
+- Tests: 91/91, including the forbidden-wording assertions (no
+  guarantee/money-back/free-trial wording, no competitor names, no
+  hardcoded Stripe links) plus new headline/title/logo/no-URL-jargon
+  assertions. Screenshots: landing hero/preview/plans + success at 1440
+  and 390 — all pass, zero horizontal overflow at 390.
+  No env vars changed (separate test-key process noted by Daniel).
+  Not merged.

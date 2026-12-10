@@ -3,57 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Deploy engine test (internal) | First Deploy</title>
-<meta name="theme-color" content="#061A2E">
+<title>Always open. Even when you're closed. | Deploy in 2 Minutes</title>
+<meta name="description" content="Put in your website address and get a free preview of a chat assistant built from your own site. It answers your customers' questions day or night — or takes a message when it isn't sure.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://firstdeploy.ai/deploy/">
+<link rel="icon" href="/deploy/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Deploy in 2 Minutes">
+<meta property="og:title" content="Always open. Even when you're closed. | Deploy in 2 Minutes">
+<meta property="og:description" content="Put in your website and get an assistant that answers your customers' questions, day or night.">
+<meta property="og:url" content="https://firstdeploy.ai/deploy/">
+<meta property="og:image" content="https://firstdeploy.ai/deploy/og-deploy.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Deploy in 2 Minutes — Always open. Even when you're closed.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Always open. Even when you're closed. | Deploy in 2 Minutes">
+<meta name="twitter:description" content="Put in your website and get an assistant that answers your customers' questions, day or night.">
+<meta name="twitter:image" content="https://firstdeploy.ai/deploy/og-deploy.png">
+<meta name="twitter:image:alt" content="Deploy in 2 Minutes — Always open. Even when you're closed.">
 <style>
-:root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
+:root{--ink:#0b1f4d;--blue:#1f6bff;--lime:#8be11f;--line:#d9e2f0;--mute:#50617a;--panel:#f5f9ff;--err:#b42318}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
-main{max-width:860px;margin:0 auto;padding:2.5rem 1rem 4rem}
-.tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
-h1{font-size:1.7rem;margin:.6rem 0 .4rem}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#ffffff;color:var(--ink)}
+main{max-width:880px;margin:0 auto;padding:0 1rem 4rem}
+.site-head{max-width:880px;margin:0 auto;padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{display:block;height:52px;width:auto}
+.site-head nav{display:flex;gap:1.2rem}
+.site-head nav a{color:var(--mute);text-decoration:none;font-size:.92rem}
+.site-head nav a:hover{color:var(--blue)}
+.hero{padding:2.2rem 0 .5rem;text-align:left}
+h1{font-size:2.6rem;line-height:1.12;margin:.8rem 0 .6rem;overflow-wrap:anywhere}
+h2{font-size:1.45rem;margin:.2rem 0 .8rem}
+h3{font-size:1rem;color:var(--blue);margin:1rem 0 .4rem}
 p{color:var(--mute);line-height:1.6}
+.lede{font-size:1.15rem;color:#33475f;max-width:640px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.25rem;margin:1.25rem 0}
-.card h2{font-size:1.05rem;color:var(--neon);margin:.2rem 0 .8rem}
 label{display:block;font-weight:600;margin-bottom:.4rem}
-input[type=url]{width:100%;font:inherit;background:var(--void);color:var(--white);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem}
-button{font:inherit;font-weight:700;background:var(--neon);color:var(--void);border:0;border-radius:10px;padding:.7rem 1.3rem;cursor:pointer;margin-top:.9rem}
+.url-row{display:flex;gap:.7rem;flex-wrap:wrap}
+input[type=url]{flex:1;min-width:220px;font:inherit;background:#ffffff;color:var(--ink);border:1px solid #b9c8de;border-radius:10px;padding:.75rem .9rem}
+input[type=url]:focus{outline:2px solid var(--blue);outline-offset:1px}
+button{font:inherit;font-weight:700;background:var(--lime);color:var(--ink);border:0;border-radius:10px;padding:.75rem 1.3rem;cursor:pointer}
+button:hover{filter:brightness(.96)}
 button:disabled{opacity:.55;cursor:wait}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.err{color:#fda4af}
+.err{color:var(--err);min-height:1.4em}
 .meta{color:var(--mute);font-size:.92rem;line-height:1.65}
-a{color:var(--neon)}
-.timings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem}
-.timings div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem}
-.timings b{display:block;font-size:1.15rem}
-.timings span{color:var(--mute);font-size:.8rem}
-pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.78rem;max-height:300px;overflow:auto}
+a{color:var(--blue)}
+.points{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:.9rem 0 0;padding:0;list-style:none}
+.points li{color:#33475f;font-size:.92rem}
+.points li::before{content:"✓ ";color:#5c940d;font-weight:800}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0}
+.plan-card{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:1.4rem;display:flex;flex-direction:column}
+.plan-card.featured{border-color:var(--blue);box-shadow:0 8px 24px rgba(11,31,77,.08)}
+.plan-card h3{color:var(--ink);font-size:1.25rem;margin:0 0 .3rem}
+.price{font-size:1.05rem;color:#33475f;margin:.2rem 0 .8rem}
+.price b{font-size:1.6rem;color:var(--blue)}
+.plan-card ul{margin:0 0 1.2rem;padding-left:1.1rem;color:var(--mute);line-height:1.65;flex:1}
+.plan-card button{width:100%}
+.plan-note{font-size:.85rem;text-align:center;margin:.6rem 0 0}
+#biz-services{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0 .8rem;padding:0;list-style:none}
+#biz-services li{border:1px solid var(--line);background:#ffffff;border-radius:999px;padding:.25rem .7rem;color:var(--ink);font-size:.9rem}
+.demo-q{display:block;width:100%;text-align:left;margin:.35rem 0;background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;cursor:pointer;font:inherit;font-weight:400}
+.demo-q:hover{border-color:var(--blue)}
+.steps{color:var(--mute);line-height:1.8;padding-left:1.2rem}
+details{border-top:1px solid var(--line);padding:.7rem 0}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:.5rem 0 0}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 1rem;color:var(--mute);font-size:.9rem;text-align:center}
+footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem}
+@media (max-width:640px){
+  h1{font-size:1.9rem}
+  .logo{height:42px}
+  .plans{grid-template-columns:1fr}
+  .url-row{flex-direction:column}
+  .url-row button{width:100%}
+}
 </style>
 </head>
 <body>
+<header class="site-head">
+<a href="/" aria-label="First Deploy home"><img class="logo" src="/deploy/logo.svg" alt="Deploy in 2 Minutes" width="360" height="120"></a>
+<nav>
+<a href="#preview">Preview</a>
+<a href="#plans">Plans</a>
+<a href="#how">How it works</a>
+</nav>
+</header>
 <main>
-<span class="tag">Internal test — phase 1</span>
-<h1>Deploy in 2 Minutes engine test</h1>
-<p>Paste a business website. The engine crawls the homepage plus a few same-domain pages (respecting robots.txt), extracts only facts found on the site, generates the agent kit, and returns a working chat preview. Unlisted and noindexed; added for internal testing ahead of the public page (phase 2).</p>
-
-<form id="deploy-form" class="card" novalidate>
-<label for="business-url">Business website URL</label>
+<section class="hero">
+<h1>Always open. Even when you're closed.</h1>
+<p class="lede">Put in your website and get an assistant that answers your customers' questions, day or night.</p>
+<form id="deploy-form" novalidate>
+<label for="business-url">Your website address</label>
+<div class="url-row">
 <input id="business-url" name="url" type="url" required autocomplete="off" placeholder="https://yourbusiness.com" maxlength="500">
+<button id="run-btn" type="submit">Build my preview</button>
+</div>
 <div class="hp" aria-hidden="true"><label for="company_website">Leave blank</label><input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
-<button id="run-btn" type="submit">Generate agent kit</button>
 <p id="status" class="meta" role="status"></p>
 <p id="error" class="err" role="alert"></p>
 </form>
+<ul class="points">
+<li>Answers only from your website</li>
+<li>Takes a message when it isn't sure</li>
+<li>No card needed to see your preview</li>
+</ul>
+</section>
 
-<section id="result" class="card" hidden>
-<h2 id="result-title">Kit</h2>
-<div class="timings" id="timings"></div>
-<p class="meta" id="result-meta"></p>
-<p><a id="preview-link" href="#" target="_blank" rel="noopener">Open the chat preview</a> · <a id="kit-link" href="#" target="_blank" rel="noopener">Kit JSON</a></p>
-<details><summary class="meta">Kit JSON</summary><pre id="kit-json"></pre></details>
+<section id="preview" class="card" hidden>
+<h2 id="preview-title">Your preview</h2>
+<p id="preview-sell"></p>
+<h3>From your website</h3>
+<ul id="biz-services"></ul>
+<p class="meta" id="preview-meta"></p>
+<h3>Try asking it</h3>
+<div id="demo-qs"></div>
+<p class="meta">Chat with it in the bubble at the bottom right, or <a id="preview-link" href="#" target="_blank" rel="noopener">open the full preview</a>. This is your preview — keep it live below to get the small piece of code for your own site and the full download.</p>
+</section>
+
+<section id="plans">
+<h2>Keep your assistant live</h2>
+<div class="plans">
+<article class="plan-card featured">
+<h3>Keep It</h3>
+<p class="price"><b>$49</b> one-time setup, then <b>$29/mo</b></p>
+<ul>
+<li>Live chat bubble on your website — one small piece of code</li>
+<li>Assistant built from what's on your website</li>
+<li>Full kit download to keep</li>
+<li>Email with your code and download link</li>
+</ul>
+<button type="button" data-plan="keep_it">Keep it live</button>
+<p class="plan-note meta" id="keep-note">See your preview first — put your website address in the box above.</p>
+</article>
+<article class="plan-card">
+<h3>Agency</h3>
+<p class="price"><b>$199/mo</b></p>
+<ul>
+<li>Up to 10 client sites</li>
+<li>White-label: clients see their own brand, not First Deploy</li>
+<li>Preview, code to paste, and kit download for each client site</li>
+</ul>
+<button type="button" data-plan="agency">Start with Agency</button>
+<p class="plan-note meta">For agencies putting assistants on client sites.</p>
+</article>
+</div>
+<p class="meta">Paying is done safely through Stripe. Until you pay, your kit stays a preview — your code and download unlock right after payment.</p>
+</section>
+
+<section id="how" class="card">
+<h2>How it works</h2>
+<ol class="steps">
+<li>Put your website address in the box above. We look through your site and only use what's really there.</li>
+<li>Chat with your preview. Ask what your customers ask — your hours, your services, where you are, how to book.</li>
+<li>Choose Keep It (or Agency) and pay. You'll get a small piece of code and your download right away — paste the code on your site and you're live.</li>
+</ol>
+</section>
+
+<section class="card">
+<h2>No guessing, ever</h2>
+<p>Your assistant answers from your website. If a customer asks something your site doesn't cover, it offers to take their name, the best number to reach them, and what it's about — so you can get back to them. Anything we couldn't find is shown on your preview, never made up. If two pages of your site say different things, we flag it for you to check.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<details>
+<summary>Do I need to change my website?</summary>
+<p>No. After you pay, you paste one small piece of code onto your site. That's the whole setup.</p>
+</details>
+<details>
+<summary>What if the preview gets something wrong?</summary>
+<p>Your preview shows exactly what we found on your site, including anything we couldn't find. Check it over before you pay — you only pay if you choose to keep it, and the full kit download is yours to keep and look over.</p>
+</details>
+<details>
+<summary>I'm an agency. How does white-label work?</summary>
+<p>Agency covers up to 10 client sites. Each client gets their own preview and code under their own brand — visitors see your client's business, not First Deploy.</p>
+</details>
 </section>
 </main>
+
+<footer>
+<div>First Deploy · Palm Coast, FL</div>
+<nav>
+<a href="/">Home</a>
+<a href="/privacy">Privacy</a>
+<a href="/terms">Terms</a>
+</nav>
+</footer>
 
 <script src="/assets/ph.js" defer data-posthog-project="598301"></script>
 <script>
@@ -61,71 +199,116 @@ pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);bor
   var form = document.getElementById("deploy-form");
   var statusEl = document.getElementById("status");
   var errorEl = document.getElementById("error");
-  var result = document.getElementById("result");
+  var preview = document.getElementById("preview");
   var btn = document.getElementById("run-btn");
-  function fmt(ms) { return ms == null ? "—" : ms >= 1000 ? (ms / 1000).toFixed(1) + "s" : Math.round(ms) + "ms"; }
-  function fire(props) { try { if (window.posthog && posthog.capture) posthog.capture("deploy_test_run", props); } catch (e) {} }
+  var currentKitId = "";
+  var widgetLoaded = false;
+
+  // Keep UTMs from the landing visit so they ride through to Stripe checkout.
+  try {
+    var q = new URLSearchParams(location.search);
+    var stored = {};
+    try { stored = JSON.parse(sessionStorage.getItem("fd_deploy_utm") || "{}"); } catch (e) {}
+    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach(function (k) {
+      var v = q.get(k); if (v) stored[k] = v.slice(0, 100);
+    });
+    sessionStorage.setItem("fd_deploy_utm", JSON.stringify(stored));
+    var tok = q.get("token"); if (tok) sessionStorage.setItem("fd_deploy_token", tok);
+  } catch (e) {}
+  function storedUtms() {
+    try { return JSON.parse(sessionStorage.getItem("fd_deploy_utm") || "{}"); } catch (e) { return {}; }
+  }
+  function fire(props) { try { if (window.posthog && posthog.capture) posthog.capture("buy_click", props, { send_instantly: true, transport: "sendBeacon" }); } catch (e) {} }
+
+  function showError(data, fallback) {
+    btn.disabled = false;
+    statusEl.textContent = "";
+    var msg = (data && data.error) || fallback || "Something went wrong. Try another site.";
+    if (data && data.needs && data.needs.length) msg += " " + data.needs.join(" ");
+    if (data && data.code === "needs_token") msg = "Preview generation is temporarily unavailable. Please try again later.";
+    errorEl.textContent = msg;
+  }
+
+  function loadWidget(kitId) {
+    if (widgetLoaded) return;
+    widgetLoaded = true;
+    var s = document.createElement("script");
+    s.src = "/assets/deploy-widget.js";
+    s.setAttribute("data-deploy-id", kitId);
+    s.async = true;
+    document.body.appendChild(s);
+  }
+
+  function renderPreview(data) {
+    btn.disabled = false;
+    statusEl.textContent = "";
+    var kit = data.kit || {};
+    currentKitId = data.id || kit.id || "";
+    var name = (kit.profile && kit.profile.name) || "Your business";
+    document.getElementById("preview-title").textContent = name + " — your preview";
+    document.getElementById("preview-sell").textContent = (kit.profile && kit.profile.whatTheySell) || "";
+    var services = (kit.profile && kit.profile.services) || [];
+    document.getElementById("biz-services").innerHTML = services.map(function (s) {
+      var li = document.createElement("li"); li.textContent = s; return li.outerHTML;
+    }).join("");
+    document.getElementById("preview-meta").textContent =
+      "Questions it can answer: " + (kit.faqs || []).length +
+      (kit.unknowns && kit.unknowns.length ? " · Not found on your site (never guessed): " + kit.unknowns.join(", ") : "");
+    var demoBox = document.getElementById("demo-qs");
+    demoBox.innerHTML = "";
+    (kit.demoQuestions || []).slice(0, 3).forEach(function (question) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "demo-q"; b.textContent = question;
+      b.addEventListener("click", function () {
+        loadWidget(currentKitId);
+        var tryAsk = function () {
+          if (window.__fdChat) { window.__fdChat.open(); setTimeout(function () { window.__fdChat.ask(question); }, 350); }
+          else setTimeout(tryAsk, 300);
+        };
+        tryAsk();
+      });
+      demoBox.appendChild(b);
+    });
+    document.getElementById("preview-link").href = data.previewUrl || ("/deploy/preview/" + currentKitId);
+    preview.hidden = false;
+    document.getElementById("keep-note").style.display = "none";
+    loadWidget(currentKitId);
+    preview.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function pollJob(jobId, startedAt) {
+    var tries = 0;
+    (function tick() {
+      fetch("/api/deploy/status/" + encodeURIComponent(jobId))
+        .then(function (res) { return res.json().catch(function () { return {}; }); })
+        .then(function (p) {
+          if (p.status === "done" && p.kit) { renderPreview(p); return; }
+          if (p.status === "error") { showError(p); return; }
+          var secs = Math.round((Date.now() - startedAt) / 1000);
+          statusEl.textContent = (p.stage || "Building your assistant…") + " (" + secs + "s)";
+          if (++tries < 150) setTimeout(tick, 2000);
+          else showError(null, "This is taking longer than usual. Please try again in a moment.");
+        })
+        .catch(function () {
+          if (++tries < 150) setTimeout(tick, 3000);
+          else showError(null, "Couldn't check progress. Please try again.");
+        });
+    })();
+  }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     errorEl.textContent = "";
-    result.hidden = true;
+    preview.hidden = true;
     var url = document.getElementById("business-url").value.trim();
     var honey = document.getElementById("company_website").value;
-    if (!url) { errorEl.textContent = "Paste a business website URL first."; return; }
+    if (!url) { errorEl.textContent = "Put your website address in first."; return; }
     btn.disabled = true;
-    statusEl.textContent = "Crawling politely (robots.txt respected), extracting facts, generating the kit… this can take up to a minute on slow sites.";
+    statusEl.textContent = "Reading your site…";
     var headers = { "content-type": "application/json" };
-    var tok = sessionStorage.getItem("fd_deploy_token");
+    var tok = null;
+    try { tok = sessionStorage.getItem("fd_deploy_token"); } catch (err2) {}
     if (tok) headers["x-deploy-token"] = tok;
-    fire({ phase: "attempt" });
-    function showError(data) {
-      btn.disabled = false;
-      statusEl.textContent = "";
-      var msg = (data && data.error) || "Something went wrong. Try another site.";
-      if (data && data.needs && data.needs.length) msg += " " + data.needs.join(" ");
-      errorEl.textContent = msg;
-      fire({ phase: "error", code: (data && data.code) || "unknown" });
-    }
-    function renderResult(data) {
-      btn.disabled = false;
-      statusEl.textContent = "";
-      var kit = data.kit, tm = data.timings || kit.timings || {};
-      result.hidden = false;
-      document.getElementById("result-title").textContent = (kit.profile && kit.profile.name || "Business") + " — agent kit" + (data.cached ? " (cached)" : "");
-      document.getElementById("timings").innerHTML = [
-        ["Total", fmt(tm.totalMs)], ["Crawl", fmt(tm.crawlMs)], ["Extract", fmt(tm.extractMs)],
-        ["LLM", tm.llmMs ? fmt(tm.llmMs) : "skipped"], ["Pages", tm.pagesFetched], ["Bytes", tm.bytesFetched]
-      ].map(function (r) { return "<div><b>" + r[1] + "</b><span>" + r[0] + "</span></div>"; }).join("");
-      document.getElementById("result-meta").textContent =
-        "FAQs: " + (kit.faqs || []).length + " · Services: " + ((kit.profile || {}).services || []).length +
-        " · Unknowns (never guessed): " + ((kit.unknowns || []).join(", ") || "none") +
-        " · LLM used: " + (kit.grounding && kit.grounding.llmUsed ? "yes" : "no");
-      document.getElementById("preview-link").href = data.previewUrl;
-      document.getElementById("kit-link").href = "/api/deploy/kit/" + data.id;
-      document.getElementById("kit-json").textContent = JSON.stringify(kit, null, 2);
-      fire({ phase: "ok", total_ms: tm.totalMs, pages: tm.pagesFetched, llm_used: !!(kit.grounding && kit.grounding.llmUsed) });
-    }
-    // Async generation (round 9): poll /api/deploy/status/<jobId> until done.
-    function pollJob(jobId, startedAt) {
-      var tries = 0;
-      (function tick() {
-        fetch("/api/deploy/status/" + encodeURIComponent(jobId))
-          .then(function (res) { return res.json().catch(function () { return {}; }); })
-          .then(function (p) {
-            if (p.status === "done" && p.kit) { renderResult(p); return; }
-            if (p.status === "error") { showError(p); return; }
-            var secs = Math.round((Date.now() - startedAt) / 1000);
-            statusEl.textContent = (p.stage || "Building your assistant…") + " (" + secs + "s)";
-            if (++tries < 150) setTimeout(tick, 2000);
-            else showError({ error: "This is taking longer than usual. Please try again in a moment." });
-          })
-          .catch(function () {
-            if (++tries < 150) setTimeout(tick, 3000);
-            else showError({ error: "Couldn't check progress. Please try again." });
-          });
-      })();
-    }
     var startedAt = Date.now();
     fetch("/api/deploy/generate", {
       method: "POST",
@@ -134,24 +317,50 @@ pre{white-space:pre-wrap;background:var(--void);border:1px solid var(--line);bor
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
     }).then(function (out) {
-      if (out.res.status === 401 && out.data.needsToken) {
-        btn.disabled = false;
-        statusEl.textContent = "";
-        var t = prompt("Internal test token (owner-set env var DEPLOY_TEST_TOKEN):");
-        if (t) { sessionStorage.setItem("fd_deploy_token", t); errorEl.textContent = "Token saved for this session — press Generate again."; }
-        return;
-      }
+      if (out.res.status === 401 && out.data.needsToken) { showError(out.data); return; }
       if (out.res.status === 202 && out.data.jobId) {
         statusEl.textContent = (out.data.stage || "Reading your site…") + " (0s)";
         pollJob(out.data.jobId, startedAt);
         return;
       }
       if (!out.res.ok || !out.data.kit) { showError(out.data); return; }
-      renderResult(out.data);
+      renderPreview(out.data);
     }).catch(function () {
-      btn.disabled = false;
-      statusEl.textContent = "";
-      errorEl.textContent = "Network error. Try again.";
+      showError(null, "Network error. Try again.");
+    });
+  });
+
+  document.querySelectorAll("[data-plan]").forEach(function (buyBtn) {
+    buyBtn.addEventListener("click", function () {
+      var plan = buyBtn.getAttribute("data-plan");
+      var utm = storedUtms();
+      fire(Object.assign({ plan: plan, kit_id: currentKitId || "", page: "/deploy/" }, utm));
+      if (plan === "keep_it" && !currentKitId) {
+        errorEl.textContent = "See your preview first — put your website address in the box above, then choose Keep It.";
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      buyBtn.disabled = true;
+      var original = buyBtn.textContent;
+      buyBtn.textContent = "Opening payment…";
+      var distinctId = "";
+      try { distinctId = (window.posthog && posthog.get_distinct_id && posthog.get_distinct_id()) || ""; } catch (e) {}
+      fetch("/api/deploy/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(Object.assign({ plan: plan, kitId: currentKitId || undefined, distinct_id: distinctId }, utm))
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) { return { res: res, data: data }; });
+      }).then(function (out) {
+        if (out.res.ok && out.data.url) { location.href = out.data.url; return; }
+        buyBtn.disabled = false;
+        buyBtn.textContent = original;
+        errorEl.textContent = (out.data && out.data.error) || "Payment couldn't be started. Please try again.";
+      }).catch(function () {
+        buyBtn.disabled = false;
+        buyBtn.textContent = original;
+        errorEl.textContent = "Payment couldn't be started. Please try again.";
+      });
     });
   });
 })();

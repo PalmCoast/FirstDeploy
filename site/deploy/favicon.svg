@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Deploy in 2 Minutes">
+  <title>Deploy in 2 Minutes</title>
+  <rect width="120" height="120" rx="24" fill="#FFFFFF"/>
+  <!-- chat-bubble tail (bottom-left) -->
+  <path d="M26 94 L10 118 L54 102 Z" fill="#0B1F4D"/>
+  <!-- browser window -->
+  <rect x="10" y="12" width="100" height="90" rx="14" fill="#0B1F4D"/>
+  <!-- top-bar dots -->
+  <circle cx="28" cy="30" r="5" fill="#FFFFFF"/>
+  <circle cx="44" cy="30" r="5" fill="#FFFFFF" opacity="0.7"/>
+  <circle cx="60" cy="30" r="5" fill="#FFFFFF" opacity="0.45"/>
+  <!-- top-bar divider -->
+  <line x1="20" y1="43" x2="100" y2="43" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- lightning bolt -->
+  <polygon points="66,48 45,78 59,78 53,98 76,66 62,66" fill="#8BE11F"/>
+</svg>
