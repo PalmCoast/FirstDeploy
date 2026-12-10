@@ -2953,7 +2953,16 @@ async function postChat({
       err.provider = providerLabel;
       throw err;
     }
-    return { content: extractContent(body), usage: body?.usage || null, latencyMs, provider: providerLabel, model };
+    const message = body?.choices?.[0]?.message || {};
+    return {
+      content: extractContent(body),
+      usage: body?.usage || null,
+      latencyMs,
+      provider: providerLabel,
+      model,
+      finishReason: body?.choices?.[0]?.finish_reason || "",
+      messageKeys: Object.keys(message).join(",") || "none"
+    };
   } catch (e) {
     if (ctrl.signal.aborted || e?.name === "AbortError") {
       const err = new Error(`${errorName} request timed out after ${timeoutMs}ms`);

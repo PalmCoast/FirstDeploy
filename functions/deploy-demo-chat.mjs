@@ -897,7 +897,7 @@ var DEFAULT_META_MODEL = "muse-ember-1.1";
 var DEFAULT_META_BASE = "https://api.meta.ai/v1";
 var CHAT_PRIMARY_TIMEOUT_MS = 2e4;
 var CHAT_FALLBACK_TIMEOUT_MS = 22e3;
-var META_CHAT_MAX_TOKENS = 768;
+var META_CHAT_MAX_TOKENS = 2048;
 function readEnv(env, key) {
   if (env && env !== process.env) return env[key] ? String(env[key]) : "";
   try {
@@ -990,7 +990,16 @@ async function postChat({
       err.provider = providerLabel;
       throw err;
     }
-    return { content: extractContent(body), usage: body?.usage || null, latencyMs, provider: providerLabel, model };
+    const message = body?.choices?.[0]?.message || {};
+    return {
+      content: extractContent(body),
+      usage: body?.usage || null,
+      latencyMs,
+      provider: providerLabel,
+      model,
+      finishReason: body?.choices?.[0]?.finish_reason || "",
+      messageKeys: Object.keys(message).join(",") || "none"
+    };
   } catch (e) {
     if (ctrl.signal.aborted || e?.name === "AbortError") {
       const err = new Error(`${errorName} request timed out after ${timeoutMs}ms`);
@@ -1042,7 +1051,7 @@ async function answerWithProvider({ provider, kit: kit2, message, history = [], 
   });
   const reply = String(result.content || "").trim();
   if (!reply) {
-    const err = new Error(`${provider} empty reply`);
+    const err = new Error(`${provider} empty reply finish=${result.finishReason || "none"} keys=${result.messageKeys || "none"}`);
     err.provider = provider;
     err.latencyMs = result.latencyMs;
     throw err;
