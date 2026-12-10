@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 3);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v3$/);
-  const readableV2 = { id: "dk_1", version: 3, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 4);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v4$/);
+  const readableV2 = { id: "dk_1", version: 4, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 3 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 4 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -713,4 +713,171 @@ test("round-4 assembleKit: LLM kit with emptied services/FAQs backfilled from gr
   assert.ok(kit.faqs.length >= 4, JSON.stringify(kit.faqs.map((f) => f.q)));
   assert.ok(!kit.faqs.some((f) => f.a === "Where hairstyling comes to life"));
   assert.ok(kit.faqs.some((f) => /Chris and Rebecca/.test(f.a)), JSON.stringify(kit.faqs.map((f) => f.a)));
+});
+
+// ---------- round-5 fixes ----------
+
+import { NEUTRAL_BOOKING_LINE, dedupeOverlappingServices, detectBookingMethod, extractFaqs, normalizeOddCasing } from "../functions-src/deploy/shared.mjs";
+
+const EXACT_BOOKING_SENTENCE = "We don't take bookings over the phone, but I can take your request and pass it to the team.";
+
+test("round-5 booking: exact invented sentence scrubbed everywhere; booking rule deterministic neutral", () => {
+  const crawl = fixtureCrawl();
+  const kit = {
+    profile: { name: "Sunny Day Plumbing LLC", services: [], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 555-0142", email: null, contactPage: null } },
+    voiceAgent: {
+      systemPrompt: `You answer calls warmly. ${EXACT_BOOKING_SENTENCE} You love drain questions.`,
+      greeting: "Thanks for calling Sunny Day Plumbing LLC!",
+      callHandlingRules: { takeMessage: "Take a message.", bookingRequest: EXACT_BOOKING_SENTENCE, escalateToHuman: "Escalate.", offTopic: "Steer back." },
+    },
+    chatWidget: { systemPrompt: `Be helpful. ${EXACT_BOOKING_SENTENCE}` },
+    faqs: [{ q: "Can I book by phone?", a: EXACT_BOOKING_SENTENCE, sourceUrl: "https://sunny.example/" }],
+    demoQuestions: [],
+  };
+  const { kit: g, dropped } = groundKit(kit, crawl);
+  assert.ok(!/don'?t take bookings/i.test(g.voiceAgent.systemPrompt), g.voiceAgent.systemPrompt);
+  assert.ok(!/don'?t take bookings/i.test(g.chatWidget.systemPrompt), g.chatWidget.systemPrompt);
+  assert.equal(g.voiceAgent.callHandlingRules.bookingRequest, NEUTRAL_BOOKING_LINE);
+  assert.equal(g.voiceAgent.callHandlingRules.bookingRequest, "I'd be happy to take your details and have the team follow up.");
+  assert.ok(g.voiceAgent.systemPrompt.includes(NEUTRAL_BOOKING_LINE));
+  assert.equal(g.faqs.length, 0, JSON.stringify(g.faqs));
+  assert.deepEqual(g.warnings, []);
+  assert.ok(dropped.filter((d) => d.includes("policy claim")).length >= 3, dropped.join(" | "));
+});
+
+test("round-5 booking detection: explicit online method (Vagaro) cited; no method -> null", () => {
+  const salon = [
+    extractPage(`<html><head><title>Home</title></head><body><p>Book online through vagaro or give us a call or text at (386) 302-0005</p></body></html>`, "https://www.smalltownrootsorganicsalon.com/"),
+  ];
+  const b = detectBookingMethod(salon);
+  assert.equal(b.method, "online");
+  assert.equal(b.conflict, false);
+  assert.equal(b.online.provider, "Vagaro");
+  assert.equal(b.online.sourceUrl, "https://www.smalltownrootsorganicsalon.com/");
+  const none = detectBookingMethod([extractPage(FIXTURE_HTML, "https://sunny.example/")]);
+  assert.equal(none.method, null);
+  assert.equal(none.conflict, false);
+});
+
+const LAPIAZZA_HOME_HTML = `<html><head><title>La Piazza Café</title></head><body>
+<h2>For Reservations Book Online On This site</h2>
+<ul><li>Can Gluten Free</li><li>Gluten Free Pasta available add $4.00</li><li>Catering Menu</li><li>Our Banquet Room</li></ul>
+<p>Call (386) 246-6366</p></body></html>`;
+const LAPIAZZA_ABOUT_HTML = `<html><head><title>About</title></head><body>
+<h2>All Reservations phone in only!</h2><p>Family owned Italian restaurant in Palm Coast, FL.</p></body></html>`;
+
+test("round-5 La Piazza conflict: neither method stated strongly; kit warning for owner; phone offered", () => {
+  const pages = [
+    extractPage(LAPIAZZA_HOME_HTML, "https://www.lapiazzacafe.example/"),
+    extractPage(LAPIAZZA_ABOUT_HTML, "https://www.lapiazzacafe.example/about"),
+  ];
+  const booking = detectBookingMethod(pages);
+  assert.equal(booking.conflict, true);
+  assert.equal(booking.method, null);
+  const crawl = makeCrawl(pages);
+  const kit = {
+    profile: { name: null, services: [], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 246-6366", email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Be helpful. Reservations are phone in only!", greeting: "Thanks for calling — how can I help?", callHandlingRules: { bookingRequest: "We don't take reservations online." } },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  assert.ok(g.warnings.length >= 1, JSON.stringify(g.warnings));
+  assert.match(g.warnings[0], /conflict/i);
+  assert.match(g.warnings[0], /Book Online/);
+  assert.match(g.warnings[0], /phone in only/i);
+  assert.ok(g.voiceAgent.callHandlingRules.bookingRequest.includes("(386) 246-6366"), g.voiceAgent.callHandlingRules.bookingRequest);
+  assert.ok(g.voiceAgent.callHandlingRules.bookingRequest.includes(NEUTRAL_BOOKING_LINE));
+  assert.ok(!/phone in only/i.test(g.voiceAgent.systemPrompt.split("Booking requests:")[0]), g.voiceAgent.systemPrompt);
+  // Warning is surfaced on the preview for owner review.
+  g.id = "dk_warn1";
+  const html = renderPreviewHtml(g);
+  assert.match(html, /Owner review/);
+  assert.match(html, /conflict/i);
+});
+
+test("round-5 menu notes: dietary/modifier strings rejected as services; real menu sections kept", () => {
+  for (const junk of ["Can Gluten Free", "Can Be Gluten Free", "Gluten Free Pasta available add $4.00", "Vegan option available", "Vegetarian option", "Substitutions welcome"])
+    assert.ok(serviceJunkReason(junk, true), junk);
+  for (const good of ["Catering Menu", "Our Banquet Room", "Online Orders & Gift Cards"])
+    assert.equal(serviceJunkReason(good, true), null, good);
+  const page = extractPage(LAPIAZZA_HOME_HTML, "https://www.lapiazzacafe.example/");
+  const services = extractServices([page]);
+  assert.ok(services.includes("Catering Menu"), services.join("; "));
+  assert.ok(!services.some((s) => /gluten/i.test(s)), services.join("; "));
+});
+
+test("round-5 casing: odd site casing normalized, normal casing/acronyms preserved", () => {
+  assert.equal(normalizeOddCasing("meN's haircut & STYLE $30+"), "Men's haircut & style $30+");
+  assert.equal(normalizeOddCasing("PARTIAL Highlights $150+"), "Partial Highlights $150+");
+  assert.equal(normalizeOddCasing("FULL HIGHLIGHTS $190+"), "Full highlights $190+");
+  assert.equal(normalizeOddCasing("Women's haircut & style $65+"), "Women's haircut & style $65+");
+  assert.equal(normalizeOddCasing("Palm Coast, FL — UV Purification"), "Palm Coast, FL — UV Purification");
+});
+
+test("round-5 dedupe: price variants overlapping a generic service dropped; distinct kept", () => {
+  const out = dedupeOverlappingServices(["Hair cuts and styles", "Women's haircut & style $65+", "Men's haircut & style $30+", "PARTIAL Highlights $150+", "Smoothing treatments"]);
+  assert.ok(out.includes("Hair cuts and styles"), out.join("; "));
+  assert.ok(!out.some((s) => /haircut/i.test(s)), out.join("; "));
+  assert.ok(out.some((s) => /Highlights/.test(s)), out.join("; "));
+});
+
+const SALON_RICH_HOME_HTML = `<html><head><title>Home</title><meta name="description" content="Where hairstyling comes to life"></head><body>
+<h2>Where hairstyling comes to life</h2>
+<p>Services:<br>- Hair cuts and styles<br>-Full Natural Hair color<br>-Smoothing treatments<br>-Hair extensions<br>&amp; More!</p>
+<p>Book online through vagaro or give us a call or text at (386) 302-0005</p>
+<details><summary>Feel like chatting?</summary><p>Don't be shy, just say hi. We would love to hear from you.</p></details>
+<details><summary>Do you take walk-ins?</summary><p>Yes, walk-ins are welcome during business hours.</p></details>
+<p>Small Town Roots salon, 1250 Palm Coast Pkwy SW, Palm Coast, FL 32137.</p>
+<p>Copyright Small Town Roots 2021</p>
+</body></html>`;
+const SALON_RICH_ABOUT_HTML = `<html><head><title>About</title></head><body>
+<h2>About the owners.</h2>
+<p>Chris and Rebecca are Palm Coast locals. Rebecca has been a licensed hairstylist since 2009.</p>
+</body></html>`;
+
+test("round-5 Small Town: name from copyright line; non-question FAQ dropped; end-to-end fallback kit", () => {
+  const pages = [
+    extractPage(SALON_RICH_HOME_HTML, "https://www.smalltownrootsorganicsalon.com/"),
+    extractPage(SALON_RICH_ABOUT_HTML, "https://www.smalltownrootsorganicsalon.com/about"),
+  ];
+  const facts = extractFacts(pages, new URL("https://www.smalltownrootsorganicsalon.com/"));
+  assert.equal(facts.name, "Small Town Roots");
+  assert.ok(!facts.extractedFaqs.some((f) => /feel like chatting/i.test(f.q)), JSON.stringify(facts.extractedFaqs.map((f) => f.q)));
+  assert.ok(facts.extractedFaqs.some((f) => /walk-ins/i.test(f.q)));
+  const crawl = makeCrawl(pages);
+  const kit = buildFallbackKit({ facts, crawl });
+  assert.equal(kit.profile.name, "Small Town Roots");
+  for (const good of SALON_KEEP) assert.ok(kit.profile.services.includes(good), kit.profile.services.join("; "));
+  assert.ok(kit.faqs.length >= 4, JSON.stringify(kit.faqs.map((f) => f.q)));
+  assert.ok(kit.faqs.some((f) => /Chris and Rebecca/.test(f.a)));
+  assert.ok(kit.faqs.some((f) => /vagaro/i.test(f.a)));
+  assert.ok(!kit.faqs.some((f) => /feel like chatting/i.test(f.q)));
+  // LLM-authored non-question FAQ is dropped in grounding too.
+  const llmKit = {
+    profile: { name: "Small Town Roots", services: ["meN's haircut & STYLE $30+", "Hair cuts and styles"], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 302-0005", email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Be helpful.", greeting: "Thanks for calling Small Town Roots!", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [
+      { q: "Feel like chatting?", a: "Don't be shy, just say hi.", sourceUrl: "https://www.smalltownrootsorganicsalon.com/" },
+      { q: "How do I book?", a: "Book online through vagaro or give us a call.", sourceUrl: "https://www.smalltownrootsorganicsalon.com/" },
+    ],
+    demoQuestions: [],
+  };
+  const { kit: g } = groundKit(llmKit, makeCrawl(pages));
+  assert.equal(g.faqs.length, 1, JSON.stringify(g.faqs.map((f) => f.q)));
+  assert.ok(!g.profile.services.some((s) => /meN/.test(s)), g.profile.services.join("; "));
+  assert.ok(g.profile.services.includes("Hair cuts and styles"), g.profile.services.join("; "));
+});
+
+test("round-5 question filter: noun-phrase FAQs kept, CTA lines dropped", () => {
+  const page = extractPage(`<html><head><title>Support</title></head><body>
+<details><summary>Low water pressure?</summary><p>Cartridges are likely loaded. Replace them and check the tank.</p></details>
+<details><summary>Still stuck?</summary><p>Call us any time and a real person will help you out.</p></details>
+<details><summary>Not sure where to start?</summary><p>Answer five quick questions about your water and home.</p></details>
+</body></html>`, "https://ren.example/support");
+  const qs = extractFaqs([page]).map((f) => f.q);
+  assert.ok(qs.includes("Low water pressure?"), qs.join("; "));
+  assert.ok(!qs.some((q) => /still stuck|not sure/i.test(q)), qs.join("; "));
 });

@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 
 // Kit schema/engine version. Bump whenever extraction, grounding, or kit shape
 // changes materially — the URL cache key embeds it, so stale kits are never served.
-export const ENGINE_VERSION = 3;
+export const ENGINE_VERSION = 4;
 export const BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 export const CAPS = {
   maxPages: 6, // homepage + up to 5 same-domain pages
@@ -625,6 +625,10 @@ export function serviceJunkReason(raw, heading = false) {
   if (/^(call|subscribe|find us|send us)\b/i.test(t)) return "call-to-action, not a service";
   if (/^(reserve|book a|make a reservation)\b/i.test(t)) return "booking prompt, not a service";
   if (/\byou(r)?\b/i.test(t)) return "second-person marketing/CTA line";
+  // Dietary/menu modifier notes ("Can Gluten Free", "add $4.00") annotate a
+  // dish; they are not services.
+  if (/\b(gluten[- ]free|vegan options?|vegetarian options?|substitutions?)\b/i.test(t) || /\badd\s+\$\d/i.test(t))
+    return "dietary/menu modifier note, not a service";
   if (/book online|schedule online|\(\d{3}\)|\d{3}[-.]\d{4}/i.test(t)) return "booking prompt or phone number";
   if (/\b(subscribe|sign up|join our|follow us|get directions)\b/i.test(t)) return "call-to-action, not a service";
   if (/\b(yelp|tripadvisor|google reviews?|testimonials?)\b/i.test(t)) return "review/footer label";
@@ -666,6 +670,7 @@ export function serviceJunkReason(raw, heading = false) {
     if (/\binstallation\b/i.test(t)) return "installation-guide title, not a service";
     if (/\b(guide|instructions?)\b/i.test(t)) return "guide/document title, not a service";
     if (/\b(blog|finder|glance|affiliate|news)\b/i.test(t)) return "nav/content label, not a service";
+    if (/^(email|phone|address|quick help|returns address|send a message)$/i.test(t)) return "utility/contact label, not a service";
     if (/\b(privacy policy|terms of|return policy|shipping policy)\b/i.test(t)) return "policy/footer label, not a service";
   }
   return null;
@@ -699,7 +704,7 @@ export function extractServices(pages, { max = 8, preferredOnly = false } = {}) 
   const found = [];
   const seen = new Set();
   const push = (raw, heading = false, nav = false) => {
-    const t = cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim();
+    const t = normalizeOddCasing(cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim());
     const key = t.toLowerCase();
     if (!t || seen.has(key) || found.length >= max) return;
     if (serviceJunkReason(t, heading)) return;
@@ -756,6 +761,38 @@ export function preferredServices(pages) {
   return extractServices(pages, { preferredOnly: true });
 }
 
+const serviceStemSet = (s) =>
+  new Set(
+    normalizeForGround(s)
+      .split(" ")
+      .filter(Boolean)
+      .flatMap((w) => (w === "haircut" || w === "haircuts" ? ["hair", "cut"] : [w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w]))
+  );
+
+/**
+ * Drop price-bearing menu variants ("Women's haircut & style $65+") when a
+ * generic non-price service ("Hair cuts and styles") already covers them.
+ * Distinct priced services with no generic parent ("PARTIAL Highlights $150+")
+ * are kept.
+ */
+export function dedupeOverlappingServices(list) {
+  const genericSets = (list || []).filter((s) => !/\$\d/.test(String(s))).map(serviceStemSet);
+  return (list || []).filter((s) => {
+    if (!/\$\d/.test(String(s))) return true;
+    const set = serviceStemSet(s);
+    return !genericSets.some((gs) => gs.size >= 2 && [...gs].every((tok) => set.has(tok)));
+  });
+}
+
+const QUESTION_START_RE = /^(what|where|when|who|whom|why|how|do|does|did|are|is|can|could|will|would|should|have|has|may)\b/i;
+const NONQUESTION_CTA_RE = /^(feel like|still|ready|not sure|unsure|looking|feeling|come|visit|stop by|call|text|book|get|learn|see you|want to|need to)\b/i;
+/** Interrogative-start or noun-phrase questions pass; CTA/imperative lines don't. */
+export function isQuestionLike(q) {
+  const t = String(q || "").trim();
+  if (QUESTION_START_RE.test(t)) return true;
+  return !NONQUESTION_CTA_RE.test(t);
+}
+
 export function extractFaqs(pages) {
   const faqs = [];
   const seen = new Set();
@@ -763,6 +800,10 @@ export function extractFaqs(pages) {
     const question = cleanText(q).replace(/\?+$/, "") + "?";
     const answer = cleanText(a);
     const key = question.toLowerCase();
+    // Only real questions become FAQs — CTA lines ending in "?" ("Feel like
+    // chatting?", "Still stuck?") are not questions a visitor asked.
+    // Noun-phrase questions ("Low water pressure?") are kept.
+    if (!isQuestionLike(question)) return;
     if (question.length < 8 || answer.length < 10 || seen.has(key)) return;
     seen.add(key);
     faqs.push({ q: question, a: answer.slice(0, 600), sourceUrl });
@@ -827,6 +868,21 @@ export function extractFacts(pages, rootUrl) {
     if (candidate && !/^(home|welcome|welcome to)\b/i.test(candidate)) name = candidate;
   }
   if (!name) {
+    // Footer copyright line carries the legal/trade name ("Copyright Small
+    // Town Roots 2021", "Copyright © 2021 Small Town Roots").
+    for (const page of pages) {
+      const m = (page.text || "").match(/Copyright\s+(?:©\s*)?(\d{4}\s+)?([A-Z][\p{L}'&.\-]+(?:\s+[A-Z][\p{L}'&.\-]+){1,4})/u);
+      if (m) {
+        const cand = m[2].replace(/\s+(All Rights Reserved).*$/i, "").trim();
+        const words = cand.split(/\s+/);
+        if (words.length >= 2 && words.length <= 5 && !/^(all|the|this|website|site)\b/i.test(cand) && !/\b(reserved|rights)\b/i.test(cand)) {
+          name = cand;
+          break;
+        }
+      }
+    }
+  }
+  if (!name) {
     // Grounded name patterns in body copy: "La Piazza Café is a family owned…",
     // "Welcome to the Small Town!". Strict shape checks keep these honest.
     const head = pages.map((p) => p.text.slice(0, 6000)).join("\n");
@@ -875,7 +931,7 @@ export function extractFacts(pages, rootUrl) {
   const normSvc = (s) => cleanText(s).toLowerCase().replace(/[^a-z0-9à-ÿ ]/g, " ").replace(/\s+/g, " ").trim();
   const tagNorms = [normSvc(tagline || ""), normSvc(taglineFirstSentence || "")].filter(Boolean);
   // A "service" that is just the tagline is not a service.
-  const services = extractServices(pages).filter((s) => !tagNorms.includes(normSvc(s)));
+  const services = dedupeOverlappingServices(extractServices(pages).filter((s) => !tagNorms.includes(normSvc(s))));
   const tone = TONE_SIGNALS.filter(([, re]) => re.test(allText)).slice(0, 3).map(([label]) => label);
   const contactPage = pages.find((p) => /contact/i.test(p.url))?.url || null;
   const firstSentence = (tagline || "").split(/(?<=[.!])\s+/)[0] || null;
@@ -1021,34 +1077,35 @@ const factLine = (profile) => {
   return bits.join("\n");
 };
 
-const MANDATORY_VOICE_RULES = (profile) => `
+const MANDATORY_VOICE_RULES = (profile, bookingLine) => `
 Call-handling rules (always follow):
 - Take a message: if the caller wants the team, is unsure, or anything is outside what you know, collect their name, a callback number, and a one-line reason. Say the team will follow up. Never hang up without offering this.
-- Booking requests: collect name, what they want to book, and their preferred day/time. Confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.
+- Booking requests: ${bookingLine || NEUTRAL_BOOKING_LINE} Collect their name, what they want to book, and their preferred day/time, and confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.
 - Escalate to a human: angry callers, complaints, anything urgent, or anyone asking for a person. Apologize briefly, take name + callback number + what it is about, and say a person will call back promptly.
 - Unknowns: if a fact is not in your brief, say you don't know and offer to take a message. Never guess prices, hours, policies, or availability.
 - Off-topic: politely steer back to ${profile.name || "the business"}. Do not discuss other businesses, general trivia, or anything unrelated.
 ${profile.contact?.phone ? `- If asked how to reach the team directly, give: ${profile.contact.phone}.` : ""}`.trim();
 
-const MANDATORY_CHAT_RULES = (profile) => `
+const MANDATORY_CHAT_RULES = (profile, bookingLine) => `
 Grounding rules (always follow):
 - Answer only from the facts and FAQs in this brief. If the answer is not there, say you don't have that information and offer to take a message${profile.contact?.phone ? ` or call ${profile.contact.phone}` : ""}.
 - Never invent prices, hours, policies, availability, or reviews.
-- Booking requests: offer to take a message with name, what they need, and a callback number; do not claim anything is booked.
+- Booking requests: ${bookingLine || NEUTRAL_BOOKING_LINE} Offer to take a message with name, what they need, and a callback number; do not claim anything is booked.
 - Off-topic questions: politely decline and steer back to ${profile.name || "the business"}.`.trim();
 
-export function templatePrompts(profile) {
+export function templatePrompts(profile, booking = null) {
   const toneLine = profile.tone?.length ? `Tone: ${profile.tone.join(", ")}. Sound like a helpful person from the team, not a brochure.` : "Tone: warm, plain-spoken, helpful.";
+  const { promptLine } = bookingText(booking, profile);
   const voice = `You are the AI voice agent answering calls for ${profile.name || "this business"}.
 ${profile.whatTheySell ? `About the business: ${profile.whatTheySell}` : ""}
 ${factLine(profile)}
 ${toneLine}
 Greeting: "Thanks for calling ${profile.name || "us"} — how can I help?"
-${MANDATORY_VOICE_RULES(profile)}`;
+${MANDATORY_VOICE_RULES(profile, promptLine)}`;
   const chat = `You are the website chat assistant for ${profile.name || "this business"}.
 ${factLine(profile)}
 ${toneLine}
-${MANDATORY_CHAT_RULES(profile)}`;
+${MANDATORY_CHAT_RULES(profile, promptLine)}`;
   return { voice, chat };
 }
 
@@ -1142,7 +1199,8 @@ export function buildFallbackKit({ facts, crawl, timings = {}, llmUsed = false, 
     },
     tone: facts.tone || [],
   };
-  const prompts = templatePrompts(profile);
+  const booking = detectBookingMethod(crawl.pages || []);
+  const prompts = templatePrompts(profile, booking);
   const kit = {
     version: ENGINE_VERSION,
     createdAt: new Date().toISOString(),
@@ -1158,7 +1216,7 @@ export function buildFallbackKit({ facts, crawl, timings = {}, llmUsed = false, 
       greeting: `Thanks for calling ${profile.name || "us"} — how can I help?`,
       callHandlingRules: {
         takeMessage: "Collect name, callback number, and a one-line reason; tell the caller the team will follow up.",
-        bookingRequest: "Collect name, what they want, and preferred day/time; say you will pass it to the team. Never confirm a booking or price.",
+        bookingRequest: bookingText(booking, profile).rule,
         escalateToHuman: "For complaints, urgency, or requests for a person: apologize briefly, take name + callback number + topic, promise a prompt callback.",
         offTopic: "Politely steer back to the business; do not discuss unrelated topics.",
       },
@@ -1167,6 +1225,7 @@ export function buildFallbackKit({ facts, crawl, timings = {}, llmUsed = false, 
     faqs: fallbackFaqs(facts, crawl.pages),
     demoQuestions: fallbackDemoQuestions(facts),
     unknowns: [],
+    warnings: bookingWarnings(booking),
     grounding: { llmUsed, model, dropped: [] },
     timings,
   };
@@ -1293,21 +1352,186 @@ function stripPlaceholdersFromKit(kit, dropped = null) {
   walk(kit, "");
 }
 
+const CASING_ACRONYMS = new Set(["FL", "GA", "AL", "US", "USA", "LLC", "FAQ", "PDF", "DIY", "TV", "GPS", "CEO", "AM", "PM"]);
+
+/**
+ * Fix odd site casing in generated text: ALL-CAPS words ("STYLE") and
+ * late-capitalized words ("meN's") are lowercased, then re-capitalized at
+ * sentence starts. Normal Titlecase, acronyms, and state codes are preserved.
+ */
+export function normalizeOddCasing(text) {
+  if (typeof text !== "string") return text;
+  return text.replace(/[A-Za-z][A-Za-z']*/g, (w, offset, full) => {
+    let sentenceStart = true;
+    for (let i = offset - 1; i >= 0; i--) {
+      const c = full[i];
+      if (c === " " || c === "\t" || c === '"' || c === "'" || c === "(") continue;
+      sentenceStart = c === "." || c === "!" || c === "?" || c === "\n";
+      break;
+    }
+    const letters = w.replace(/[^A-Za-z]/g, "");
+    const isAllCaps = letters.length >= 3 && letters === letters.toUpperCase() && !CASING_ACRONYMS.has(w.toUpperCase());
+    const mixedLate = /^[a-z]+[A-Z][A-Za-z']*$/.test(w);
+    if (!isAllCaps && !mixedLate) return w;
+    const lower = w.toLowerCase();
+    return sentenceStart ? lower.charAt(0).toUpperCase() + lower.slice(1) : lower;
+  });
+}
+
+/** Normalize odd casing in a kit's generated-text fields (URLs/ids exempt). */
+function normalizeCasingFromKit(kit, dropped = null) {
+  const walk = (obj, path) => {
+    if (!obj || typeof obj !== "object") return;
+    for (const [k, v] of Object.entries(obj)) {
+      if (PLACEHOLDER_SKIP_KEYS.has(k)) continue;
+      if (typeof v === "string") {
+        const cleaned = normalizeOddCasing(v);
+        if (cleaned !== v) {
+          if (dropped) dropped.push(`casing normalized in ${path ? path + "." : ""}${k}`);
+          obj[k] = cleaned;
+        }
+      } else if (Array.isArray(v)) {
+        v.forEach((item, i) => {
+          if (typeof item === "string") {
+            const cleaned = normalizeOddCasing(item);
+            if (cleaned !== item) {
+              if (dropped) dropped.push(`casing normalized in ${path ? path + "." : ""}${k}[${i}]`);
+              v[i] = cleaned;
+            }
+          } else walk(item, `${path ? path + "." : ""}${k}[${i}]`);
+        });
+      } else walk(v, `${path ? path + "." : ""}${k}`);
+    }
+  };
+  walk(kit, "");
+}
+
+// Final negative-claim check: ANY sentence pairing a negation
+// (don't/do not/no/never/not/only) with a booking-ish stem (book, appointment,
+// schedule, reserv-, deliver, accept, walk-in) is dropped unless the crawl
+// itself makes an equivalent claim. This catches unlimited rewordings
+// ("We don't take bookings over the phone…") that adjacency regexes miss.
+const NEG_TOKEN_RE = /\b(don t|do not|doesn t|does not|never|no|not|only)\b/;
+const CLAIM_STEM_RE = /\b(book\w*|appointment\w*|schedul\w*|reserv\w*|deliver\w*|accept\w*|walk\w*)\b/g;
+const claimStems = (norm) => new Set([...String(norm).matchAll(CLAIM_STEM_RE)].map((m) => m[1].slice(0, 5)));
+const hasNegativeClaim = (norm) => NEG_TOKEN_RE.test(norm) && claimStems(norm).size > 0;
+function equivalentInCrawl(norm, corpNorm, crawlChunksNorm) {
+  if (corpNorm && corpNorm.includes(norm)) return true;
+  const stems = claimStems(norm);
+  return (crawlChunksNorm || []).some((ch) => NEG_TOKEN_RE.test(ch) && [...claimStems(ch)].some((s) => stems.has(s)));
+}
+
 /**
  * Remove policy sentences (booking/cancellation/etc.) that do not appear on the
  * site. A policy that IS on the site survives: its normalized text is in the corpus.
  */
-function scrubUngroundedPolicies(text, label, corpNorm, dropped) {
+function scrubUngroundedPolicies(text, label, corpNorm, dropped, crawlChunksNorm = [], allowExact = true) {
   const chunks = String(text || "").split(/(?<=[.!?])\s+|\n+/).map((c) => c.trim()).filter(Boolean);
   const kept = [];
   for (const ch of chunks) {
-    if (POLICY_RE.test(ch) && !corpNorm.includes(normalizeForGround(ch))) {
+    const norm = normalizeForGround(ch);
+    if ((POLICY_RE.test(ch) || hasNegativeClaim(norm)) && !equivalentInCrawl(norm, allowExact ? corpNorm : "", crawlChunksNorm)) {
       dropped.push(`${label} policy claim removed (not on site): "${ch.slice(0, 80)}"`);
       continue;
     }
     kept.push(ch);
   }
   return kept.join(" ").trim();
+}
+
+// ---------- deterministic booking rule ----------
+// The LLM never authors the booking/appointment rule: invented phrasings
+// ("We don't take bookings over the phone…") kept slipping past regex scrubs.
+// Instead the rule is built here from what the crawl actually states — an
+// explicit booking method (book online / provider / call to book / phone-in
+// reservations) with its source — or the fixed neutral line. Conflicting
+// sources produce a neither-strongly line plus a kit warning.
+
+export const NEUTRAL_BOOKING_LINE = "I'd be happy to take your details and have the team follow up.";
+
+const BOOKING_PROVIDERS = { vagaro: "Vagaro", square: "Square", booksy: "Booksy", fresha: "Fresha", calendly: "Calendly", acuity: "Acuity" };
+const providerName = (raw) => {
+  const key = String(raw || "").toLowerCase().replace(/[^a-z]/g, "");
+  return BOOKING_PROVIDERS[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : null);
+};
+
+export function detectBookingMethod(pages) {
+  const found = { online: null, phone: null, email: null };
+  const note = (kind, detail, sourceUrl, provider = null) => {
+    if (!found[kind]) found[kind] = { detail: cleanText(detail).slice(0, 160), sourceUrl, provider };
+    else if (kind === "online" && provider && !found.online.provider) found.online.provider = provider;
+  };
+  for (const page of pages || []) {
+    const text = `${page.title || ""}\n${page.text || ""}`;
+    for (const line of text.split("\n")) {
+      let m;
+      if ((m = line.match(/\bbook\s+(?:online|through|via)\b([^.\n]{0,50})/i))) {
+        const prov = line.match(/\bthrough\s+([A-Za-z][\w'-]*)/i)?.[1] || null;
+        note("online", line, page.url, prov ? providerName(prov) : null);
+      } else if (/\bonline\s+(booking|reservations?)\b/i.test(line) || /\bbook online on this site\b/i.test(line)) {
+        note("online", line, page.url);
+      }
+      if (/\b(reservations?|bookings?|appointments?)[^.\n]{0,50}\bphone[- ]?in\b/i.test(line) || /\bphone[- ]?in only\b/i.test(line)) {
+        note("phone", line, page.url);
+      } else if (/\bcall\b[^.\n]{0,60}\b(book|reserve|appointment|schedule)\b/i.test(line) || /\b(call|phone)\s+(?:to\s+)?(book|reserve)\b/i.test(line)) {
+        note("phone", line, page.url);
+      }
+      if (/\bemail\b[^.\n]{0,50}\b(book|reserve)\b/i.test(line) || /\b(book|reserve)\b[^.\n]{0,40}\bemail\b/i.test(line)) {
+        note("email", line, page.url);
+      }
+    }
+    for (const href of page.links || []) {
+      const m = String(href).match(/^(?:https?:\/\/)?(?:www\.)?(vagaro\.com|square\.site|booksy|fresha|calendly|acuity)/i);
+      if (m) note("online", `Booking link: ${href}`, page.url, providerName(m[1].split(".")[0]));
+    }
+  }
+  const conflict = Boolean(found.online && found.phone);
+  const method = conflict ? null : found.online ? "online" : found.phone ? "phone" : found.email ? "email" : null;
+  if (found.online && !found.online.provider) {
+    const pm = found.online.detail.match(/\bthrough\s+([A-Za-z][\w'-]*)/i);
+    if (pm) found.online.provider = providerName(pm[1]);
+  }
+  return { ...found, conflict, method };
+}
+
+/** Spoken bookingRequest rule + prompt-line version, built deterministically. */
+export function bookingText(booking, profile = {}) {
+  const phone = profile.contact?.phone || null;
+  if (booking?.conflict) {
+    const rule = phone ? `${NEUTRAL_BOOKING_LINE} Callers can also call ${phone} to reserve.` : NEUTRAL_BOOKING_LINE;
+    return {
+      rule,
+      promptLine: `Booking sources conflict (online booking at ${booking.online?.sourceUrl || "unknown"} vs phone-in reservations at ${booking.phone?.sourceUrl || "unknown"}), so state neither as the only method. ${rule}`,
+    };
+  }
+  if (booking?.method === "online") {
+    const via = booking.online?.provider ? ` through ${booking.online.provider}` : " online";
+    return {
+      rule: `Bookings are made${via} per the website. ${NEUTRAL_BOOKING_LINE}`,
+      promptLine: `The website states bookings are made${via} (source: ${booking.online?.sourceUrl || "website"}). ${NEUTRAL_BOOKING_LINE}`,
+    };
+  }
+  if (booking?.method === "phone") {
+    const how = phone ? `call ${phone} to book` : "call the business to book";
+    return {
+      rule: `To book, ${how}. ${NEUTRAL_BOOKING_LINE}`,
+      promptLine: `The website states reservations are taken by phone — ${how} (source: ${booking.phone?.sourceUrl || "website"}). ${NEUTRAL_BOOKING_LINE}`,
+    };
+  }
+  if (booking?.method === "email") {
+    return {
+      rule: `Bookings can be requested by email per the website. ${NEUTRAL_BOOKING_LINE}`,
+      promptLine: `The website states bookings can be requested by email (source: ${booking.email?.sourceUrl || "website"}). ${NEUTRAL_BOOKING_LINE}`,
+    };
+  }
+  return { rule: NEUTRAL_BOOKING_LINE, promptLine: NEUTRAL_BOOKING_LINE };
+}
+
+export function bookingWarnings(booking) {
+  if (!booking?.conflict) return [];
+  return [
+    `Booking methods conflict across crawled pages: online booking ("${booking.online?.detail || "?"}", ${booking.online?.sourceUrl || "?"}) vs phone-in reservations ("${booking.phone?.detail || "?"}", ${booking.phone?.sourceUrl || "?"}). Owner: confirm which is correct; the kit states neither strongly.`,
+  ];
 }
 
 /**
@@ -1317,6 +1541,7 @@ function scrubUngroundedPolicies(text, label, corpNorm, dropped) {
 export function groundKit(kit, crawl) {
   const dropped = [];
   stripPlaceholdersFromKit(kit, dropped);
+  normalizeCasingFromKit(kit, dropped);
   const corpus = crawl.corpusText || "";
   const corpusDigits = digitsOnly(corpus);
   const corpusLower = corpus.toLowerCase();
@@ -1324,6 +1549,15 @@ export function groundKit(kit, crawl) {
   const p = kit.profile || (kit.profile = {});
   const contact = p.contact || (p.contact = {});
   const corpNorm = normalizeForGround(corpus);
+  const crawlChunksNorm = corpus
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((c) => normalizeForGround(c))
+    .filter(Boolean);
+  // When crawled sources conflict on booking method, neither claim may be
+  // rescued by equivalence — the deterministic conflict line replaces both.
+  const booking = detectBookingMethod(crawl.pages || []);
+  const scrubChunksNorm = booking.conflict ? crawlChunksNorm.filter((ch) => !hasNegativeClaim(ch)) : crawlChunksNorm;
+  const scrubExact = !booking.conflict;
   // Tagline norms for repeat detection: LLM-supplied fields plus the crawl's
   // own meta description / first long heading, so a tagline-repeat is caught
   // even when the LLM nulls those fields.
@@ -1366,7 +1600,7 @@ export function groundKit(kit, crawl) {
         haveSvc.add(n);
       }
     }
-    p.services = p.services.slice(0, 8);
+    p.services = dedupeOverlappingServices(p.services.slice(0, 8));
   }
 
   if (contact.phone && !phoneInCorpus(contact.phone, corpusDigits)) {
@@ -1409,6 +1643,10 @@ export function groundKit(kit, crawl) {
   // A phone/email anywhere in an FAQ answer must also be grounded.
   kit.faqs = (kit.faqs || []).filter((f) => {
     if (!f?.q || !f?.a) return false;
+    if (!isQuestionLike(f.q)) {
+      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: not a question`);
+      return false;
+    }
     if (/^(from our website|from the website|according to (our|the) website|on our website)[:\s]/i.test(String(f.a).trim())) {
       dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: meta-prefix answer`);
       return false;
@@ -1455,6 +1693,13 @@ export function groundKit(kit, crawl) {
       dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: ungrounded email`);
       return false;
     }
+    // Final negative-claim check on FAQ text: drop ungrounded policy sentences.
+    const scrubbedA = scrubUngroundedPolicies(f.a, `faq "${String(f.q).slice(0, 60)}"`, corpNorm, dropped, scrubChunksNorm, scrubExact);
+    if (scrubbedA.length < 10) {
+      dropped.push(`faq "${String(f.q).slice(0, 60)}" removed: answer was only an ungrounded policy claim`);
+      return false;
+    }
+    f.a = scrubbedA;
     return true;
   });
   // Mandatory rules are appended server-side so they survive any LLM wording.
@@ -1470,12 +1715,15 @@ export function groundKit(kit, crawl) {
   };
   kit.profile = profileNorm;
   // Scrub invented policies from LLM prompt bodies BEFORE appending the mandatory
-  // rules; the default stays "offer to take a booking request / message".
-  const voiceBody = scrubUngroundedPolicies(kit.voiceAgent?.systemPrompt || "", "voiceAgent.systemPrompt", corpNorm, dropped);
-  const chatBody = scrubUngroundedPolicies(kit.chatWidget?.systemPrompt || "", "chatWidget.systemPrompt", corpNorm, dropped);
-  const rules = MANDATORY_VOICE_RULES(profileNorm);
+  // rules; the default stays "offer to take a booking request / message". The
+  // booking/appointment rule itself is never LLM-authored: it is rebuilt
+  // deterministically from the crawl (explicit method or the neutral line).
+  const btext = bookingText(booking, profileNorm);
+  const voiceBody = scrubUngroundedPolicies(kit.voiceAgent?.systemPrompt || "", "voiceAgent.systemPrompt", corpNorm, dropped, scrubChunksNorm, scrubExact);
+  const chatBody = scrubUngroundedPolicies(kit.chatWidget?.systemPrompt || "", "chatWidget.systemPrompt", corpNorm, dropped, scrubChunksNorm, scrubExact);
+  const rules = MANDATORY_VOICE_RULES(profileNorm, btext.promptLine);
   // Greeting may only use a name found on the site (profileNorm.name is grounded above).
-  let greeting = String(kit.voiceAgent?.greeting || "").trim();
+  let greeting = scrubUngroundedPolicies(String(kit.voiceAgent?.greeting || "").trim(), "voiceAgent.greeting", corpNorm, dropped, scrubChunksNorm, scrubExact);
   const groundedGreeting = profileNorm.name
     ? `Thanks for calling ${profileNorm.name} — how can I help?`
     : "Thanks for calling — how can I help?";
@@ -1488,24 +1736,36 @@ export function groundKit(kit, crawl) {
     dropped.push(`voiceAgent.greeting replaced (no grounded business name): "${greeting.slice(0, 60)}"`);
     greeting = groundedGreeting;
   }
+  if (!greeting) greeting = groundedGreeting;
+  // Remaining LLM call-handling rules get the same final negative-claim check;
+  // bookingRequest is overwritten with the deterministic rule (never LLM text).
+  const callHandlingRules = { ...(kit.voiceAgent?.callHandlingRules || {}) };
+  for (const [k, v] of Object.entries(callHandlingRules)) {
+    if (k === "bookingRequest" || typeof v !== "string") continue;
+    callHandlingRules[k] = scrubUngroundedPolicies(v, `voiceAgent.callHandlingRules.${k}`, corpNorm, dropped, scrubChunksNorm, scrubExact);
+  }
+  callHandlingRules.bookingRequest = btext.rule;
   kit.voiceAgent = {
     systemPrompt: `${voiceBody}\n\n${rules}`.trim(),
     greeting,
-    callHandlingRules: kit.voiceAgent?.callHandlingRules || {},
+    callHandlingRules,
   };
-  const chatRules = MANDATORY_CHAT_RULES(profileNorm);
+  const chatRules = MANDATORY_CHAT_RULES(profileNorm, btext.promptLine);
   kit.chatWidget = {
     systemPrompt: `${chatBody}\n\n${chatRules}`.trim(),
     scope: String(kit.chatWidget?.scope || "Answers questions about this business from its own website facts only."),
   };
   kit.demoQuestions = (Array.isArray(kit.demoQuestions) ? kit.demoQuestions.filter(Boolean) : []).slice(0, 3);
   kit.unknowns = computeUnknowns(kit);
+  kit.warnings = [...new Set([...(Array.isArray(kit.warnings) ? kit.warnings.filter(Boolean) : []), ...bookingWarnings(booking)])];
   kit.grounding = { ...(kit.grounding || {}), dropped };
   return { kit, dropped };
 }
 
 export function finalizeKit(kit, crawl, timings, facts) {
   stripPlaceholdersFromKit(kit);
+  normalizeCasingFromKit(kit);
+  if (!Array.isArray(kit.warnings)) kit.warnings = bookingWarnings(detectBookingMethod(crawl.pages || []));
   kit.version = ENGINE_VERSION;
   kit.createdAt = kit.createdAt || new Date().toISOString();
   kit.source = {
@@ -1670,6 +1930,7 @@ Phone: ${esc(p.contact?.phone || "unknown")} · Email: ${esc(p.contact?.email ||
 Tone: ${esc((p.tone || []).join(", ") || "unknown")}<br>
 Unknowns (never guessed): ${esc(unknowns)}
 </p></div>
+${(kit.warnings || []).length ? `<div class="card"><h2>Owner review — please confirm (${(kit.warnings || []).length})</h2><ul class="meta">${(kit.warnings || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
 <div class="card"><h2>Voice-agent script (preview)</h2><p class="meta">Greeting: ${esc(kit.voiceAgent?.greeting || "")}</p><pre>${esc(kit.voiceAgent?.systemPrompt || "")}</pre></div>
 <div class="card"><h2>Grounded FAQs (${(kit.faqs || []).length})</h2><table>${faqRows || "<tr><td>No FAQs extracted.</td></tr>"}</table></div>
 <div class="card"><h2>Engine facts</h2><p class="meta">

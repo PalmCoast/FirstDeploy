@@ -303,3 +303,48 @@ Trimmed: total page text 18k → 12k chars (per-page 4000 → 2600, embedded dat
 1200 → 600), FAQ ask 10-15 → 6-10 concise 1-2-sentence answers, `max_tokens`
 3200 → 2400, and a one-line services-quality rule added. No local LLM key to
 re-time; preview kit timings will show the effect.
+
+## Round 5 fixes (owner live test of 1a900e0 on preview, grok-4.3)
+
+Passing already: cache v3, Discount Tire 422, REN services, Small Town services
++ 6 FAQs, REN chat, 390px, ~3s faster. Fixed:
+
+1. **Booking rule no longer LLM-authored**: `detectBookingMethod` scans crawled
+   text/links for an explicit method (book online/through a provider such as
+   Vagaro, call-to-book, phone-in reservations, email booking) with its source
+   page. `bookingRequest` and the mandatory prompt booking line are built
+   deterministically: method stated with citation when found, otherwise the
+   fixed neutral line "I'd be happy to take your details and have the team
+   follow up." The LLM is instructed to leave `bookingRequest` empty, and
+   grounding overwrites it regardless. A final negative-claim check now runs
+   over ALL voice-script text (prompts, greeting, call-handling rules) and FAQ
+   answers: any sentence pairing don't/do not/no/never/not/only with
+   book/appointment/schedule/reservation/deliver/accept/walk-in stems is
+   dropped unless the crawl makes an equivalent claim. Regression test uses
+   the exact sentence "We don't take bookings over the phone, but I can take
+   your request and pass it to the team."
+2. **La Piazza menu notes**: dietary/menu modifiers (gluten-free, vegan/
+   vegetarian option, substitutions, "add $4.00") rejected as services.
+   Deterministic services back to Catering Menu / Valentine's Day Menu / Our
+   Banquet Room / Online Orders & Gift Cards.
+3. **Conflicting sources → kit warnings**: La Piazza says both "Book Online"
+   and phone-in reservations, so the kit now carries a `warnings` array
+   surfaced on the preview under "Owner review — please confirm": neither
+   method is stated strongly, the booking line offers the neutral follow-up
+   plus "call (386) 246-6366 to reserve" (phone is grounded), and all
+   booking-claim sentences are scrubbed even when individually grounded.
+4. **Small Town Roots polish**: odd site casing normalized in generated text
+   ("meN's haircut & STYLE" → "Men's haircut & style"; "PARTIAL Highlights"
+   → "Partial Highlights $150+"; acronyms/state codes preserved); CTA lines
+   ending in "?" ("Feel like chatting?", "Still stuck?") dropped as FAQs while
+   noun-phrase questions ("Low water pressure?") are kept; price-bearing
+   variants overlapping a generic service are deduped (Women's/Men's $65+/$30+
+   fold into "Hair cuts and styles"; distinct priced highlights kept);
+   business name now taken from the footer copyright line ("Copyright Small
+   Town Roots 2021" → "Small Town Roots", unknown no longer).
+
+`ENGINE_VERSION` bumped 3 → 4 (cache keys `…/v4`). Tests 49/49 (8 new round-5
+tests). Live deterministic rerun: REN bookingRequest is the neutral line and
+no invented claim appears anywhere in the kit; La Piazza warning present with
+clean services; Small Town name/services/FAQs/casing all correct; Discount
+Tire still `site_unreadable`; mobile re-verified at 390px.

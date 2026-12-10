@@ -835,6 +835,7 @@ Phone: ${esc(p.contact?.phone || "unknown")} \xB7 Email: ${esc(p.contact?.email 
 Tone: ${esc((p.tone || []).join(", ") || "unknown")}<br>
 Unknowns (never guessed): ${esc(unknowns)}
 </p></div>
+${(kit.warnings || []).length ? `<div class="card"><h2>Owner review \u2014 please confirm (${(kit.warnings || []).length})</h2><ul class="meta">${(kit.warnings || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
 <div class="card"><h2>Voice-agent script (preview)</h2><p class="meta">Greeting: ${esc(kit.voiceAgent?.greeting || "")}</p><pre>${esc(kit.voiceAgent?.systemPrompt || "")}</pre></div>
 <div class="card"><h2>Grounded FAQs (${(kit.faqs || []).length})</h2><table>${faqRows || "<tr><td>No FAQs extracted.</td></tr>"}</table></div>
 <div class="card"><h2>Engine facts</h2><p class="meta">

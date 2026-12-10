@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "createdAt": "2026-12-10T00:38:19.032Z",
+  "version": 4,
+  "createdAt": "2026-12-10T00:44:41.282Z",
   "source": {
     "url": "https://www.smalltownrootsorganicsalon.com/",
     "finalUrl": "https://www.smalltownrootsorganicsalon.com/",
@@ -12,16 +12,16 @@
         "truncated": false
       },
       {
-        "url": "https://www.smalltownrootsorganicsalon.com/about",
+        "url": "https://www.smalltownrootsorganicsalon.com/specialities",
         "status": 200,
-        "bytes": 88057,
+        "bytes": 66665,
         "truncated": false,
         "skipped": null
       },
       {
-        "url": "https://www.smalltownrootsorganicsalon.com/specialities",
+        "url": "https://www.smalltownrootsorganicsalon.com/about",
         "status": 200,
-        "bytes": 66665,
+        "bytes": 88057,
         "truncated": false,
         "skipped": null
       },
@@ -36,7 +36,7 @@
     "robotsRespected": true
   },
   "profile": {
-    "name": null,
+    "name": "Small Town Roots",
     "tagline": "Where hairstyling comes to life",
     "whatTheySell": "Where hairstyling comes to life",
     "services": [
@@ -44,10 +44,8 @@
       "Full Natural Hair color",
       "Smoothing treatments",
       "Hair extensions",
-      "Women's haircut & style $65+",
-      "meN's haircut & STYLE $30+",
-      "PARTIAL Highlights $150+",
-      "FULL HIGHLIGHTS $190+"
+      "Partial Highlights $150+",
+      "Full highlights $190+"
     ],
     "hours": [],
     "location": {
@@ -66,25 +64,20 @@
     ]
   },
   "voiceAgent": {
-    "systemPrompt": "You are the AI voice agent answering calls for this business.\nAbout the business: Where hairstyling comes to life\nWhat they sell / do: Where hairstyling comes to life\nServices (from their site): Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Women's haircut & style $65+; meN's haircut & STYLE $30+; PARTIAL Highlights $150+; FULL HIGHLIGHTS $190+\nLocation: Palm Coast, FL\nPhone: (386) 302-0005\nEmail: smalltownrootsorganic@gmail.com\nContact page: https://www.smalltownrootsorganicsalon.com/contact\nTone: warm, local, family-run, professional. Sound like a helpful person from the team, not a brochure.\nGreeting: \"Thanks for calling us — how can I help?\"\nCall-handling rules (always follow):\n- Take a message: if the caller wants the team, is unsure, or anything is outside what you know, collect their name, a callback number, and a one-line reason. Say the team will follow up. Never hang up without offering this.\n- Booking requests: collect name, what they want to book, and their preferred day/time. Confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.\n- Escalate to a human: angry callers, complaints, anything urgent, or anyone asking for a person. Apologize briefly, take name + callback number + what it is about, and say a person will call back promptly.\n- Unknowns: if a fact is not in your brief, say you don't know and offer to take a message. Never guess prices, hours, policies, or availability.\n- Off-topic: politely steer back to the business. Do not discuss other businesses, general trivia, or anything unrelated.\n- If asked how to reach the team directly, give: (386) 302-0005.",
-    "greeting": "Thanks for calling us — how can I help?",
+    "systemPrompt": "You are the AI voice agent answering calls for Small Town Roots.\nAbout the business: Where hairstyling comes to life\nBusiness name: Small Town Roots\nWhat they sell / do: Where hairstyling comes to life\nServices (from their site): Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Partial Highlights $150+; Full highlights $190+\nLocation: Palm Coast, FL\nPhone: (386) 302-0005\nEmail: smalltownrootsorganic@gmail.com\nContact page: https://www.smalltownrootsorganicsalon.com/contact\nTone: warm, local, family-run, professional. Sound like a helpful person from the team, not a brochure.\nGreeting: \"Thanks for calling Small Town Roots — how can I help?\"\nCall-handling rules (always follow):\n- Take a message: if the caller wants the team, is unsure, or anything is outside what you know, collect their name, a callback number, and a one-line reason. Say the team will follow up. Never hang up without offering this.\n- Booking requests: The website states bookings are made through Vagaro (source: https://www.smalltownrootsorganicsalon.com/). I'd be happy to take your details and have the team follow up. Collect their name, what they want to book, and their preferred day/time, and confirm you will pass the request to the team. Never promise a confirmed booking or a specific price.\n- Escalate to a human: angry callers, complaints, anything urgent, or anyone asking for a person. Apologize briefly, take name + callback number + what it is about, and say a person will call back promptly.\n- Unknowns: if a fact is not in your brief, say you don't know and offer to take a message. Never guess prices, hours, policies, or availability.\n- Off-topic: politely steer back to Small Town Roots. Do not discuss other businesses, general trivia, or anything unrelated.\n- If asked how to reach the team directly, give: (386) 302-0005.",
+    "greeting": "Thanks for calling Small Town Roots — how can I help?",
     "callHandlingRules": {
       "takeMessage": "Collect name, callback number, and a one-line reason; tell the caller the team will follow up.",
-      "bookingRequest": "Collect name, what they want, and preferred day/time; say you will pass it to the team. Never confirm a booking or price.",
+      "bookingRequest": "Bookings are made through Vagaro per the website. I'd be happy to take your details and have the team follow up.",
       "escalateToHuman": "For complaints, urgency, or requests for a person: apologize briefly, take name + callback number + topic, promise a prompt callback.",
       "offTopic": "Politely steer back to the business; do not discuss unrelated topics."
     }
   },
   "chatWidget": {
-    "systemPrompt": "You are the website chat assistant for this business.\nWhat they sell / do: Where hairstyling comes to life\nServices (from their site): Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Women's haircut & style $65+; meN's haircut & STYLE $30+; PARTIAL Highlights $150+; FULL HIGHLIGHTS $190+\nLocation: Palm Coast, FL\nPhone: (386) 302-0005\nEmail: smalltownrootsorganic@gmail.com\nContact page: https://www.smalltownrootsorganicsalon.com/contact\nTone: warm, local, family-run, professional. Sound like a helpful person from the team, not a brochure.\nGrounding rules (always follow):\n- Answer only from the facts and FAQs in this brief. If the answer is not there, say you don't have that information and offer to take a message or call (386) 302-0005.\n- Never invent prices, hours, policies, availability, or reviews.\n- Booking requests: offer to take a message with name, what they need, and a callback number; do not claim anything is booked.\n- Off-topic questions: politely decline and steer back to the business.",
+    "systemPrompt": "You are the website chat assistant for Small Town Roots.\nBusiness name: Small Town Roots\nWhat they sell / do: Where hairstyling comes to life\nServices (from their site): Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Partial Highlights $150+; Full highlights $190+\nLocation: Palm Coast, FL\nPhone: (386) 302-0005\nEmail: smalltownrootsorganic@gmail.com\nContact page: https://www.smalltownrootsorganicsalon.com/contact\nTone: warm, local, family-run, professional. Sound like a helpful person from the team, not a brochure.\nGrounding rules (always follow):\n- Answer only from the facts and FAQs in this brief. If the answer is not there, say you don't have that information and offer to take a message or call (386) 302-0005.\n- Never invent prices, hours, policies, availability, or reviews.\n- Booking requests: The website states bookings are made through Vagaro (source: https://www.smalltownrootsorganicsalon.com/). I'd be happy to take your details and have the team follow up. Offer to take a message with name, what they need, and a callback number; do not claim anything is booked.\n- Off-topic questions: politely decline and steer back to Small Town Roots.",
     "scope": "Answers questions about this business from its own website facts only."
   },
   "faqs": [
-    {
-      "q": "Feel like chatting?",
-      "a": "Don't be shy, just say hi. We would love to hear from you. Schedule a consultation so we can chat more.",
-      "sourceUrl": "https://www.smalltownrootsorganicsalon.com/specialities"
-    },
     {
       "q": "Where are you located?",
       "a": "We are in Palm Coast, FL.",
@@ -97,7 +90,7 @@
     },
     {
       "q": "What services do you offer?",
-      "a": "Our services include: Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Women's haircut & style $65+; meN's haircut & STYLE $30+; PARTIAL Highlights $150+; FULL HIGHLIGHTS $190+.",
+      "a": "Our services include: Hair cuts and styles; Full Natural Hair color; Smoothing treatments; Hair extensions; Partial Highlights $150+; Full highlights $190+.",
       "sourceUrl": "https://www.smalltownrootsorganicsalon.com/"
     },
     {
@@ -117,22 +110,22 @@
     "How can I contact you?"
   ],
   "unknowns": [
-    "profile.name",
     "profile.hours"
   ],
+  "warnings": [],
   "grounding": {
     "llmUsed": false,
     "model": null,
     "dropped": []
   },
   "timings": {
-    "robotsMs": 60,
-    "crawlMs": 187,
-    "extractMs": 3,
+    "robotsMs": 58,
+    "crawlMs": 174,
+    "extractMs": 1,
     "llmMs": 0,
     "pagesFetched": 4,
     "bytesFetched": 340957,
-    "totalMs": 190
+    "totalMs": 176
   },
   "id": "dk_smalltownrootsorganicsalon",
   "testUrl": "https://www.smalltownrootsorganicsalon.com"
