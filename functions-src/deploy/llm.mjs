@@ -92,7 +92,8 @@ Rules:
 - Business name: use the name exactly as it appears in the text. Never expand, guess, or reconstruct a name from the domain/URL. If no name appears in the text, profile.name must be null.
 - POLICIES: never state a business policy that is not explicitly in the text — nothing about booking or appointments ("we don't book appointments", "walk-ins only", "by appointment only"), cancellations, refunds, or payment methods. When in doubt, the script should offer to take a booking request or a message for the team instead.
 - Location is city/region level only: never include a street address.
-- FAQs: produce 10-15 question/answer pairs, each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 10, produce fewer — never pad with invented answers.
+- FAQs: produce 10-15 question/answer pairs, each answer grounded in the text, each with sourceUrl set to the exact page URL it came from. If the text cannot support 10, produce fewer — never pad with invented answers. Answers must be substantive: never just repeat the tagline or a heading, never start with meta prefixes like "From our website:", and never duplicate another answer.
+- Never leave template placeholders (like [Name], {name}, or <agent>) anywhere in the output.
 - voiceAgent.systemPrompt: a prompt for a phone voice agent for this business, in the business's tone, including a greeting. The server appends mandatory call-handling rules, so focus on identity, offers, and tone.
 - chatWidget.systemPrompt: same idea for a website chat widget.
 - demoQuestions: exactly 3 questions a website visitor would plausibly ask, answerable from the text.

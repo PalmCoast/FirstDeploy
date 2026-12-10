@@ -10,14 +10,14 @@
     "slug": "renwater",
     "id": "dk_renwater",
     "question": "What services do you offer?",
-    "panel": "REN Water\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! I'm the assistant for REN Water. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat services do you offer?\nFrom our website: Condos and townhouses; Utility closets and other limited-space spots; Whole House Water Filtration; Complete Combo Protection; Water Softeners & Conditioners; Compact Filtration Systems; UV Purification; Replacement Parts; Compare Systems; City Water; Well Water; Learning Center.\nSend",
+    "panel": "REN Water\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! I'm the assistant for REN Water. Ask me about hours, services, or location — or leave a message and the team will follow up.\nWhat services do you offer?\nOur services include: Carbon stage Chlorine, taste and odor; Lead/VOC or PFAS Ultimate tiers only; Treated water everywhere; Support & Install Center; Help by topic; Whole House Filtration Installation; Compact System Installation; Water Softener & Conditioner Installation; UV Purification; Reverse Osmosis; Filter Replacements & Maintenance; Troubleshooting.\nSend",
     "screenshot": "deploy-test-results/screenshots/renwater.png"
   },
   {
     "slug": "smalltownrootsorganicsalon",
     "id": "dk_smalltownrootsorganicsalon",
-    "question": "What services do you offer?",
-    "panel": "Ask us\n×\nWhat services do you offer?\nWhere are you located?\nHow can I contact you?\nHi! Ask me about this business — hours, services, location — or leave a message and the team will follow up.\nWhat services do you offer?\nFrom our website: Where hairstyling comes to life.\nSend",
+    "question": "Where are you located?",
+    "panel": "Ask us\n×\nWhere are you located?\nHow can I contact you?\nCan I book an appointment?\nHi! Ask me about this business — hours, services, location — or leave a message and the team will follow up.\nWhere are you located?\nWe're in Palm Coast, FL. Call (386) 302-0005 for directions.\nSend",
     "screenshot": "deploy-test-results/screenshots/smalltownrootsorganicsalon.png"
   }
 ]

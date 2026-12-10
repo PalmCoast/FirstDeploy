@@ -3,8 +3,8 @@
 // Without XAI_API_KEY the deterministic extractor builds the kit; the endpoint still succeeds.
 import { getStore } from "@netlify/blobs";
 import {
-  CAPS, DeployError, assessReadability, assembleKit, crawlSite, extractFacts, finalizeKit,
-  rateLimit, clientIp, sha256, validateBusinessUrl,
+  CAPS, DeployError, assessReadability, assembleKit, cacheKeyFor, cachedKitUsable, crawlSite, extractFacts, finalizeKit,
+  rateLimit, clientIp, validateBusinessUrl,
 } from "./deploy/shared.mjs";
 import { generateKitWithLlm, xaiConfig } from "./deploy/llm.mjs";
 
@@ -54,12 +54,16 @@ export default async (req, context) => {
     const ip = clientIp(req, context);
 
     // Cache: same URL generated in the last 24h returns the stored kit (saves crawl + LLM cost).
-    const urlKey = `url/${sha256(url.toString())}`;
+    // The key is versioned with the engine version, and a cached kit is only served
+    // if it is current-version AND readable — stale/pre-fix thin kits fall through
+    // to a fresh crawl (which 422s if the site is still unreadable).
+    const urlKey = cacheKeyFor(url.toString());
     try {
       const cached = await kits.get(urlKey, { type: "json" });
       if (cached?.id && Date.now() - (cached.ts || 0) < 24 * 3600 * 1000) {
         const kit = await kits.get(cached.id, { type: "json" });
-        if (kit) return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings: kit.timings, cached: true }, { headers: JSON_H });
+        if (cachedKitUsable(kit))
+          return Response.json({ id: kit.id, previewUrl: `/deploy/preview/${kit.id}`, kit, timings: kit.timings, cached: true }, { headers: JSON_H });
       }
     } catch {}
 

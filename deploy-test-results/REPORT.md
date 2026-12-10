@@ -220,3 +220,37 @@ made the services branch unreachable; the new unit tests caught it (24→25 test
 (hallucinated name/policy/junk service all corrected), embedded-JSON tier test,
 unreadable-detection test, and mobile-CSS assertions. Bundles rebuilt; kits and
 screenshots in this directory are the round-2 outputs.
+
+## Round 3 fixes (owner live test of b3441ff on preview, grok-4.3)
+
+Passing already: mobile, Discount Tire 422 on fresh URLs, La Piazza services,
+Small Town greeting, REN chat. Fixed:
+
+1. **Stale URL cache**: cache keys now embed `ENGINE_VERSION` (bumped 1 → 2,
+   key `url/<sha256>/v2`), and a cached kit is only served if it is current-version
+   AND passes the readability gate (`cachedKitUsable`); otherwise the request
+   crawls fresh and 422s if still unreadable. No more pre-fix empty kits.
+   Kit JSON `version` is now 2.
+2. **Policy scrub**: negative-policy detection broadened — any
+   don't/do not/no/never/not + schedule/book/appointments/deliver/take/accept/
+   arrange/confirm/... claim is dropped unless the crawled text grounds it.
+   Regression test uses the exact observed sentence ("We don't schedule
+   appointments, but I can take your details…").
+3. **Placeholders**: `[Name]`, `{name}`, `<agent>`-style tokens are stripped from
+   all generated text (`stripPlaceholders`, applied in `groundKit` and
+   `finalizeKit`, URLs/ids exempt) before serving.
+4. **Services tightening**: nav-menu labels, audience/home-type lists ("Condos
+   and townhouses", "Utility closets…"), content hubs (Compare Systems, Learning
+   Center, City/Well Water), documents, badges (warranty/free shipping/returns),
+   and CTAs are rejected; mega-menu product categories are kept via a strict
+   last-tier nav scan; a service equal to the tagline is dropped.
+5. **FAQ quality**: meta-prefixed answers ("From our website: …"), tagline-repeat
+   answers, and duplicate answers are rejected in grounding; the fallback builder
+   dedupes, skips tagline-equal entries, and only adds the generic "what they sell"
+   FAQ when the description is substantive.
+
+Local deterministic rerun: REN services now real offerings (installations, UV,
+RO, replacements) with the called-out junk gone; Small Town services honestly
+empty deterministically (its list lives behind booking — the LLM path grounds
+content from crawled text, now without tagline-repeat/meta FAQs); Discount Tire
+still `site_unreadable`; La Piazza unchanged-good. Tests 32/32.

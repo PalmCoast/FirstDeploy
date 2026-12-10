@@ -868,7 +868,7 @@ function answerChatDeterministic(kit, message) {
   if (best && best.hit >= 2 && best.score >= 0.25)
     return { reply: best.faq.a, sources: best.faq.sourceUrl ? [best.faq.sourceUrl] : [] };
   if (intent === "services" && p.services?.length)
-    return { reply: `From the website: ${p.services.join("; ")}.`, sources: [] };
+    return { reply: `Our services include: ${p.services.join("; ")}.`, sources: [] };
   return { reply: takeMessage(), sources: [] };
 }
 function clientIp(req, context) {

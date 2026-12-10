@@ -371,3 +371,132 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
   assert.match(html, /\.meta\{[^}]*overflow-wrap:anywhere/);
   assert.match(html, /td,th\{[^}]*overflow-wrap:anywhere/);
 });
+
+// ---------- round-3 fixes ----------
+
+import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
+
+test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
+  assert.equal(ENGINE_VERSION, 2);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v2$/);
+  const readableV2 = { id: "dk_1", version: 2, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(kitIsReadable(readableV2), true);
+  assert.equal(cachedKitUsable(readableV2), true);
+  // Pre-fix empty kit (old version, no facts) must not be served.
+  const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
+  assert.equal(cachedKitUsable(stale), false);
+  // Current version but unreadable profile also falls through to fresh crawl (422 path).
+  assert.equal(cachedKitUsable({ ...stale, version: 2 }), false);
+  assert.equal(cachedKitUsable(null), false);
+});
+
+test("policy scrub: exact regression sentence 'We don't schedule appointments…' removed", () => {
+  const crawl = fixtureCrawl();
+  const kit = {
+    profile: { name: "Sunny Day Plumbing LLC", services: [], hours: [], tone: [], location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 555-0142", email: null, contactPage: null } },
+    voiceAgent: {
+      systemPrompt: "You answer calls warmly. We don't schedule appointments, but I can take your details and have the team reach out. You help with drain questions.",
+      greeting: "Thanks for calling Sunny Day Plumbing LLC!",
+      callHandlingRules: {},
+    },
+    chatWidget: { systemPrompt: "We do not book appointments online. Be helpful. No walk-ins only promises either." },
+    faqs: [],
+    demoQuestions: [],
+  };
+  const { kit: g, dropped } = groundKit(kit, crawl);
+  assert.ok(!/don't schedule appointments/i.test(g.voiceAgent.systemPrompt), g.voiceAgent.systemPrompt);
+  assert.ok(!/do not book appointments/i.test(g.chatWidget.systemPrompt), g.chatWidget.systemPrompt);
+  assert.match(g.voiceAgent.systemPrompt, /help with drain questions/);
+  assert.match(g.voiceAgent.systemPrompt, /Booking requests/); // mandatory default survives
+  assert.ok(dropped.filter((d) => d.includes("policy claim")).length >= 2, dropped.join(" | "));
+});
+
+test("placeholders: [Name], {name}, <agent> stripped from all generated text", () => {
+  assert.equal(stripPlaceholders("Thanks for calling [Name]!"), "Thanks for calling!");
+  assert.equal(stripPlaceholders("Hi from {businessName} <agent>"), "Hi from");
+  const crawl = fixtureCrawl();
+  const kit = {
+    profile: { name: "Sunny Day Plumbing LLC", tagline: "[tagline]", whatTheySell: "We fix {thing} drains.", services: ["Drain Clearing"], hours: [], tone: [],
+      location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: "(386) 555-0142", email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "You are <agent> for [Name] in {city}. Greet callers.", greeting: "Thanks for calling Sunny Day Plumbing LLC, [Name] here!", callHandlingRules: { takeMessage: "Take a message for {team}." } },
+    chatWidget: { systemPrompt: "Chat for [Business].", scope: "scope {x}" },
+    faqs: [{ q: "Are estimates free?", a: "Yes, free in Palm Coast.", sourceUrl: "https://sunny.example/" }],
+    demoQuestions: ["Ask [Name] about hours?", "{question}"],
+  };
+  const { kit: g } = groundKit(kit, crawl);
+  const textFields = [g.voiceAgent.systemPrompt, g.voiceAgent.greeting, g.chatWidget.systemPrompt, g.chatWidget.scope,
+    g.profile.whatTheySell || "", ...(g.demoQuestions || []), ...(g.profile.services || [])].join("\n");
+  assert.ok(!/\[[^\]]*\]|\{[^}]*\}|<agent>/.test(textFields), textFields.slice(0, 400));
+  assert.match(g.profile.whatTheySell, /We fix drains\./);
+  assert.match(g.voiceAgent.greeting, /Sunny Day Plumbing LLC, here!/);
+});
+
+test("services: home-type/audience labels and nav labels dropped; body list items kept", () => {
+  for (const junk of ["Condos and townhouses", "Utility closets and other limited-space spots", "Compare Systems", "Learning Center"])
+    assert.ok(serviceJunkReason(junk, false), junk);
+  assert.equal(serviceJunkReason("Apartment Cleaning", false), null);
+  assert.equal(serviceJunkReason("Whole House Water Filtration", false), null);
+  const html = `<html><head><title>REN-ish</title></head><body>
+    <nav><ul><li>City Water</li><li>Well Water</li><li>Compare Systems</li><li>Learning Center</li></ul></nav>
+    <h1>Water treatment</h1>
+    <ul><li>Water Softeners &amp; Conditioners</li><li>UV Purification</li><li>Condos and townhouses</li></ul>
+    </body></html>`;
+  const page = extractPage(html, "https://ren.example/");
+  assert.ok(!page.listItems.includes("City Water"), page.listItems.join(";"));
+  const services = extractServices([page]);
+  assert.ok(services.includes("Water Softeners & Conditioners"), services.join(";"));
+  assert.ok(!services.some((s) => /city water|well water|compare|learning|condos/i.test(s)), services.join(";"));
+});
+
+test("FAQs: meta-prefix, tagline-repeat, and duplicate answers rejected in groundKit", () => {
+  const crawl = fixtureCrawl();
+  const kit = {
+    profile: { name: "Sunny Day Plumbing LLC", tagline: "Where hairstyling comes to life", whatTheySell: "Where hairstyling comes to life", services: [], hours: [], tone: [],
+      location: { city: "Palm Coast", region: "FL", country: "US" }, contact: { phone: null, email: null, contactPage: null } },
+    voiceAgent: { systemPrompt: "Be helpful.", greeting: "Thanks for calling Sunny Day Plumbing LLC!", callHandlingRules: {} },
+    chatWidget: { systemPrompt: "Be helpful." },
+    faqs: [
+      { q: "What do you do?", a: "Where hairstyling comes to life", sourceUrl: "https://sunny.example/" },
+      { q: "What services do you offer?", a: "From our website: Drain Clearing; Leak Repair.", sourceUrl: "https://sunny.example/" },
+      { q: "Do you offer free estimates?", a: "Yes — estimates are free within Palm Coast.", sourceUrl: "https://sunny.example/" },
+      { q: "Are estimates really free?", a: "Yes — estimates are free within Palm Coast.", sourceUrl: "https://sunny.example/" },
+    ],
+    demoQuestions: [],
+  };
+  const { kit: g, dropped } = groundKit(kit, crawl);
+  assert.equal(g.faqs.length, 1);
+  assert.match(g.faqs[0].a, /free within Palm Coast/);
+  assert.ok(dropped.some((d) => d.includes("meta-prefix")), dropped.join(" | "));
+  assert.ok(dropped.some((d) => d.includes("repeats tagline")), dropped.join(" | "));
+  assert.ok(dropped.some((d) => d.includes("duplicate answer")), dropped.join(" | "));
+});
+
+test("fallbackFaqs: no meta prefixes, no short-tagline what-do-you-do FAQ", async () => {
+  const { fallbackFaqs } = await import("../functions-src/deploy/shared.mjs");
+  const facts = {
+    extractedFaqs: [],
+    hours: [], location: { city: "Palm Coast", region: "FL" }, phones: ["(386) 302-0005"], emails: [],
+    services: ["Hair cuts and styles"], whatTheySell: "Where hairstyling comes to life", tagline: "Where hairstyling comes to life",
+  };
+  const pages = [{ url: "https://x.example/", text: "haircuts services" }];
+  const faqs = fallbackFaqs(facts, pages);
+  assert.ok(faqs.length >= 2);
+  assert.ok(!faqs.some((f) => /from our website|from the website/i.test(f.a)), JSON.stringify(faqs));
+  assert.ok(!faqs.some((f) => f.q === "What does your business do?"));
+  assert.ok(!faqs.some((f) => f.a === "Where hairstyling comes to life"));
+  assert.match(faqs.find((f) => f.q.includes("services"))?.a || "", /Hair cuts/);
+});
+
+test("services round-3b: documents/badges rejected; nav product categories kept as last tier, hub labels dropped", () => {
+  for (const junk of ["UV Installation Manual (PDF)", "Lifetime warranty", "Free shipping", "What REN customers say", "Talk to a person", "City Water", "Well Water"])
+    assert.ok(serviceJunkReason(junk, false) || /^(city|well) water$/i.test(junk), junk);
+  const html = `<html><head><title>Water Co</title></head><body>
+    <header><nav><ul><li>City Water</li><li>Well Water</li><li>Whole House Water Filtration</li><li>Water Softeners &amp; Conditioners</li><li>Compare Systems</li></ul></nav></header>
+    <h1>Treated water</h1><p>Family owned since 2015.</p>
+    </body></html>`;
+  const page = extractPage(html, "https://water.example/");
+  assert.ok(page.navItems.includes("City Water"), page.navItems.join(";"));
+  const services = extractServices([page]);
+  assert.ok(services.includes("Whole House Water Filtration"), services.join(";"));
+  assert.ok(!services.some((s) => /^(city|well) water$/i.test(s) || /compare/i.test(s)), services.join(";"));
+});
