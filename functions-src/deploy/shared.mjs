@@ -6,6 +6,9 @@
 // must work with no API key: the deterministic extractor is the fallback kit.
 import { lookup } from "node:dns/promises";
 import { createHash } from "node:crypto";
+import { fieldLabel, formatUnknowns } from "../../site/assets/field-label.js";
+
+export { fieldLabel, formatUnknowns };
 
 // Kit schema/engine version. Bump whenever extraction, grounding, or kit shape
 // changes materially — the URL cache key embeds it, so stale kits are never served.
@@ -2360,63 +2363,111 @@ export async function rateLimit(store, scope, ip, limit, windowMs, now = Date.no
 
 // ---------- preview page ----------
 
+function shownOrMissing(value) {
+  const text = String(value || "").trim();
+  return text ? esc(text) : "not found on your site";
+}
+
 export function renderPreviewHtml(kit) {
   const p = kit.profile || {};
   const demo = (kit.demoQuestions || []).map((q) => `<button type="button" class="fd-demo-q">${esc(q)}</button>`).join("");
   const faqRows = (kit.faqs || [])
-    .map((f) => `<tr><td>${esc(f.q)}</td><td>${esc(f.a)}</td><td>${f.sourceUrl ? `<a href="${esc(f.sourceUrl)}" rel="nofollow noopener" target="_blank">source</a>` : ""}</td></tr>`)
+    .map((f) => `<tr><td>${esc(f.q)}</td><td>${esc(f.a)}</td></tr>`)
     .join("");
-  const unknowns = (kit.unknowns || []).join(", ") || "none";
+  const unknownLine = formatUnknowns(kit.unknowns || []);
+  const siteUrl = String(kit.source?.finalUrl || kit.source?.url || "");
+  const builtFrom = siteUrl
+    ? `<a href="${esc(siteUrl)}" rel="nofollow noopener" target="_blank">${esc(siteUrl)}</a>`
+    : "your website";
+  const kitId = kit.id || "";
+  const plansHref = `/deploy/?kit=${encodeURIComponent(kitId)}#plans`;
+  const hoursValue = (p.hours || []).length ? esc(p.hours.join(" | ")) : "not found on your site";
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>${esc(p.name || "Business")} — AI preview | First Deploy</title>
+<title>${esc(p.name || "Your business")} — chat preview | Deploy in 2 Minutes</title>
+<link rel="icon" href="/deploy/favicon.svg" type="image/svg+xml">
 <style>
-:root{--void:#020617;--panel:#0b1736;--line:rgba(125,211,252,.22);--neon:#67e8f9;--white:#f8fafc;--mute:#94a3b8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--void);color:var(--white)}
+:root{--ink:#0b1f4d;--blue:#1f6bff;--lime:#8be11f;--line:#d9e2f0;--mute:#50617a;--panel:#f5f9ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#ffffff;color:var(--ink)}
 main{max-width:880px;margin:0 auto;padding:2rem 1rem 8rem}
-h1{font-size:1.6rem;margin:.2rem 0;overflow-wrap:anywhere}.sub{color:var(--mute);line-height:1.55;overflow-wrap:anywhere}
-.tag{display:inline-block;border:1px solid var(--line);color:var(--neon);border-radius:999px;padding:.15rem .6rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:1.7rem;line-height:1.2;margin:.2rem 0;overflow-wrap:anywhere}.sub{color:#33475f;line-height:1.55;overflow-wrap:anywhere}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.25rem;margin:1rem 0}
-.card h2{font-size:1.05rem;margin:.2rem 0 .6rem;color:var(--neon)}
+.card h2{font-size:1.05rem;margin:.2rem 0 .6rem;color:var(--ink)}
 .meta{color:var(--mute);font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-top:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-a{color:var(--neon);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--void);border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto}
-.fd-demo-q{display:block;width:100%;text-align:left;margin:.35rem 0;background:transparent;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;font:inherit}
-.fd-demo-q:hover{border-color:var(--neon)}
+a{color:var(--blue);overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:.8rem;font-size:.8rem;max-height:320px;overflow:auto;color:var(--ink)}
+.fd-demo-q{display:block;width:100%;text-align:left;margin:.35rem 0;background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.55rem .8rem;cursor:pointer;font:inherit}
+.fd-demo-q:hover{border-color:var(--blue)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.plan{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column}
+.plan b{font-size:1.15rem;color:var(--blue)}
+.plan p{color:var(--mute);line-height:1.5;margin:.4rem 0 .8rem;flex:1}
+.plan a{display:block;text-align:center;background:var(--lime);color:var(--ink);text-decoration:none;font-weight:700;border-radius:10px;padding:.7rem .9rem}
+@media (max-width:640px){.plans{grid-template-columns:1fr}h1{font-size:1.4rem}}
 </style>
 </head>
 <body>
 <main>
-<span class="tag">Internal preview — not public</span>
-<h1>${esc(p.name || "Your business")} — AI employee preview</h1>
-<p class="sub">Generated from <a href="${esc(kit.source?.url || "")}" rel="nofollow noopener" target="_blank">${esc(kit.source?.url || "")}</a> by the First Deploy phase-1 engine. Try the chat widget (bottom right) or the questions below. The widget answers only from what was found on the site; anything else becomes a taken message.</p>
-<div class="card"><h2>Try these</h2>${demo || '<p class="meta">No demo questions — thin site content.</p>'}</div>
-<div class="card"><h2>Business profile</h2><p class="meta">
-Name: ${esc(p.name || "unknown")}<br>
-What they sell: ${esc(p.whatTheySell || "unknown")}<br>
-Services: ${esc((p.services || []).join("; ") || "unknown")}<br>
-Hours: ${esc((p.hours || []).join(" | ") || "unknown")}<br>
-Location: ${esc([p.location?.city, p.location?.region].filter(Boolean).join(", ") || "unknown")}<br>
-Phone: ${esc(p.contact?.phone || "unknown")} · Email: ${esc(p.contact?.email || "unknown")}<br>
-Tone: ${esc((p.tone || []).join(", ") || "unknown")}<br>
-Unknowns (never guessed): ${esc(unknowns)}
+<h1>${esc(p.name || "Your business")}</h1>
+<p class="sub">Built from ${builtFrom} — try the chat bubble at the bottom right or the questions below.</p>
+<div class="card"><h2>Try these</h2>${demo || '<p class="meta">No sample questions yet.</p>'}</div>
+<div class="card"><h2>About this business</h2><p class="meta">
+Business name: ${shownOrMissing(p.name)}<br>
+What you sell: ${shownOrMissing(p.whatTheySell)}<br>
+Services: ${shownOrMissing((p.services || []).join("; "))}<br>
+Opening hours: ${hoursValue}<br>
+Location: ${shownOrMissing([p.location?.city, p.location?.region].filter(Boolean).join(", "))}<br>
+Phone number: ${shownOrMissing(p.contact?.phone)} · Email address: ${shownOrMissing(p.contact?.email)}<br>
+The way you talk to customers: ${shownOrMissing((p.tone || []).join(", "))}
+${unknownLine ? `<br>${esc(unknownLine)}` : ""}
 </p></div>
 ${(kit.warnings || []).length ? `<div class="card"><h2>Owner review — please confirm (${(kit.warnings || []).length})</h2><ul class="meta">${(kit.warnings || []).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
 <div class="card"><h2>Voice-agent script (preview)</h2><p class="meta">Greeting: ${esc(kit.voiceAgent?.greeting || "")}</p><pre>${esc(kit.voiceAgent?.systemPrompt || "")}</pre></div>
-<div class="card"><h2>Grounded FAQs (${(kit.faqs || []).length})</h2><table>${faqRows || "<tr><td>No FAQs extracted.</td></tr>"}</table></div>
-<div class="card"><h2>Engine facts</h2><p class="meta">
-Pages crawled: ${(kit.source?.pagesCrawled || []).length} · LLM used: ${kit.grounding?.llmUsed ? "yes" : "no"}${kit.grounding?.model ? ` (${esc(kit.grounding.model)})` : ""} · Grounding drops: ${(kit.grounding?.dropped || []).length}<br>
-Timings (ms): ${esc(JSON.stringify(kit.timings || {}))}<br>
-<a href="/api/deploy/kit/${esc(kit.id || "")}">Full kit JSON</a>
-</p></div>
-<p class="meta">First Deploy phase 1 internal test. This page is unlisted and noindexed.</p>
+<div class="card"><h2>Questions it can answer (${(kit.faqs || []).length})</h2><table>${faqRows || "<tr><td>No questions extracted yet.</td></tr>"}</table></div>
+<div class="card" id="plans"><h2>Keep this assistant</h2>
+<div class="plans">
+<div class="plan"><h3>Keep It</h3><p><b>$49</b> setup, then <b>$29/mo</b>. One small piece of code for this site, plus a download of everything we built.</p><a data-plan="keep_it" data-kit="${esc(kitId)}" href="${esc(plansHref)}">Keep it live</a></div>
+<div class="plan"><h3>Agency</h3><p><b>$199/mo</b>. Up to 10 client sites. Each client gets their own preview and code.</p><a data-plan="agency" data-kit="${esc(kitId)}" href="${esc(plansHref)}">Start with Agency</a></div>
+</div>
+</div>
 </main>
-<script src="/assets/deploy-widget.js" data-deploy-id="${esc(kit.id || "")}" async></script>
-<script>document.querySelectorAll(".fd-demo-q").forEach(function(b){b.addEventListener("click",function(){if(window.__fdChat){window.__fdChat.open();setTimeout(function(){window.__fdChat.ask(b.textContent);},350);}});});</script>
+<script src="/assets/deploy-widget.js" data-deploy-id="${esc(kitId)}" async></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+<script type="module">
+import { captureBuyClick } from "/assets/deploy-buy.js";
+document.querySelectorAll(".fd-demo-q").forEach(function (b) {
+  b.addEventListener("click", function () {
+    if (window.__fdChat) { window.__fdChat.open(); setTimeout(function () { window.__fdChat.ask(b.textContent); }, 350); }
+  });
+});
+document.querySelectorAll("[data-plan]").forEach(function (el) {
+  el.addEventListener("click", function (e) {
+    e.preventDefault();
+    var props = { plan: el.getAttribute("data-plan") || "", kit_id: el.getAttribute("data-kit") || "", page: "/deploy/" };
+    try {
+      var q = new URLSearchParams(location.search);
+      var dest = new URL(el.getAttribute("href"), location.origin);
+      ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach(function (k) {
+        var v = q.get(k);
+        if (v) {
+          props[k] = v.slice(0, 100);
+          dest.searchParams.set(k, v.slice(0, 100));
+        }
+      });
+      var token = q.get("token");
+      if (token) dest.searchParams.set("token", token);
+      captureBuyClick(props);
+      setTimeout(function () { location.href = dest.pathname + dest.search + dest.hash; }, 60);
+    } catch (err) {
+      location.href = el.getAttribute("href");
+    }
+  });
+});
+</script>
 </body>
 </html>`;
 }

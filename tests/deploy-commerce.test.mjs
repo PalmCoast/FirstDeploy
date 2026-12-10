@@ -199,6 +199,7 @@ test("round-10 unlock: paid Keep It unlocks kit, writes order+index, emails and 
   assert.equal(captures.length, 1);
   assert.equal(captures[0].event, "paid");
   assert.equal(captures[0].distinctId, "cus_test_1");
+  assert.equal(captures[0].properties.page, "/deploy/");
   assert.equal(captures[0].properties.plan, "keep_it");
   assert.equal(captures[0].properties.kit_id, "dk_testkit123");
   assert.equal(captures[0].properties.utm_source, "google");
@@ -403,7 +404,8 @@ test("round-10 landing page: plans, buy_click, OG card, polling, no forbidden wo
   const html = read("site/deploy/index.html");
   assert.match(html, /\/api\/deploy\/status\//);
   assert.match(html, /Building your assistant/);
-  assert.match(html, /buy_click/);
+  assert.match(html, /captureBuyClick/);
+  assert.match(read("site/assets/deploy-buy.js"), /buy_click/);
   assert.match(html, /data-plan="keep_it"/);
   assert.match(html, /data-plan="agency"/);
   assert.match(html, /\$49/);
@@ -468,4 +470,45 @@ test("round-10 checkout handler: server-side session, existing STRIPE_SECRET_KEY
   assert.match(src, /client_reference_id|buildCheckoutSessionParams/);
   assert.equal(src.includes("console.log"), false, "no logging of secrets or payloads");
   assert.match(src, /checkout_started/);
+  assert.match(src, /ph_id/);
+  assert.match(src, /phDistinctId/);
+});
+
+test("round-10 identity: ph_distinct_id is stored beside client_reference_id and used for paid", async () => {
+  const params = buildCheckoutSessionParams({
+    plan: "keep_it",
+    kitId: "dk_testkit123",
+    phDistinctId: "ph_browser_1",
+    utm: { utm_source: "newsletter", utm_medium: "email", utm_campaign: "dec" },
+  });
+  const map = new Map(params);
+  assert.equal(map.get("metadata[ph_distinct_id]"), "ph_browser_1");
+  assert.equal(map.get("subscription_data[metadata][ph_distinct_id]"), "ph_browser_1");
+  assert.equal(map.get("client_reference_id"), "dk_testkit123");
+  const store = new MemoryStore();
+  await store.setJSON("dk_testkit123", { id: "dk_testkit123", profile: { name: "Test Biz" }, paid: false });
+  const captures = [];
+  await unlockKitForSession({
+    store,
+    session: paidKeepSession({
+      metadata: {
+        source: "deploy-checkout",
+        plan: "keep_it",
+        kit_id: "dk_testkit123",
+        ph_distinct_id: "ph_browser_1",
+        utm_source: "newsletter",
+        utm_medium: "email",
+        utm_campaign: "dec",
+      },
+    }),
+    captureImpl: async (a) => captures.push(a),
+    sendEmailImpl: async () => ({ sent: false, configured: false }),
+  });
+  assert.equal(captures.length, 1);
+  assert.equal(captures[0].distinctId, "ph_browser_1");
+  assert.equal(captures[0].properties.page, "/deploy/");
+  assert.equal(captures[0].properties.plan, "keep_it");
+  assert.equal(captures[0].properties.utm_source, "newsletter");
+  assert.equal(captures[0].properties.utm_medium, "email");
+  assert.equal(captures[0].properties.utm_campaign, "dec");
 });

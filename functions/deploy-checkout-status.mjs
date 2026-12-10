@@ -845,7 +845,8 @@ function parseDeployCheckoutSession(session) {
     currency: session?.currency || null,
     paymentStatus: session?.payment_status || null,
     sessionId: session?.id || "",
-    utm: normalizeUtms(md)
+    utm: normalizeUtms(md),
+    phDistinctId: String(md.ph_distinct_id || "").trim().slice(0, 200)
   };
 }
 async function capturePostHogEvent({ event, distinctId, properties = {}, fetchImpl = fetch, env = {}, timeoutMs = 2500 }) {
@@ -999,8 +1000,9 @@ async function unlockKitForSession({ store, session, origin = SITE_ORIGIN, env =
     try {
       await capture({
         event: "paid",
-        distinctId: info.customer || info.kitId || info.accountId || info.sessionId,
+        distinctId: info.phDistinctId || info.customer || info.kitId || info.accountId || info.sessionId,
         properties: {
+          page: "/deploy/",
           plan: info.plan,
           kit_id: info.kitId || "",
           account_id: info.accountId || "",

@@ -76,7 +76,7 @@ export function embedSnippetForKit(kitId) {
 
 // ---------- Stripe Checkout ----------
 
-export function buildCheckoutSessionParams({ plan, kitId = "", accountId = "", email = "", utm = {}, origin = SITE_ORIGIN, nowSec = Math.floor(Date.now() / 1000), env = {} }) {
+export function buildCheckoutSessionParams({ plan, kitId = "", accountId = "", email = "", utm = {}, origin = SITE_ORIGIN, nowSec = Math.floor(Date.now() / 1000), env = {}, phDistinctId = "" }) {
   const base = String(origin || SITE_ORIGIN).replace(/\/$/, "");
   const pairs = [
     ["mode", "subscription"],
@@ -101,6 +101,11 @@ export function buildCheckoutSessionParams({ plan, kitId = "", accountId = "", e
     pairs.push(["metadata[account_id]", accountId], ["subscription_data[metadata][account_id]", accountId]);
   }
   for (const [k, v] of Object.entries(normalizeUtms(utm))) pairs.push([`metadata[${k}]`, v]);
+  const ph = String(phDistinctId || "").trim().slice(0, 200);
+  if (ph) {
+    pairs.push(["metadata[ph_distinct_id]", ph]);
+    pairs.push(["subscription_data[metadata][ph_distinct_id]", ph]);
+  }
   const em = cleanEmail(email);
   if (em) pairs.push(["customer_email", em]);
   return pairs;
@@ -181,6 +186,7 @@ export function parseDeployCheckoutSession(session) {
     paymentStatus: session?.payment_status || null,
     sessionId: session?.id || "",
     utm: normalizeUtms(md),
+    phDistinctId: String(md.ph_distinct_id || "").trim().slice(0, 200),
   };
 }
 
@@ -357,8 +363,9 @@ export async function unlockKitForSession({ store, session, origin = SITE_ORIGIN
     try {
       await capture({
         event: "paid",
-        distinctId: info.customer || info.kitId || info.accountId || info.sessionId,
+        distinctId: info.phDistinctId || info.customer || info.kitId || info.accountId || info.sessionId,
         properties: {
+          page: "/deploy/",
           plan: info.plan,
           kit_id: info.kitId || "",
           account_id: info.accountId || "",

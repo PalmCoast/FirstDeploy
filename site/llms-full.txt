@@ -230,8 +230,38 @@ Matching offer: Local Business AI Video Ad Pack, $299: https://firstdeploy.ai/of
 - Phone: +1 320-335-6186
 - Web: https://firstdeploy.ai and https://agenthiveinc.com
 
+## Deploy in 2 Minutes (website chat assistant)
+Deploy in 2 Minutes is a website chat assistant for small businesses, made by AgentHive Inc in Palm Coast, FL. You paste in a website address, we build an assistant from what is on that site, and it answers customers' questions day or night. It takes a message when it isn't sure. This sits alongside the audit offer; it does not replace it. https://firstdeploy.ai/deploy/
+
+Keep It is $49 one-time setup plus $29/mo. Agency is $199/mo for up to 10 client sites.
+
+What is Deploy in 2 Minutes?
+It is a chat assistant for your website. You put in your website address, and we build an assistant from what is on your site. It answers your customers' questions day or night.
+
+How does it work?
+Put your website address in the box. We read your site and show you a preview. Chat with it and see how it answers. If you like it, choose a plan and pay. You then get one small piece of code to paste on your site, plus a download of everything we built.
+
+How much does it cost?
+Keep It is $49 one time to set up, then $29 a month. Agency is $199 a month and covers up to 10 client sites. You see your preview before you pay anything.
+
+Do I need to change my website?
+No rebuild is needed. After you pay, you paste one small piece of code onto your site and the chat bubble appears.
+
+What if a customer asks something it doesn't know?
+It says so and offers to take a message. It asks for the customer's name, the best number to reach them, and what it is about, so you can get back to them.
+
+Will it make things up?
+It answers only from what is on your website. Anything we could not find is listed on your preview as "not found on your site" instead of being guessed. If two pages on your site disagree, we flag it so you can check.
+
+I run an agency. Can I use it for my clients?
+Yes. Agency covers up to 10 client sites. Each client gets their own preview and code, and their visitors see the client's business name, not ours.
+
+Who makes it, and where are you?
+Deploy in 2 Minutes is made by AgentHive Inc, based in Palm Coast, FL. You can reach us at daniel@agenthiveinc.com.
+
 ## Pages
 - [First Deploy](https://firstdeploy.ai/): what we build and run for funded teams.
+- [Deploy in 2 Minutes](https://firstdeploy.ai/deploy/): a chat assistant for a small business website, built from the business's own site and live in about 2 minutes. It answers customers' questions day or night and takes a message when it isn't sure. Keep It is $49 one-time setup plus $29/mo. Agency is $199/mo for up to 10 client sites.
 - [Missed call cost calculator](https://firstdeploy.ai/missed-call-cost-calculator/): free, in-browser; funded teams enter their own missed inbound calls, qualified share, close rate and deal value. No built-in averages.
 - [Free AI agent burn check](https://firstdeploy.ai/burn-check/): free, in-browser calculator. Teams enter seats, plan cost, top-offs, bots, routines, runs per day and run length to estimate monthly AI agent spend and flag likely waste (polling, duplicate runs, long history re-reads) with plain fixes. Assumptions are shown and editable; nothing is sent unless the user opts in.
 - [Sample sprint report](https://firstdeploy.ai/sample-audit/): an example of what the $2,500 sprint hands back (jobs and routines map, where usage goes, ranked cut list, fallbacks for scheduled workflows, next steps). All numbers are labeled example data.
