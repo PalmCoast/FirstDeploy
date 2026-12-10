@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After-Hours Lead Loss Calculator for Field Crews | First Deploy</title>
+<meta name="description" content="Free calculator for excavation, septic, towing, roofing, HVAC and plumbing crews. See what calls you miss after hours or on the job are costing you each week, month and year.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#061A2E">
+<link rel="canonical" href="https://firstdeploy.ai/after-hours-lead-loss-calculator/">
+<link rel="icon" href="/assets/brand/fd-favicon-20261106.svg" type="image/svg+xml">
+<link rel="icon" href="https://agenthiveinc.com/fd-brand/fd-favicon-32-20261106.png" sizes="32x32" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="First Deploy">
+<meta property="og:title" content="Free After-Hours Lead Loss Calculator for Field Crews | First Deploy">
+<meta property="og:description" content="Free calculator for excavation, septic, towing, roofing, HVAC and plumbing crews. See what calls you miss after hours or on the job are costing you each week, month and year.">
+<meta property="og:url" content="https://firstdeploy.ai/after-hours-lead-loss-calculator/">
+<meta property="og:image" content="https://agenthiveinc.com/share/firstdeploy-20261106.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="First Deploy by AgentHive Inc.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free After-Hours Lead Loss Calculator for Field Crews | First Deploy">
+<meta name="twitter:description" content="Free calculator for excavation, septic, towing, roofing, HVAC and plumbing crews. See what calls you miss after hours or on the job are costing you each week, month and year.">
+<meta name="twitter:image" content="https://agenthiveinc.com/share/firstdeploy-20261106.png">
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
+<link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
+<link rel="stylesheet" href="/assets/brand/fd-audit-polish-20261110.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://firstdeploy.ai/after-hours-lead-loss-calculator/#app", "name": "After-Hours Lead Loss Calculator", "url": "https://firstdeploy.ai/after-hours-lead-loss-calculator/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (runs in the browser)", "description": "Free calculator for excavation, septic, towing, roofing, HVAC and plumbing crews. See what calls you miss after hours or on the job are costing you each week, month and year.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "First Deploy", "url": "https://firstdeploy.ai/", "parentOrganization": {"@type": "Organization", "name": "AgentHive Inc", "url": "https://agenthiveinc.com/"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "First Deploy", "item": "https://firstdeploy.ai/"}, {"@type": "ListItem", "position": 2, "name": "After-Hours Lead Loss Calculator", "item": "https://firstdeploy.ai/after-hours-lead-loss-calculator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my data sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The calculator runs in your browser and uses only the numbers you type. Nothing you enter is sent anywhere."}}, {"@type": "Question", "name": "Why are all the boxes empty?", "acceptedAnswer": {"@type": "Answer", "text": "We do not know your shop. Any average we filled in would be a guess, so you enter every number from your own phone log and books."}}, {"@type": "Question", "name": "How do I count the calls that were missed?", "acceptedAnswer": {"@type": "Answer", "text": "Use your phone carrier's call log or voicemail list for one typical week. Count calls from people who wanted work done and did not reach a person."}}]}]}</script>
+<style>
+.fdl-wrap{max-width:60rem}
+.fdc-card{margin:1.5rem 0;padding:1.25rem;border:1px solid rgba(10,37,64,.14);border-radius:16px;background:#FBF9F5}
+.fdc-card h2{margin-top:0}
+.fdl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem;margin:1rem 0}
+@media (max-width:700px){.fdl-grid{grid-template-columns:1fr}}
+.fdl-f label{display:block;font-weight:700;color:#0A2540;margin-bottom:.25rem}
+.fdl-f .hint{display:block;font-size:.85rem;color:#475B6E;margin:.1rem 0 .35rem}
+.fdl-f input{width:100%;box-sizing:border-box;padding:.65rem .75rem;font:inherit;color:#0A2540;background:#fff;border:1px solid rgba(10,37,64,.4);border-radius:10px}
+.fdl-f input:focus-visible,.fdl-btn:focus-visible{outline:3px solid #2F6FA8;outline-offset:2px}
+.fdl-row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0 1rem}
+.fdl-btn{font:inherit;font-weight:700;padding:.55rem .9rem;border-radius:10px;border:1px solid rgba(10,37,64,.4);background:#fff;color:#0A2540;cursor:pointer}
+.fdl-err{color:#8A2A12;min-height:1.2em;font-size:.92rem;margin:.25rem 0}
+.fdl-out{margin:1rem 0;padding:1.1rem;border:1px solid rgba(10,37,64,.14);border-radius:16px;background:#FBF9F5}
+.fdl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:.5rem 0}
+@media (max-width:700px){.fdl-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fdl-k{padding:.7rem;border-radius:12px;background:#fff;border:1px solid rgba(10,37,64,.12)}
+.fdl-k span{display:block;font-size:.8rem;color:#475B6E}
+.fdl-k b{display:block;font-size:1.25rem;color:#0A2540;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fdl-note{font-size:.9rem;color:#475B6E}
+.fdl-cta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin:1rem 0}
+.fdl-code{display:block;width:100%;box-sizing:border-box;min-height:9rem;padding:.75rem;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#0A2540;background:#fff;border:1px solid rgba(10,37,64,.4);border-radius:10px}
+</style>
+</head>
+<body class="fd-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="fd-head fdx-head" id="top">
+  <div class="fdx-bar wrap">
+    <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48"></a>
+    <nav class="fdx-nav" aria-label="Primary" style="white-space:nowrap">
+      <a href="/#how">How it works</a>
+      <a href="/consult">Sprint</a>
+      <a href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a href="/guides/">Guides</a>
+      <a href="/questions/">Questions</a>
+    </nav>
+    <div class="fdx-actions">
+      <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="after-hours-calc-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      <a class="fdx-cta" href="/#pay" data-ph-cta="pricing" data-ph-from="after-hours-calc-nav">Pricing</a>
+      <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
+    </div>
+  </div>
+  <div class="fdx-menu" id="fdx-menu" hidden>
+    <nav class="fdx-menu-in wrap" aria-label="Menu">
+      <a class="fdx-m" href="/#story">Our story</a>
+      <a class="fdx-m" href="/#how">How it works</a>
+      <a class="fdx-m" href="/consult">Sprint</a>
+      <a class="fdx-m" href="https://agenthiveinc.com/concierge">Retainer</a>
+      <a class="fdx-m" href="/guides/">Guides</a>
+      <a class="fdx-m" href="/questions/">Questions</a>
+      <div class="fdx-menu-foot">
+        <a class="fdx-cta fdx-cta-lg" href="/triage" data-ph-cta="triage" data-ph-from="after-hours-calc-nav-menu">Book the free triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="after-hours-calc-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap" style="padding-top:3rem">
+    <article class="post fdl-wrap">
+      <div class="section-head fd-pagehead">
+        <p class="eyebrow">Free calculator · For crews that work outside the office</p>
+        <h1>What do the calls you miss after hours <em>cost you?</em></h1>
+        <p class="lede">When the crew is on a job or the shop is closed, the phone keeps ringing. A caller who gets voicemail often dials the next company on the list. Enter your own numbers and see what that is worth each week, month and year.</p>
+        <p class="byline">By Daniel Graham, First Deploy (AgentHive Inc), Palm Coast, Florida. Updated December 10, 2026.</p>
+      </div>
+      <p class="fdl-note">Built for excavation, septic, towing, roofing, HVAC, plumbing, hauling, landscaping and other dirty-hands businesses. It runs in your browser, uses only what you type, and sends nothing anywhere. Every box starts empty because we do not know your numbers.</p>
+
+      <form id="al-form" class="fdc-card" novalidate onsubmit="return false">
+        <div class="fdl-grid">
+          <div class="fdl-f"><label for="al-miss">Calls nobody answered, per week</label><span class="hint" id="al-miss-h">After hours, on a machine, or on another call. Use your phone log for a normal week.</span><input id="al-miss" type="number" inputmode="decimal" min="0" step="any" aria-describedby="al-miss-h"></div>
+          <div class="fdl-f"><label for="al-real">Share that were people who wanted work (%)</label><span class="hint" id="al-real-h">Leave out spam, vendors and wrong numbers.</span><input id="al-real" type="number" inputmode="decimal" min="0" max="100" step="any" aria-describedby="al-real-h"></div>
+          <div class="fdl-f"><label for="al-lost">Share that never call you back (%)</label><span class="hint" id="al-lost-h">The ones who call someone else instead of waiting for you.</span><input id="al-lost" type="number" inputmode="decimal" min="0" max="100" step="any" aria-describedby="al-lost-h"></div>
+          <div class="fdl-f"><label for="al-close">Share you normally win when you do talk (%)</label><span class="hint" id="al-close-h">Your close rate on a real call.</span><input id="al-close" type="number" inputmode="decimal" min="0" max="100" step="any" aria-describedby="al-close-h"></div>
+          <div class="fdl-f"><label for="al-ticket">Average job ticket ($)</label><span class="hint" id="al-ticket-h">What a typical won job brings in.</span><input id="al-ticket" type="number" inputmode="decimal" min="0" step="any" aria-describedby="al-ticket-h"></div>
+          <div class="fdl-f"><label for="al-weeks">Weeks a year you take work (optional)</label><span class="hint" id="al-weeks-h">Leave blank for 52. Seasonal? Enter your weeks.</span><input id="al-weeks" type="number" inputmode="decimal" min="0" max="52" step="any" aria-describedby="al-weeks-h"></div>
+        </div>
+        <div class="fdl-row"><button type="button" class="fdl-btn" id="al-ex">Load example numbers</button><button type="button" class="fdl-btn" id="al-clr">Clear</button></div>
+        <p class="fdl-err" id="al-err" role="alert"></p>
+      </form>
+
+      <div class="fdl-out" id="al-out" aria-live="polite">
+        <div class="fdl-kpis">
+          <div class="fdl-k"><span>Jobs lost per week</span><b id="o-jobs">–</b></div>
+          <div class="fdl-k"><span>Revenue at stake per week</span><b id="o-wk">–</b></div>
+          <div class="fdl-k"><span>Revenue at stake per month</span><b id="o-mo">–</b></div>
+          <div class="fdl-k"><span>Revenue at stake per year</span><b id="o-yr">–</b></div>
+        </div>
+        <p class="fdl-note" id="al-msg">Fill in the five boxes above to see your numbers.</p>
+      </div>
+      <noscript><p class="fdl-note">The calculator needs JavaScript. Without it, use the formula below with your own numbers.</p></noscript>
+
+      <h2>The math, in plain words</h2>
+      <p><strong>Lost jobs per week</strong> = unanswered calls × the share that were real work × the share that never call back × your close rate.</p>
+      <p><strong>Revenue at stake per week</strong> = lost jobs × average job ticket. <strong>Per month</strong> = the weekly figure × weeks open ÷ 12. <strong>Per year</strong> = the weekly figure × weeks open (52 if you leave it blank).</p>
+      <p class="fdl-note">This is an estimate built from your own inputs, so treat it as a range. If you are unsure of a number, try a low and a high figure and compare. It counts the jobs themselves, not repeat work or referrals.</p>
+
+      <div class="fdc-card">
+        <h2 style="margin-top:0">Want the phone answered when you cannot?</h2>
+        <p>First Deploy builds and runs a front desk that answers in your company's name and voice and sends the job details to the right person right away. Book the free 30-minute triage and we will look at your call flow with you.</p>
+        <div class="fdl-cta">
+          <a class="btn btn-primary" href="https://calendly.com/coltsinsider/30min?utm_source=fd-after-hours-calc&amp;utm_medium=calculator&amp;utm_campaign=traffic-1208" data-ph-cta="triage" data-ph-from="after-hours-calc" rel="noopener">Book the free 30-minute triage</a>
+          <a class="btn" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="after-hours-calc">Hear it answer: (320) 335-6186</a>
+        </div>
+        <p class="fdl-note">70+ live AI apps in production. Run the <a href="/burn-check/">free AI burn check</a> if you also want to see what your AI tools cost per run.</p>
+      </div>
+
+      <h2>Questions</h2>
+      <div class="faq-list">
+        <details class="qa"><summary>Is my data sent anywhere?</summary><p>No. The calculator runs in your browser and uses only the numbers you type. Nothing you enter is sent anywhere.</p></details>
+        <details class="qa"><summary>Why are all the boxes empty?</summary><p>We do not know your shop. Any average we filled in would be a guess, so you enter every number from your own phone log and books.</p></details>
+        <details class="qa"><summary>How do I count the calls that were missed?</summary><p>Use your phone carrier's call log or voicemail list for one typical week. Count calls from people who wanted work done and did not reach a person.</p></details>
+      </div>
+    </article>
+  </section>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var ids=['al-miss','al-real','al-lost','al-close','al-ticket'];
+  var pct={'al-real':1,'al-lost':1,'al-close':1,'al-weeks':1};
+  var fmt0=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+  function val(id){var v=$(id).value;if(v==='')return null;var n=Number(v);return isFinite(n)?n:NaN}
+  function bad(id,n){return isNaN(n)||n<0||(pct[id]&&n>100)}
+  function reset(msg){['o-jobs','o-wk','o-mo','o-yr'].forEach(function(i){$(i).textContent='–'});$('al-msg').textContent=msg}
+  function calc(){
+    var err=$('al-err');var v={};var empty=false,invalid=false;
+    ids.forEach(function(id){var n=val(id);if(n===null)empty=true;else if(bad(id,n))invalid=true;v[id]=n});
+    var w=val('al-weeks');if(w!==null&&bad('al-weeks',w))invalid=true;
+    err.textContent=invalid?'Enter a number of 0 or more in each box. Shares must be 100 or less, and weeks 52 or less.':'';
+    if(invalid||empty){reset('Fill in the five boxes above to see your numbers.');return}
+    var weeks=(w===null)?52:w;
+    var jobs=v['al-miss']*(v['al-real']/100)*(v['al-lost']/100)*(v['al-close']/100);
+    var wk=jobs*v['al-ticket'];
+    $('o-jobs').textContent=(Math.round(jobs*10)/10).toLocaleString('en-US');
+    $('o-wk').textContent=fmt0.format(wk);
+    $('o-mo').textContent=fmt0.format(wk*weeks/12);
+    $('o-yr').textContent=fmt0.format(wk*weeks);
+    $('al-msg').textContent='That is about '+(Math.round(jobs*weeks/12*10)/10).toLocaleString('en-US')+' lost jobs a month, from your numbers.';
+  }
+  ids.concat(['al-weeks']).forEach(function(id){$(id).addEventListener('input',calc)});
+  $('al-ex').addEventListener('click',function(){
+    var ex={'al-miss':15,'al-real':60,'al-lost':50,'al-close':40,'al-ticket':1200};
+    ids.forEach(function(id){$(id).value=ex[id]});$('al-weeks').value='';calc();
+    $('al-err').textContent='Example numbers only. Replace them with yours.';
+  });
+  $('al-clr').addEventListener('click',function(){ids.concat(['al-weeks']).forEach(function(id){$(id).value=''});calc()});
+})();
+</script>
+</main>
+<footer class="fd-foot fdx-foot">
+  <div class="wrap">
+    <div class="fdx-foot-top">
+      <p class="fdx-foot-line">Find the waste. <em>Keep it fixed.</em></p>
+      <div class="fdx-foot-act">
+        <a class="fdx-cta fdx-cta-lg" href="/#pay" data-ph-cta="pricing" data-ph-from="after-hours-calc-footer">See pricing <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-ghost" href="/triage">Book the free triage</a>
+      </div>
+    </div>
+    <div class="fdx-foot-grid">
+      <div class="fdx-foot-brand">
+        <a class="fdx-brand" href="/" aria-label="First Deploy AI home"><img src="/assets/brand/fd-logo-on-dark-20261106.svg" alt="First Deploy AI" width="216" height="48" loading="lazy"></a>
+        <p>We cut AI agent spend and stop loops, drift and redundant runs for funded teams of 30 to 200.</p>
+        <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="after-hours-calc-footer"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
+      </div>
+      <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
+        <div><p class="fdx-foot-h">Offers</p><a href="/#pay">Pricing</a><a href="/triage">Free triage</a><a href="/send-your-bill/">Send your AI bill</a><a href="/consult">Sprint</a><a href="https://agenthiveinc.com/concierge">Retainer</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/#story">Our story</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a></div>
+        <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
+      </nav>
+    </div>
+    <div class="fdx-foot-id">
+      <p><strong>First Deploy AI</strong> is built and run by <a href="https://agenthiveinc.com/">AgentHive Inc</a> · agenthiveinc.com · Palm Coast, FL</p>
+      <p class="fdx-foot-copy">© 2026 AgentHive Inc</p>
+    </div>
+    <div class="fdx-foot-fine">
+      <p class="partner-links"><span>Tools we use:</span> <a href="https://higgsfield.ai?fpr=daniel-7a862c" target="_blank" rel="sponsored noopener">Higgsfield</a> <a href="https://mailcheap.ai/?via=agenthive" target="_blank" rel="sponsored noopener">MailCheap</a></p>
+      <p class="disclosure-line">Partner links are marked sponsored; we may earn a fee at no extra cost to you. We only list tools we use ourselves. <a href="/disclosure">Disclosure</a></p>
+      <div class="fdx-badges"><span>Listed on</span><a class="twelve-tools-link" href="https://twelve.tools" target="_blank" rel="noopener">Twelve Tools</a><a class="fazier-badge" href="https://fazier.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=dark" width="104" alt="Fazier badge" loading="lazy" decoding="async"></a><a class="launchaf-badge" href="https://launchaf.com/products/product-105" target="_blank" rel="noopener" data-launchaf-badge="true"><img src="https://launchaf.com/api/badge/light?v=launchaf-blue-2026-2" alt="Featured on LaunchAF" width="140" height="39" loading="lazy" decoding="async"></a></div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/brand/fd-chrome-20261110.js" defer></script>
+<script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script src="/assets/src.js" defer></script>
+<script src="/assets/ph.js" defer data-posthog-project="598301"></script>
+<script src="/assets/buy-link-helper.js" defer></script>
+</body>
+</html>
