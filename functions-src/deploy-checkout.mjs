@@ -1,4 +1,4 @@
-// POST /api/deploy/checkout  { plan, kitId?, email?, utm_*, distinct_id? }
+// POST /api/deploy/checkout  { plan, kitId?, email?, utm_*, ph_id? }
 //   -> { url, sessionId }  (Stripe-hosted Checkout, subscription mode)
 // Keep It: $49 one-time + $29/mo, client_reference_id = kit id.
 // Agency: $199/mo, client_reference_id = agency account id (created here).
@@ -78,7 +78,9 @@ export default async (req, context) => {
     const utm = normalizeUtms(body);
     const origin = new URL(req.url).origin;
 
-    const params = buildCheckoutSessionParams({ plan, kitId, accountId, email, utm, origin, env });
+    const phDistinctId =
+      String(body.ph_id || body.phId || body.distinct_id || body.distinctId || "").trim().slice(0, 200) || cookieDistinctId(req);
+    const params = buildCheckoutSessionParams({ plan, kitId, accountId, email, utm, origin, env, phDistinctId });
     const { ok, status, body: session } = await createCheckoutSession({
       params,
       secretKey,
@@ -115,8 +117,7 @@ export default async (req, context) => {
         .catch(() => {});
     }
 
-    const distinctId =
-      String(body.distinct_id || body.distinctId || "").slice(0, 200) || cookieDistinctId(req) || kitId || accountId || session.id;
+    const distinctId = phDistinctId || kitId || accountId || session.id;
     try {
       await capturePostHogEvent({
         event: "checkout_started",

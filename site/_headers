@@ -289,5 +289,11 @@
 /deploy/preview/*
   X-Robots-Tag: noindex, nofollow
 
+/deploy/og-deploy.png
+  Cache-Control: public, max-age=86400
+
+/7c713d093d57193f6ea7733117056952.txt
+  Content-Type: text/plain; charset=utf-8
+
 /deploy/success/*
   X-Robots-Tag: noindex, nofollow

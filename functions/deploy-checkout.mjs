@@ -863,7 +863,7 @@ var cleanEmail = (s) => {
 };
 var checkoutKey = (sessionId) => `checkout/${sessionId}`;
 var agencyKey = (accountId) => `agency/${accountId}`;
-function buildCheckoutSessionParams({ plan, kitId = "", accountId = "", email = "", utm = {}, origin = SITE_ORIGIN, nowSec = Math.floor(Date.now() / 1e3), env = {} }) {
+function buildCheckoutSessionParams({ plan, kitId = "", accountId = "", email = "", utm = {}, origin = SITE_ORIGIN, nowSec = Math.floor(Date.now() / 1e3), env = {}, phDistinctId = "" }) {
   const base = String(origin || SITE_ORIGIN).replace(/\/$/, "");
   const pairs = [
     ["mode", "subscription"],
@@ -888,6 +888,11 @@ function buildCheckoutSessionParams({ plan, kitId = "", accountId = "", email = 
     pairs.push(["metadata[account_id]", accountId], ["subscription_data[metadata][account_id]", accountId]);
   }
   for (const [k, v] of Object.entries(normalizeUtms(utm))) pairs.push([`metadata[${k}]`, v]);
+  const ph = String(phDistinctId || "").trim().slice(0, 200);
+  if (ph) {
+    pairs.push(["metadata[ph_distinct_id]", ph]);
+    pairs.push(["subscription_data[metadata][ph_distinct_id]", ph]);
+  }
   const em = cleanEmail(email);
   if (em) pairs.push(["customer_email", em]);
   return pairs;
@@ -992,7 +997,8 @@ var deploy_checkout_default = async (req, context) => {
     const email = cleanEmail(body.email || "");
     const utm = normalizeUtms(body);
     const origin = new URL(req.url).origin;
-    const params = buildCheckoutSessionParams({ plan, kitId, accountId, email, utm, origin, env });
+    const phDistinctId = String(body.ph_id || body.phId || body.distinct_id || body.distinctId || "").trim().slice(0, 200) || cookieDistinctId(req);
+    const params = buildCheckoutSessionParams({ plan, kitId, accountId, email, utm, origin, env, phDistinctId });
     const { ok, status, body: session } = await createCheckoutSession({
       params,
       secretKey,
@@ -1027,7 +1033,7 @@ var deploy_checkout_default = async (req, context) => {
       }).catch(() => {
       });
     }
-    const distinctId = String(body.distinct_id || body.distinctId || "").slice(0, 200) || cookieDistinctId(req) || kitId || accountId || session.id;
+    const distinctId = phDistinctId || kitId || accountId || session.id;
     try {
       await capturePostHogEvent({
         event: "checkout_started",

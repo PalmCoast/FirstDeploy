@@ -189,15 +189,27 @@ test("rateLimit: fixed window allows then blocks", async () => {
   assert.equal((await rateLimit(store, "t", "1.2.3.4", 3, 60_000, now + 60_000)).ok, true);
 });
 
-test("renderPreviewHtml: noindex, widget, unknowns shown", () => {
+test("renderPreviewHtml: noindex, widget, buyer labels, voice script kept", () => {
   const crawl = fixtureCrawl();
   const facts = extractFacts(crawl.pages, crawl.rootUrl);
   const kit = buildFallbackKit({ facts, crawl });
   kit.id = "dk_test123";
+  kit.profile.hours = [];
+  kit.unknowns = ["profile.hours", "profile.contact.phone"];
   const html = renderPreviewHtml(kit);
   assert.match(html, /noindex/);
   assert.match(html, /deploy-widget\.js" data-deploy-id="dk_test123"/);
-  assert.match(html, /Unknowns \(never guessed\)/);
+  assert.match(html, /Not found on your site \(we never guess\): opening hours, phone number/);
+  assert.match(html, /Opening hours: not found on your site/);
+  assert.doesNotMatch(html, /profile\.hours/);
+  assert.doesNotMatch(html, /INTERNAL PREVIEW/i);
+  assert.doesNotMatch(html, /Engine facts/);
+  assert.doesNotMatch(html, /Full kit JSON/);
+  assert.doesNotMatch(html, /phase 1 internal test/i);
+  assert.match(html, /Voice-agent script \(preview\)/);
+  assert.match(html, /data-plan="keep_it"/);
+  assert.match(html, /page: "\/deploy\/"/);
+  assert.match(html, /buy_click|captureBuyClick/);
 });
 
 test("crawlSite with injected fetch: robots + homepage + candidate, redirect revalidation", async () => {

@@ -3,13 +3,32 @@
 # _redirects and _headers, which hold every redirect and header rule). functions/ holds the three
 # Netlify Functions (go, stripe-webhook, go-stats; routes come from each file's `config` export).
 # edge-functions/ holds analytics-filter.ts (registered by its own `export const config`).
-# Do not add [[redirects]], [[headers]] or [[edge_functions]] blocks here: they would duplicate site/_redirects,
-# site/_headers and the in-file edge config.
+# Do not add [[redirects]] or [[edge_functions]] here: they would duplicate site/_redirects
+# and the in-file edge config. The [[headers]] below are the deploy-page rules and are
+# mirrored in site/_headers so the published site sends the same values.
 [build]
   publish = "site"
   functions = "functions"
   edge_functions = "edge-functions"
-  command = ""
+  command = "node scripts/check-deploy-jsonld.mjs"
 
 [functions]
   node_bundler = "nft"
+
+# Cache the deploy share image for a day. Preview pages stay out of the index
+# (the noindex meta is already on the page; this header is what crawlers see
+# even if they do not render HTML). Do not Disallow /deploy/preview/ in robots.txt.
+[[headers]]
+  for = "/deploy/og-deploy.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/deploy/preview/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/7c713d093d57193f6ea7733117056952.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
