@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e2744">
+  <meta name="description" content="Sample dirt and fill prices per truckload for Central Florida. No account and no server.">
+  <title>Dirt Price Calculator</title>
+  <style>
+    :root {
+      --navy: #0e2744;
+      --navy-2: #16375f;
+      --ink: #14283d;
+      --muted: #3e5166;
+      --line: #d5e2da;
+      --paper: #f3f6f4;
+      --card: #ffffff;
+      --green: #18794a;
+      --green-2: #0f5c36;
+      --green-soft: #e7f6ee;
+      --shadow: 0 16px 40px rgba(14, 39, 68, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(880px 380px at 100% -8%, rgba(24, 121, 74, 0.14), transparent 62%),
+        var(--paper);
+      color: var(--ink);
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .skip {
+      position: absolute;
+      left: 12px;
+      top: -40px;
+      background: white;
+      color: var(--navy);
+      padding: 8px 12px;
+      z-index: 5;
+    }
+
+    .skip:focus { top: 12px; }
+
+    .wrap {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .site-header { padding: 28px 0 8px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--green-2);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .mark {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background:
+        linear-gradient(#1f8a55, #1f8a55) 0 0 / 100% 58% no-repeat,
+        var(--navy);
+    }
+
+    h1 {
+      margin: 10px 0 0;
+      color: var(--navy);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .lede {
+      max-width: 62ch;
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    .banner {
+      display: inline-block;
+      margin: 14px 0 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-2);
+      font-weight: 700;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(280px, 0.92fr);
+      gap: 20px;
+      align-items: start;
+      padding: 18px 0 28px;
+    }
+
+    .layout > * { min-width: 0; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    form { padding: 8px 18px 18px; }
+
+    fieldset {
+      margin: 0;
+      padding: 14px 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    fieldset:first-of-type { border-top: 0; }
+
+    legend, .field-label {
+      padding: 0;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .choices { display: grid; gap: 8px; margin-top: 10px; }
+
+    .choice {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr) auto;
+      column-gap: 12px;
+      row-gap: 2px;
+      align-items: center;
+      padding: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .choice input {
+      grid-row: 1 / span 2;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--green);
+    }
+
+    .choice-priced input { grid-row: 1 / span 2; }
+
+    .choice-title { font-weight: 700; color: var(--navy); }
+
+    .choice-detail {
+      grid-column: 2 / -1;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .choice-price {
+      color: var(--navy);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .choice:has(input:checked) {
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+
+    .field {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .field-label { display: block; margin-bottom: 8px; }
+
+    select {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 40px 12px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background-color: white;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%230e2744' stroke-width='1.8' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      appearance: none;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .result { overflow: hidden; position: sticky; top: 16px; }
+
+    .result-hero {
+      padding: 22px 22px 18px;
+      background: var(--navy);
+      color: white;
+    }
+
+    .kicker {
+      margin: 0;
+      color: #b7ebcf;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .total {
+      margin: 4px 0 0;
+      font-family: Georgia, "Iowan Old Style", Palatino, serif;
+      font-size: clamp(2.7rem, 5vw, 3.6rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .route {
+      margin: 10px 0 0;
+      color: #d5e4f2;
+    }
+
+    .sample-line {
+      margin: 0;
+      padding: 14px 22px 0;
+      color: var(--green-2);
+      font-weight: 700;
+    }
+
+    .rows { margin: 0; padding: 6px 22px 0; }
+
+    .rows div {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .rows div:first-child { border-top: 0; }
+
+    .rows dt { margin: 0; color: var(--muted); font-weight: 600; }
+
+    .rows dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rows small {
+      display: block;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    .compare {
+      margin: 8px 22px 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      color: var(--green-2);
+      font-weight: 700;
+    }
+
+    .actions {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      padding: 0 22px 22px;
+    }
+
+    .actions a, #copy-quote {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .actions a {
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+      background: white;
+    }
+
+    #copy-quote {
+      border: 0;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+    }
+
+    #copy-quote:hover { background: var(--green-2); }
+
+    #copy-quote:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    details { min-width: 0; color: var(--navy); }
+
+    summary { cursor: pointer; font-weight: 700; }
+
+    pre {
+      margin: 8px 0 0;
+      padding: 12px;
+      max-width: 100%;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      border-radius: 12px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .footer {
+      padding: 0 0 72px;
+      color: var(--muted);
+    }
+
+    .dock { display: none; }
+
+    :focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 840px) {
+      .wrap { width: min(1080px, calc(100% - 24px)); }
+      .layout { grid-template-columns: 1fr; }
+      .form-card { order: 2; }
+      .result { order: 1; position: static; }
+      .choice { grid-template-columns: 20px minmax(0, 1fr); }
+      .choice-priced .choice-price {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: start;
+      }
+      .choice-priced .choice-detail {
+        grid-column: 2;
+        grid-row: 3;
+      }
+      .choice-priced input { grid-row: 1 / span 3; align-self: start; margin-top: 3px; }
+      .dock.dock-on {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 4;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--navy);
+        color: white;
+        font-weight: 700;
+      }
+      .dock strong {
+        font-family: Georgia, "Iowan Old Style", Palatino, serif;
+        font-size: 1.45rem;
+        font-variant-numeric: tabular-nums;
+      }
+      body.dock-open { padding-bottom: 76px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#quote-form">Skip to calculator</a>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="brand"><span class="mark" aria-hidden="true"></span> Central Florida Fill</p>
+      <h1>Dirt Price Calculator</h1>
+      <p class="lede">Price one <span id="load-size">truckload</span> of dirt or fill. Change any input and the quote updates. No account, no server.</p>
+      <p class="banner">All prices on this page are sample data.</p>
+    </div>
+  </header>
+  <noscript>
+    <p class="wrap banner">Turn on JavaScript to calculate a quote. This page still does not send anything to a server.</p>
+  </noscript>
+  <main class="wrap layout">
+    <form id="quote-form" class="card form-card">
+      <fieldset>
+        <legend>1. Hauling</legend>
+        <div id="hauling-options" class="choices"></div>
+      </fieldset>
+      <fieldset>
+        <legend>2. Dirt grade</legend>
+        <div id="grade-options" class="choices"></div>
+      </fieldset>
+      <div class="field">
+        <label class="field-label" for="pit">3. Pit location</label>
+        <select id="pit" name="pit"></select>
+        <p class="hint">Ten pits across Central Florida. Coordinates are approximate city centers.</p>
+      </div>
+      <div class="field" id="delivery-field">
+        <label class="field-label" for="city">4. Delivery location</label>
+        <select id="city" name="city"></select>
+        <p class="hint" id="delivery-hint">Needed when our truck delivers. Mileage uses this city.</p>
+      </div>
+      <p id="pickup-note" class="hint" hidden>You are picking up. Delivery location is not used, and there is no mileage.</p>
+    </form>
+
+    <section class="card result" aria-labelledby="result-heading">
+      <div id="quote-summary" aria-live="polite" aria-atomic="true">
+        <div class="result-hero">
+          <p class="kicker" id="result-heading">Sample total</p>
+          <p id="out-total" class="total">—</p>
+          <p id="out-route" class="route"></p>
+        </div>
+        <p class="sample-line">All prices below are sample data.</p>
+        <dl class="rows">
+          <div>
+            <dt>Material cost</dt>
+            <dd id="out-material">—</dd>
+          </div>
+          <div>
+            <dt>Load fee</dt>
+            <dd id="out-fee">—</dd>
+          </div>
+          <div>
+            <dt>Estimated one-way miles</dt>
+            <dd id="out-oneway">—</dd>
+          </div>
+          <div>
+            <dt>Estimated round-trip miles</dt>
+            <dd id="out-roundtrip">—</dd>
+          </div>
+          <div>
+            <dt>Mileage cost</dt>
+            <dd>
+              <span id="out-mileage">—</span>
+              <small id="out-mileage-note"></small>
+            </dd>
+          </div>
+        </dl>
+        <p id="out-compare" class="compare"></p>
+      </div>
+      <div class="actions">
+        <a id="maps-link" hidden target="_blank" rel="noopener noreferrer">Open route in Google Maps</a>
+        <button type="button" id="copy-quote">Copy quote</button>
+        <p id="copy-status" class="hint" role="status"></p>
+        <details>
+          <summary>Preview plain-text quote</summary>
+          <pre id="quote-text"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <p id="method-note"></p>
+  </footer>
+  <div class="dock" aria-hidden="true">
+    <span>Sample total</span>
+    <strong id="out-total-dock">—</strong>
+  </div>
+
+  <script>
+    // Edit CONFIG to change every price, fee, rate, load size, and coordinate.
+    // Approximate city-center coordinates, not surveyed pit gates.
+    const CONFIG = {
+      yardsPerLoad: 18,
+      roadFactor: 1.25,
+      mileagePerMile: 3.5,
+      roundTripLegs: 2,
+      earthRadiusMiles: 3958.7613,
+      hauling: [
+        {
+          id: "delivered",
+          label: "Our truck (delivered)",
+          loadFee: 75,
+          chargesMileage: true,
+        },
+        {
+          id: "pickup",
+          label: "Your truck (you pick up)",
+          loadFee: 40,
+          chargesMileage: false,
+        },
+      ],
+      grades: [
+        { id: "good", label: "Good (screened topsoil)", price: 450 },
+        { id: "middle", label: "Middle (sandy fill)", price: 250 },
+        { id: "cheap", label: "Cheap (clay/rock fill)", price: 120 },
+      ],
+      pits: [
+        { name: "Pit 1 - Ocala", lat: 29.1872, lng: -82.1401 },
+        { name: "Pit 2 - Leesburg", lat: 28.8108, lng: -81.8779 },
+        { name: "Pit 3 - Clermont", lat: 28.5494, lng: -81.7729 },
+        { name: "Pit 4 - Sanford", lat: 28.8029, lng: -81.2731 },
+        { name: "Pit 5 - DeLand", lat: 29.0283, lng: -81.3031 },
+        { name: "Pit 6 - Kissimmee", lat: 28.2919, lng: -81.4076 },
+        { name: "Pit 7 - Lakeland", lat: 28.0395, lng: -81.9498 },
+        { name: "Pit 8 - Haines City", lat: 28.1142, lng: -81.6179 },
+        { name: "Pit 9 - Bartow", lat: 27.8964, lng: -81.8431 },
+        { name: "Pit 10 - Titusville", lat: 28.6122, lng: -80.8076 },
+      ],
+      cities: [
+        { name: "Orlando", zip: "32801", lat: 28.5383, lng: -81.3792 },
+        { name: "Winter Park", zip: "32789", lat: 28.5999, lng: -81.3392 },
+        { name: "Apopka", zip: "32703", lat: 28.6934, lng: -81.5322 },
+        { name: "Daytona Beach", zip: "32114", lat: 29.2108, lng: -81.0228 },
+        { name: "Palm Coast", zip: "32137", lat: 29.5845, lng: -81.2079 },
+        { name: "Melbourne", zip: "32901", lat: 28.0836, lng: -80.6081 },
+        { name: "Tampa", zip: "33602", lat: 27.9506, lng: -82.4572 },
+        { name: "Brandon", zip: "33511", lat: 27.9378, lng: -82.2859 },
+        { name: "Plant City", zip: "33563", lat: 28.0186, lng: -82.1129 },
+        { name: "The Villages", zip: "32162", lat: 28.9344, lng: -81.9596 },
+        { name: "Gainesville", zip: "32601", lat: 29.6516, lng: -82.3248 },
+        { name: "Lake Wales", zip: "33853", lat: 27.9014, lng: -81.5859 },
+        { name: "Winter Haven", zip: "33880", lat: 28.0222, lng: -81.7329 },
+        { name: "Deltona", zip: "32725", lat: 28.9005, lng: -81.2637 },
+        { name: "St. Cloud", zip: "34769", lat: 28.2489, lng: -81.2812 },
+        { name: "Poinciana", zip: "34759", lat: 28.14, lng: -81.4584 },
+        { name: "Mount Dora", zip: "32757", lat: 28.8025, lng: -81.6445 },
+        { name: "Ormond Beach", zip: "32174", lat: 29.2858, lng: -81.0559 },
+        { name: "Cocoa", zip: "32922", lat: 28.3861, lng: -80.742 },
+        { name: "Lake Mary", zip: "32746", lat: 28.7589, lng: -81.3178 },
+      ],
+    };
+
+    const moneyFormat = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    });
+
+    const form = document.getElementById("quote-form");
+    const pitSelect = document.getElementById("pit");
+    const citySelect = document.getElementById("city");
+    const deliveryField = document.getElementById("delivery-field");
+    const pickupNote = document.getElementById("pickup-note");
+    const copyButton = document.getElementById("copy-quote");
+    const copyStatus = document.getElementById("copy-status");
+    const mapsLink = document.getElementById("maps-link");
+    const quoteText = document.getElementById("quote-text");
+
+    let currentQuote = null;
+
+    function money(value) {
+      return moneyFormat.format(value);
+    }
+
+    function formatMiles(value) {
+      return value.toLocaleString("en-US", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+    }
+
+    function formatCity(city) {
+      return `${city.name} (${city.zip})`;
+    }
+
+    function roundTo(value, places) {
+      const factor = 10 ** places;
+      return Math.round((value + Number.EPSILON) * factor) / factor;
+    }
+
+    function haversineMiles(lat1, lng1, lat2, lng2) {
+      const radius = CONFIG.earthRadiusMiles;
+      const toRadians = (degrees) => (degrees * Math.PI) / 180;
+      const dLat = toRadians(lat2 - lat1);
+      const dLng = toRadians(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * radius * Math.asin(Math.sqrt(a));
+    }
+
+    function mapsUrl(pit, city) {
+      return `https://www.google.com/maps/dir/?api=1&origin=${pit.lat},${pit.lng}&destination=${city.lat},${city.lng}`;
+    }
+
+    function requireOption(list, id, label) {
+      const found = list.find((item) => item.id === id);
+      if (!found) throw new Error(`Missing ${label} in CONFIG.`);
+      return found;
+    }
+
+    function calculate(state) {
+      const grade = requireOption(CONFIG.grades, state.gradeId, "dirt grade");
+      const hauling = requireOption(CONFIG.hauling, state.haulingId, "hauling option");
+      const pit = CONFIG.pits[state.pitIndex];
+      const city = CONFIG.cities[state.cityIndex];
+      if (!pit || !city) throw new Error("Choose a pit and a delivery city.");
+      if (typeof hauling.chargesMileage !== "boolean") {
+        throw new Error(`Set chargesMileage for ${hauling.label}.`);
+      }
+
+      const straight = haversineMiles(pit.lat, pit.lng, city.lat, city.lng);
+      const oneWay = roundTo(straight * CONFIG.roadFactor, 1);
+      const roundTrip = roundTo(oneWay * CONFIG.roundTripLegs, 1);
+      const delivered = requireOption(CONFIG.hauling, "delivered", "delivered hauling");
+      const pickup = requireOption(CONFIG.hauling, "pickup", "pickup hauling");
+      const deliveredMileage = roundTo(roundTrip * CONFIG.mileagePerMile, 2);
+      const mileage = hauling.chargesMileage ? deliveredMileage : 0;
+      const material = grade.price;
+      const loadFee = hauling.loadFee;
+      const total = roundTo(material + loadFee + mileage, 2);
+      const pickupTotal = roundTo(material + pickup.loadFee, 2);
+      const deliveredTotal = roundTo(material + delivered.loadFee + deliveredMileage, 2);
+
+      return {
+        grade,
+        hauling,
+        pit,
+        city,
+        oneWay,
+        roundTrip,
+        mileage,
+        material,
+        loadFee,
+        total,
+        pickupTotal,
+        deliveredTotal,
+      };
+    }
+
+    function comparisonLine(quote) {
+      return `If you haul it yourself you'd pay ${money(quote.pickupTotal)} versus ${money(quote.deliveredTotal)} delivered to ${formatCity(quote.city)}.`;
+    }
+
+    function buildQuoteText(quote) {
+      const miles = quote.hauling.chargesMileage;
+      const lines = [
+        "DIRT PRICE CALCULATOR",
+        "All prices are sample data. Not a binding quote.",
+        "",
+        `Hauling: ${quote.hauling.label}`,
+        `Dirt grade: ${quote.grade.label}`,
+        `Pit: ${quote.pit.name}`,
+        miles ? `Delivery: ${formatCity(quote.city)}` : "Delivery: not included (you pick up)",
+        `Load size: ${CONFIG.yardsPerLoad} cubic yards`,
+        "",
+        `Material cost: ${money(quote.material)}`,
+        `Load fee: ${money(quote.loadFee)}`,
+        miles
+          ? `Estimated one-way miles: ${formatMiles(quote.oneWay)}`
+          : "Estimated one-way miles: n/a",
+        miles
+          ? `Estimated round-trip miles: ${formatMiles(quote.roundTrip)}`
+          : "Estimated round-trip miles: n/a",
+        `Mileage cost: ${money(quote.mileage)}`,
+        `TOTAL: ${money(quote.total)}`,
+        "",
+        comparisonLine(quote),
+        "",
+        `Road miles estimate straight-line distance × ${CONFIG.roadFactor}. All prices are sample data.`,
+      ];
+      if (miles) lines.push(`Route: ${mapsUrl(quote.pit, quote.city)}`);
+      return lines.join("\n");
+    }
+
+    function text(id, value) {
+      document.getElementById(id).textContent = value;
+    }
+
+    function renderQuote(quote) {
+      const delivered = quote.hauling.chargesMileage;
+      text("out-total", money(quote.total));
+      text("out-total-dock", money(quote.total));
+      text(
+        "out-route",
+        delivered
+          ? `${quote.grade.label} · ${quote.pit.name} to ${formatCity(quote.city)}`
+          : `${quote.grade.label} · pickup at ${quote.pit.name}`,
+      );
+      text("out-material", money(quote.material));
+      text("out-fee", money(quote.loadFee));
+      text("out-oneway", delivered ? formatMiles(quote.oneWay) : "—");
+      text("out-roundtrip", delivered ? formatMiles(quote.roundTrip) : "—");
+      text("out-mileage", money(quote.mileage));
+      text(
+        "out-mileage-note",
+        delivered
+          ? `${formatMiles(quote.roundTrip)} mi × ${money(CONFIG.mileagePerMile)}`
+          : "No mileage on pickup",
+      );
+      text("out-compare", comparisonLine(quote));
+
+      deliveryField.hidden = !delivered;
+      pickupNote.hidden = delivered;
+      citySelect.disabled = !delivered;
+      mapsLink.hidden = !delivered;
+      if (delivered) {
+        mapsLink.href = mapsUrl(quote.pit, quote.city);
+        mapsLink.setAttribute(
+          "aria-label",
+          `Open route in Google Maps from ${quote.pit.name} to ${formatCity(quote.city)}`,
+        );
+      }
+
+      const plain = buildQuoteText(quote);
+      quoteText.textContent = plain;
+      return plain;
+    }
+
+    function readForm() {
+      const hauling = form.querySelector("input[name='hauling']:checked");
+      const grade = form.querySelector("input[name='grade']:checked");
+      if (!hauling || !grade) throw new Error("Choose hauling and a dirt grade.");
+      return {
+        haulingId: hauling.value,
+        gradeId: grade.value,
+        pitIndex: Number(pitSelect.value),
+        cityIndex: Number(citySelect.value),
+      };
+    }
+
+    function updateQuote() {
+      copyStatus.textContent = "";
+      currentQuote = calculate(readForm());
+      renderQuote(currentQuote);
+      copyButton.disabled = false;
+    }
+
+    function addChoice(container, { name, id, value, title, detail, price, checked }) {
+      const label = document.createElement("label");
+      label.className = "choice";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = name;
+      input.id = id;
+      input.value = value;
+      input.checked = checked;
+      const titleEl = document.createElement("span");
+      titleEl.className = "choice-title";
+      titleEl.textContent = title;
+      const detailEl = document.createElement("span");
+      detailEl.className = "choice-detail";
+      detailEl.textContent = detail;
+      label.append(input, titleEl);
+      if (price) {
+        label.classList.add("choice-priced");
+        const priceEl = document.createElement("span");
+        priceEl.className = "choice-price";
+        priceEl.textContent = price;
+        label.append(priceEl);
+      }
+      label.append(detailEl);
+      container.append(label);
+    }
+
+    function fillForm() {
+      const haulingBox = document.getElementById("hauling-options");
+      CONFIG.hauling.forEach((option, index) => {
+        const detail = option.chargesMileage
+          ? `Material, ${money(option.loadFee)} load fee (sample), and mileage.`
+          : `Material and a ${money(option.loadFee)} load fee (sample).`;
+        addChoice(haulingBox, {
+          name: "hauling",
+          id: `hauling-${option.id}`,
+          value: option.id,
+          title: option.label,
+          detail,
+          checked: index === 0,
+        });
+      });
+
+      const gradeBox = document.getElementById("grade-options");
+      CONFIG.grades.forEach((grade, index) => {
+        addChoice(gradeBox, {
+          name: "grade",
+          id: `grade-${grade.id}`,
+          value: grade.id,
+          title: grade.label,
+          detail: "Price per truckload, sample data.",
+          price: `${money(grade.price)} sample`,
+          checked: index === 0,
+        });
+      });
+
+      CONFIG.pits.forEach((pit, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = pit.name;
+        pitSelect.append(option);
+      });
+
+      CONFIG.cities.forEach((city, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = formatCity(city);
+        citySelect.append(option);
+      });
+
+      document.getElementById("load-size").textContent =
+        `${CONFIG.yardsPerLoad}-cubic-yard truckload`;
+      const pickup = requireOption(CONFIG.hauling, "pickup", "pickup hauling");
+      document.getElementById("method-note").textContent =
+        `Our truck mileage is estimated round-trip road miles × ${money(CONFIG.mileagePerMile)}. Road miles are straight-line distance × ${CONFIG.roadFactor}. Your truck is the material plus a ${money(pickup.loadFee)} load fee and no mileage. Pit and city pins are approximate. All prices are sample data.`;
+    }
+
+    function watchMobileTotal() {
+      const dock = document.querySelector(".dock");
+      const hero = document.querySelector(".result-hero");
+      if (!dock || !hero || !("IntersectionObserver" in window)) return;
+      const observer = new IntersectionObserver((entries) => {
+        const showDock = entries[0].isIntersecting === false;
+        dock.classList.toggle("dock-on", showDock);
+        document.body.classList.toggle("dock-open", showDock);
+      });
+      observer.observe(hero);
+    }
+
+    async function copyPlainText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch {
+        // file:// and some browsers block the async clipboard. Fall back below.
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.left = "0";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.focus();
+      area.select();
+      const copied = document.execCommand("copy");
+      area.remove();
+      if (!copied) throw new Error("copy failed");
+    }
+
+    function showError(error) {
+      currentQuote = null;
+      copyButton.disabled = true;
+      text("out-total", "—");
+      text("out-total-dock", "—");
+      text("out-compare", error instanceof Error ? error.message : "Could not price this load.");
+    }
+
+    form.addEventListener("submit", (event) => event.preventDefault());
+    form.addEventListener("change", () => {
+      try {
+        updateQuote();
+      } catch (error) {
+        showError(error);
+      }
+    });
+
+    copyButton.addEventListener("click", async () => {
+      if (!currentQuote) return;
+      const plain = quoteText.textContent;
+      try {
+        await copyPlainText(plain);
+        copyStatus.textContent = "Copied the sample quote.";
+      } catch {
+        quoteText.parentElement.open = true;
+        copyStatus.textContent = "Select the quote text below and copy it manually.";
+      }
+    });
+
+    try {
+      fillForm();
+      updateQuote();
+      watchMobileTotal();
+    } catch (error) {
+      showError(error);
+    }
+  </script>
+</body>
+</html>
