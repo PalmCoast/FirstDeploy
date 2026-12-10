@@ -396,3 +396,31 @@ tests; two round-5 casing/dedupe assertions updated to the new specified
 behavior). Live rerun: REN name/casing clean, STR specifics kept, La Piazza
 warning now cites the exact homepage-vs-about contradiction, Discount Tire
 still `site_unreadable`, mobile re-verified at 390px.
+
+## Round 7 polish (owner live test of dbf2529 — all important items pass, ~19-20s LLM)
+
+1. **Service-name title-casing**: service names now title-case any ALL-CAPS
+   token (even 1-2-word runs) unless it is a protected brand token from the
+   site's title/OG/name fields. "Men's haircut & STYLE" → "Men's haircut &
+   Style", "PARTIAL Highlights" → "Partial Highlights", "FULL HIGHLIGHTS" →
+   "Full Highlights"; "REN" stays protected via the REN Water title. The
+   general text normalizer is unchanged (brand safety from round 6 intact);
+   letters are never substituted ("BALAYAGE/FOILYAGE" → "Balayage/Foilyage").
+2. **Priced specifics survive the cap**: diagnosis — STR's priced lines were
+   captured, but homepage generics filled the first cap slots and selection
+   cut at 8 before Lasio/Balayage. Extraction now collects up to 16
+   candidates and selection prefers priced specifics up to the cap of 8.
+   Live STR services: Women's haircut & style $65+, Men's haircut & Style
+   $30+, Partial Highlights $150+, Full Highlights $190+, Lasio keratin
+   treatment $240+, Balayage/Foilyage $220+, Shampoo And Blowout $40+,
+   Conditioning Treatment $25.
+3. **Hours formatting**: new `formatHours` parses per-day lines and ranges
+   (12h and 24h clocks, closed days, multi-pair lines), groups consecutive
+   days with equal hours, merges wraparound closed days, and drops a shared
+   meridiem: La Piazza's FAQ is now exactly "Our hours are: Tue–Sat 4–9pm;
+   closed Sun–Mon." (was days run together with spaces).
+
+`ENGINE_VERSION` bumped 5 → 6 (cache keys `…/v6`). Tests 57/57 (4 new round-7
+tests). Live rerun: REN unchanged-clean (name/services/booking), STR title-
+cased priced catalogue, La Piazza formatted hours + warning intact, Discount
+Tire still `site_unreadable`, mobile re-verified at 390px.

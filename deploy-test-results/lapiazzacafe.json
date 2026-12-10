@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "createdAt": "2026-12-10T00:50:46.029Z",
+  "version": 6,
+  "createdAt": "2026-12-10T00:56:04.171Z",
   "source": {
     "url": "https://www.lapiazzacafe.com/",
     "finalUrl": "https://www.lapiazzacafe.com/",
@@ -12,9 +12,9 @@
         "truncated": false
       },
       {
-        "url": "https://www.lapiazzacafe.com/contact",
+        "url": "https://www.lapiazzacafe.com/about",
         "status": 200,
-        "bytes": 78469,
+        "bytes": 71444,
         "truncated": false,
         "skipped": null
       },
@@ -26,16 +26,9 @@
         "skipped": null
       },
       {
-        "url": "https://www.lapiazzacafe.com/about",
+        "url": "https://www.lapiazzacafe.com/contact",
         "status": 200,
-        "bytes": 71444,
-        "truncated": false,
-        "skipped": null
-      },
-      {
-        "url": "https://www.lapiazzacafe.com/valentines-day-menu",
-        "status": 200,
-        "bytes": 52924,
+        "bytes": 78469,
         "truncated": false,
         "skipped": null
       },
@@ -43,6 +36,13 @@
         "url": "https://www.lapiazzacafe.com/new-menu",
         "status": 200,
         "bytes": 78649,
+        "truncated": false,
+        "skipped": null
+      },
+      {
+        "url": "https://www.lapiazzacafe.com/valentines-day-menu",
+        "status": 200,
+        "bytes": 52924,
         "truncated": false,
         "skipped": null
       }
@@ -99,7 +99,7 @@
   "faqs": [
     {
       "q": "What are your hours?",
-      "a": "Our hours are: Tuesday 4pm-9pm Wednesday 4pm-9pm Thursday 4pm-9pm Friday 4pm-9pm Saturday 4pm-9pm Sunday - Closed Monday - Closed",
+      "a": "Our hours are: Tue–Sat 4–9pm; closed Sun–Mon.",
       "sourceUrl": "https://www.lapiazzacafe.com/"
     },
     {
@@ -140,13 +140,13 @@
     "dropped": []
   },
   "timings": {
-    "robotsMs": 68,
-    "crawlMs": 226,
+    "robotsMs": 62,
+    "crawlMs": 205,
     "extractMs": 6,
     "llmMs": 0,
     "pagesFetched": 6,
     "bytesFetched": 416786,
-    "totalMs": 233
+    "totalMs": 214
   },
   "id": "dk_lapiazzacafe",
   "testUrl": "https://www.lapiazzacafe.com"

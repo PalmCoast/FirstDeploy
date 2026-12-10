@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 
 // Kit schema/engine version. Bump whenever extraction, grounding, or kit shape
 // changes materially — the URL cache key embeds it, so stale kits are never served.
-export const ENGINE_VERSION = 5;
+export const ENGINE_VERSION = 6;
 export const BOT_UA = "FirstDeployBot/1.0 (+https://firstdeploy.ai/deploy)";
 export const CAPS = {
   maxPages: 6, // homepage + up to 5 same-domain pages
@@ -392,7 +392,7 @@ export function extractPage(html, pageUrl) {
       if (inServices) {
         if (/^&?\s*more!?$/i.test(line)) { inServices = false; continue; }
         addSvc(line);
-        if (++run >= 8) inServices = false;
+        if (++run >= 12) inServices = false;
         continue;
       }
       const dash = line.match(/^[-•·*]\s*(.+)$/);
@@ -562,6 +562,118 @@ export function extractHours(pages) {
   return lines.slice(0, 8);
 }
 
+const DAY_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAY_TOKEN = { mo: "Mon", mon: "Mon", tu: "Tue", tue: "Tue", we: "Wed", wed: "Wed", th: "Thu", thu: "Thu", fr: "Fri", fri: "Fri", sa: "Sat", sat: "Sat", su: "Sun", sun: "Sun" };
+
+function parseDayTime(hourStr, minStr, mer) {
+  let hour = parseInt(hourStr, 10);
+  const min = minStr ? parseInt(minStr, 10) : 0;
+  const mm = min ? `:${String(min).padStart(2, "0")}` : "";
+  return {
+    hour,
+    suffix: mer ? mer.toLowerCase() : null,
+    label: `${hour}${mm}${mer || ""}`,
+    bare: `${hour}${mm}`,
+    withSuffix(s) { return `${hour}${mm}${s}`; },
+  };
+}
+
+/**
+ * Format raw hours lines as a compact readable string:
+ * ["Tuesday 4pm-9pm", …, "Sunday Closed", "Monday Closed"] →
+ * "Tue–Sat 4–9pm; closed Sun–Mon". Consecutive days with equal hours are
+ * grouped; closed days are listed last (wrapping Sun–Mon merges). Lines that
+ * don't parse fall back to a semicolon join of the originals.
+ */
+export function formatHours(lines) {
+  const list = (lines || []).map((l) => String(l || "").trim()).filter(Boolean);
+  if (!list.length) return "";
+  const expandFullDays = (s) =>
+    s
+      .replace(/monday/g, " mon ").replace(/tuesday/g, " tue ").replace(/wednesday/g, " wed ")
+      .replace(/thursday/g, " thu ").replace(/friday/g, " fri ").replace(/saturday/g, " sat ").replace(/sunday/g, " sun ");
+  const byDay = new Map();
+  for (const raw of list) {
+    const line = expandFullDays(raw.toLowerCase());
+    const hits = [...line.matchAll(/\b(mon|tue|wed|thu|fri|sat|sun|mo|tu|we|th|fr|sa|su)\b/g)];
+    if (!hits.length) continue;
+    const consumed = new Set();
+    for (let i = 0; i < hits.length; i++) {
+      if (consumed.has(i)) continue;
+      const hit = hits[i];
+      let days = [DAY_TOKEN[hit[1]]];
+      let segEnd = i + 1 < hits.length ? hits[i + 1].index : line.length;
+      const rangeM = line.slice(hit.index).match(/^\s*(?:mon|tue|wed|thu|fri|sat|sun|mo|tu|we|th|fr|sa|su)\s*(?:-|–|—|\bto\b|\bthrough\b)\s*(mon|tue|wed|thu|fri|sat|sun|mo|tu|we|th|fr|sa|su)\b/);
+      if (rangeM) {
+        const a = DAY_ORDER.indexOf(DAY_TOKEN[hit[1]]);
+        const b = DAY_ORDER.indexOf(DAY_TOKEN[rangeM[1]]);
+        if (b >= a) {
+          days = DAY_ORDER.slice(a, b + 1);
+          if (i + 1 < hits.length) consumed.add(i + 1);
+          // The range's times live after the end-day token, past segEnd.
+          segEnd = i + 2 < hits.length ? hits[i + 2].index : line.length;
+        }
+      }
+      const seg = line.slice(hit.index, segEnd);
+      let value = null;
+      if (/\bclosed\b|\bclose\b/.test(seg)) {
+        value = "closed";
+      } else {
+        const tm = seg.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|–|—|\bto\b)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+        if (!tm) continue;
+        let start = parseDayTime(tm[1], tm[2], tm[3]);
+        let end = parseDayTime(tm[4], tm[5], tm[6]);
+        if (!start.suffix && end.suffix) {
+          const s = start.hour > end.hour ? (end.suffix === "pm" ? "am" : "pm") : end.suffix;
+          start = { ...start, suffix: s, label: start.withSuffix(s) };
+        }
+        if (!end.suffix && start.suffix) {
+          const s = end.hour <= start.hour && end.hour !== 12 ? (start.suffix === "pm" ? "am" : "pm") : start.suffix;
+          end = { ...end, suffix: s, label: end.withSuffix(s) };
+        }
+        if (!start.suffix && !end.suffix) {
+          // 24-hour clocks: 08:00-17:00 → 8am–5pm (shared meridiem dropped)
+          const f = (t) => {
+            const h = t.hour;
+            const mm = t.label.includes(":") ? t.label.slice(t.label.indexOf(":")) : "";
+            if (h === 0) return `12${mm}am`;
+            if (h < 12) return `${h}${mm}am`;
+            if (h === 12) return `12${mm}pm`;
+            return `${h - 12}${mm}pm`;
+          };
+          const fa = f(start);
+          const fb = f(end);
+          value = fa.endsWith("am") === fb.endsWith("am") ? `${fa.replace(/am|pm$/, "")}–${fb}` : `${fa}–${fb}`;
+        } else {
+          value = start.suffix === end.suffix ? `${start.bare}–${end.label}` : `${start.label}–${end.label}`;
+        }
+      }
+      for (const d of days) byDay.set(d, value);
+    }
+  }
+  if (!byDay.size) return list.join("; ");
+  const segs = [];
+  for (const d of DAY_ORDER) {
+    const v = byDay.get(d);
+    if (v === undefined) { continue; }
+    const lastSeg = segs[segs.length - 1];
+    if (lastSeg && lastSeg.value === v && DAY_ORDER.indexOf(lastSeg.days[lastSeg.days.length - 1]) === DAY_ORDER.indexOf(d) - 1) lastSeg.days.push(d);
+    else segs.push({ value: v, days: [d] });
+  }
+  if (segs.length > 1) {
+    const f = segs[0];
+    const l = segs[segs.length - 1];
+    if (f.value === "closed" && l.value === "closed") {
+      segs[0] = { value: "closed", days: [...l.days, ...f.days] };
+      segs.pop();
+    }
+  }
+  const fmtDays = (ds) => (ds.length === 1 ? ds[0] : `${ds[0]}–${ds[ds.length - 1]}`);
+  const open = segs.filter((s) => s.value !== "closed").map((s) => `${fmtDays(s.days)} ${s.value}`);
+  const closed = segs.filter((s) => s.value === "closed").map((s) => `closed ${fmtDays(s.days)}`);
+  return [...open, ...closed].join("; ");
+}
+
 export function extractLocation(pages) {
   for (const page of pages) {
     for (const item of page.jsonld || []) {
@@ -704,10 +816,19 @@ export function extractServices(pages, { max = 8, preferredOnly = false } = {}) 
   const found = [];
   const seen = new Set();
   const casingProtected = protectedCasingTokens(pages);
+  const brandProtected = brandCasingTokens(pages);
+  // Collect beyond the cap so priced specifics in later tiers are not cut
+  // before selection; finalize prefers priced specifics up to the cap.
+  const collectMax = max * 2;
+  const finalizeServices = (list) => {
+    const priced = list.filter((s) => /\$\d/.test(s));
+    const rest = list.filter((s) => !/\$\d/.test(s));
+    return [...priced, ...rest].slice(0, max);
+  };
   const push = (raw, heading = false, nav = false) => {
-    const t = normalizeOddCasing(cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim(), casingProtected);
+    const t = titleCaseServiceName(normalizeOddCasing(cleanText(raw).replace(/[·•|]+$/, "").replace(/[:.]$/, "").trim(), casingProtected), brandProtected);
     const key = t.toLowerCase();
-    if (!t || seen.has(key) || found.length >= max) return;
+    if (!t || seen.has(key) || found.length >= collectMax) return;
     if (serviceJunkReason(t, heading)) return;
     // Nav-tier only: hub/source labels and utility links are not offerings.
     if (nav && /^(city|well|county|municipal)\s+water$/i.test(t)) return;
@@ -716,7 +837,7 @@ export function extractServices(pages, { max = 8, preferredOnly = false } = {}) 
     seen.add(key);
     found.push(t);
   };
-  const done = () => found.length >= max;
+  const done = () => found.length >= collectMax;
   // 1. Structured offers (JSON-LD makesOffer / hasOfferCatalog / offers).
   for (const page of pages) {
     for (const item of page.jsonld || []) {
@@ -728,33 +849,33 @@ export function extractServices(pages, { max = 8, preferredOnly = false } = {}) 
         else if (o?.itemListElement) for (const e of o.itemListElement) push(e?.name || e?.item?.name || "");
       }
     }
-    if (done()) return found.slice(0, max);
+    if (done()) return finalizeServices(found);
   }
   // 2. JSON-LD Product/Service entity names wherever they nest.
   for (const n of jsonldProductNames(pages)) push(n);
-  if (done()) return found.slice(0, max);
+  if (done()) return finalizeServices(found);
   // 3. Embedded-JSON curated service keys.
   for (const page of pages) for (const s of page.embedded?.services || []) push(s);
-  if (done()) return found.slice(0, max);
+  if (done()) return finalizeServices(found);
   // 4. Nav product categories under the strict heading filters.
   for (const page of pages) for (const n of page.navItems || []) push(n, true, true);
-  if (done()) return found.slice(0, max);
+  if (done()) return finalizeServices(found);
   // 5. Dash-prefixed / "Services:"-section text lines.
   for (const page of pages) for (const s of page.serviceLines || []) push(s);
-  if (done()) return found.slice(0, max);
+  if (done()) return finalizeServices(found);
   // 6. Items on product/service pages first, then remaining list items.
   for (const page of pages) {
     if (!PRODUCT_PAGE_RE.test(page.url || "")) continue;
     for (const li of page.listItems || []) push(li);
     for (const h of page.headings || []) push(h, true);
-    if (done()) return found.slice(0, max);
+    if (done()) return finalizeServices(found);
   }
-  if (preferredOnly) return found.slice(0, max);
+  if (preferredOnly) return finalizeServices(found);
   for (const page of pages) for (const li of page.listItems || []) push(li);
-  if (done()) return found.slice(0, max);
+  if (done()) return finalizeServices(found);
   // 7. Headings, strictest pass.
   for (const page of pages) for (const h of page.headings || []) push(h, true);
-  return found.slice(0, max);
+  return finalizeServices(found);
 }
 
 /** High-confidence services only (structured/nav/dash tiers) for kit backfill. */
@@ -1133,7 +1254,7 @@ export function fallbackFaqs(facts, pages) {
     faqs.push({ q, a, sourceUrl });
   };
   if (facts.hours?.length)
-    push("What are your hours?", `Our hours are: ${facts.hours.join(" ")}`, pageFor(/hour|open/i));
+    push("What are your hours?", `Our hours are: ${formatHours(facts.hours)}.`, pageFor(/hour|open/i));
   if (facts.location.city || facts.location.region)
     push("Where are you located?", `We are in ${[facts.location.city, facts.location.region].filter(Boolean).join(", ")}.`, pageFor(new RegExp(`${facts.location.city || "zzz"}`, "i")));
   if (facts.phones?.length || facts.emails?.length)
@@ -1371,13 +1492,20 @@ const CASING_ACRONYMS = new Set(["FL", "GA", "AL", "US", "USA", "LLC", "FAQ", "P
  * title/logo/OG-name fields, plus any token occurring 2+ times in that exact
  * casing anywhere in the crawl (brand names like "REN" appear repeatedly).
  */
-export function protectedCasingTokens(pages, corpusText = "") {
+/** Tokens whose casing is protected by appearing in site title/OG/name fields. */
+export function brandCasingTokens(pages, extra = []) {
   const set = new Set();
   for (const p of pages || []) {
     for (const s of [p.title, p.ogSiteName, p.ogTitle]) {
       for (const w of String(s || "").match(/[A-Za-z][A-Za-z']*/g) || []) set.add(w);
     }
   }
+  for (const s of extra) for (const w of String(s || "").match(/[A-Za-z][A-Za-z']*/g) || []) set.add(w);
+  return set;
+}
+
+export function protectedCasingTokens(pages, corpusText = "") {
+  const set = brandCasingTokens(pages);
   const src = corpusText || (pages || []).map((p) => `${p.text || ""}\n${p.dataText || ""}`).join("\n");
   const counts = new Map();
   for (const w of src.match(/[A-Za-z][A-Za-z']*/g) || []) counts.set(w, (counts.get(w) || 0) + 1);
@@ -1455,6 +1583,22 @@ function recaseNameInKit(kit, name) {
     }
   };
   walk(kit, "");
+}
+
+/**
+ * Title-case ALL-CAPS tokens in a service name ("PARTIAL Highlights" →
+ * "Partial Highlights", "FULL HIGHLIGHTS" → "Full Highlights"), except
+ * protected brand tokens (site title/OG/name casing, e.g. "REN"). Case only —
+ * letters are never substituted ("BALAYAGE/FOILYAGE" → "Balayage/Foilyage").
+ */
+export function titleCaseServiceName(name, protectedTokens = new Set()) {
+  return String(name || "").replace(/[A-Za-z][A-Za-z']*/g, (w) => {
+    if (protectedTokens.has(w)) return w;
+    const letters = w.replace(/[^A-Za-z]/g, "");
+    if (letters.length >= 3 && letters === letters.toUpperCase() && !CASING_ACRONYMS.has(w.toUpperCase()))
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    return w;
+  });
 }
 
 /** Site's own casing for a business name found (case-insensitively) in the crawl. */
@@ -1696,6 +1840,10 @@ export function groundKit(kit, crawl) {
       }
     }
     p.services = dedupeOverlappingServices(p.services.slice(0, 8));
+    {
+      const brandProt = brandCasingTokens(crawl.pages || [], [p.name || ""]);
+      p.services = p.services.map((s) => titleCaseServiceName(s, brandProt));
+    }
   }
 
   if (contact.phone && !phoneInCorpus(contact.phone, corpusDigits)) {

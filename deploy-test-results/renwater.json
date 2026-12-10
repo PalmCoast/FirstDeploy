@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "createdAt": "2026-12-10T00:50:45.481Z",
+  "version": 6,
+  "createdAt": "2026-12-10T00:56:03.598Z",
   "source": {
     "url": "https://renwater.com/",
     "finalUrl": "https://renwater.com/",
@@ -8,7 +8,7 @@
       {
         "url": "https://renwater.com/",
         "status": 200,
-        "bytes": 95012,
+        "bytes": 95009,
         "truncated": false
       },
       {
@@ -33,16 +33,16 @@
         "skipped": null
       },
       {
-        "url": "https://renwater.com/pages/reviews",
+        "url": "https://renwater.com/policies/terms-of-service",
         "status": 200,
-        "bytes": 97407,
+        "bytes": 116684,
         "truncated": false,
         "skipped": null
       },
       {
-        "url": "https://renwater.com/policies/terms-of-service",
+        "url": "https://renwater.com/pages/reviews",
         "status": 200,
-        "bytes": 116684,
+        "bytes": 97407,
         "truncated": false,
         "skipped": null
       }
@@ -156,13 +156,13 @@
     "dropped": []
   },
   "timings": {
-    "robotsMs": 173,
-    "crawlMs": 569,
-    "extractMs": 15,
+    "robotsMs": 277,
+    "crawlMs": 895,
+    "extractMs": 17,
     "llmMs": 0,
     "pagesFetched": 6,
-    "bytesFetched": 568540,
-    "totalMs": 589
+    "bytesFetched": 568537,
+    "totalMs": 918
   },
   "id": "dk_renwater",
   "testUrl": "https://renwater.com"

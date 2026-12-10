@@ -377,16 +377,16 @@ test("renderPreviewHtml: long meta lines wrap on mobile (overflow-wrap:anywhere)
 import { ENGINE_VERSION, cacheKeyFor, cachedKitUsable, kitIsReadable, stripPlaceholders } from "../functions-src/deploy/shared.mjs";
 
 test("cache: key is engine-versioned; stale/unreadable kits are never usable", () => {
-  assert.equal(ENGINE_VERSION, 5);
-  assert.match(cacheKeyFor("https://x.example/"), /\/v5$/);
-  const readableV2 = { id: "dk_1", version: 5, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
+  assert.equal(ENGINE_VERSION, 6);
+  assert.match(cacheKeyFor("https://x.example/"), /\/v6$/);
+  const readableV2 = { id: "dk_1", version: 6, profile: { whatTheySell: "We fix drains.", services: ["Drain Clearing"], location: { city: "Palm Coast", region: "FL" }, contact: { phone: "(386) 555-0142" } }, faqs: [] };
   assert.equal(kitIsReadable(readableV2), true);
   assert.equal(cachedKitUsable(readableV2), true);
   // Pre-fix empty kit (old version, no facts) must not be served.
   const stale = { id: "dk_old", version: 1, profile: { name: "Discount Tire", services: [], hours: [], location: { city: null, region: null }, contact: {} }, faqs: [] };
   assert.equal(cachedKitUsable(stale), false);
   // Current version but unreadable profile also falls through to fresh crawl (422 path).
-  assert.equal(cachedKitUsable({ ...stale, version: 5 }), false);
+  assert.equal(cachedKitUsable({ ...stale, version: 6 }), false);
   assert.equal(cachedKitUsable(null), false);
 });
 
@@ -933,4 +933,61 @@ test("round-6 STR dedupe: gendered specifics kept, generic umbrella dropped cons
   // Without specifics, the generic umbrella survives.
   const out2 = dedupeOverlappingServices(["Hair cuts and styles", "Smoothing treatments"]);
   assert.deepEqual(out2, ["Hair cuts and styles", "Smoothing treatments"]);
+});
+
+// ---------- round-7 polish ----------
+
+import { formatHours, titleCaseServiceName } from "../functions-src/deploy/shared.mjs";
+
+test("round-7 service title-casing: ALL-CAPS service tokens title-cased; brand tokens protected", () => {
+  assert.equal(titleCaseServiceName("Men's haircut & STYLE $30+"), "Men's haircut & Style $30+");
+  assert.equal(titleCaseServiceName("PARTIAL Highlights $150+"), "Partial Highlights $150+");
+  assert.equal(titleCaseServiceName("FULL HIGHLIGHTS $190+"), "Full Highlights $190+");
+  assert.equal(titleCaseServiceName("BALAYAGE/FOILYAGE $220+"), "Balayage/Foilyage $220+");
+  assert.ok(!titleCaseServiceName("BALAYAGE/FOILYAGE $220+").includes("Foliage"));
+  const prot = new Set(["REN"]);
+  assert.equal(titleCaseServiceName("REN Water Treatment", prot), "REN Water Treatment");
+  assert.equal(titleCaseServiceName("UV Purification"), "UV Purification");
+});
+
+test("round-7 priced specifics survive cap: Lasio/Balayage kept, priced first", () => {
+  const home = extractPage(`<html><head><title>Home</title></head><body>
+<p>Services:<br>- Hair cuts and styles<br>-Full Natural Hair color<br>-Smoothing treatments<br>-Hair extensions</p>
+</body></html>`, "https://www.smalltownrootsorganicsalon.com/");
+  const offering = extractPage(`<html><head><title>Our Offering</title></head><body>
+<p>Services:<br>- Women's haircut &amp; style $65+<br>-meN's haircut &amp; STYLE $30+<br>-Color Touch up &amp; blow dry $105+<br>-PARTIAL Highlights $150+<br>-FULL HIGHLIGHTS $190+<br>-Lasio keratin treatment $240+<br>-BALAYAGE/FOILYAGE $220+<br>-SHAMPOO AND BLOWOUT $40+</p>
+</body></html>`, "https://www.smalltownrootsorganicsalon.com/specialities");
+  const services = extractServices([home, offering]);
+  assert.ok(services.length <= 8, services.join("; "));
+  assert.ok(services.some((s) => /Lasio keratin treatment/.test(s)), services.join("; "));
+  assert.ok(services.some((s) => /Balayage\/Foilyage/.test(s)), services.join("; "));
+  assert.ok(services.some((s) => /Partial Highlights/.test(s)), services.join("; "));
+  assert.ok(services.some((s) => /Full Highlights/.test(s)), services.join("; "));
+  assert.ok(services.some((s) => /Men's haircut & Style/.test(s)), services.join("; "));
+  assert.ok(!services.some((s) => /STYLE|PARTIAL|HIGHLIGHTS \$|BALAYAGE/.test(s) && !/Highlights/.test(s)), services.join("; "));
+  // Priced specifics are preferred: all 8 slots are priced items here.
+  assert.ok(services.filter((s) => /\$\d/.test(s)).length >= 7, services.join("; "));
+});
+
+test("round-7 hours formatting: grouped compact ranges with closed days", () => {
+  assert.equal(
+    formatHours(["Tuesday 4pm-9pm", "Wednesday 4pm-9pm", "Thursday 4pm-9pm", "Friday 4pm-9pm", "Saturday 4pm-9pm", "Sunday Closed", "Monday Closed"]),
+    "Tue–Sat 4–9pm; closed Sun–Mon"
+  );
+  assert.equal(formatHours(["Monday - Friday 8am - 5pm"]), "Mon–Fri 8am–5pm");
+  assert.equal(formatHours(["Mo-Fr 08:00-17:00"]), "Mon–Fri 8am–5pm");
+  assert.equal(formatHours(["Tuesday 4pm-9pm Wednesday 4pm-9pm Thursday 4pm-9pm"]), "Tue–Thu 4–9pm");
+  assert.equal(formatHours(["Saturday 10am-2pm"]), "Sat 10am–2pm");
+});
+
+test("round-7 hours FAQ integration: days separated and grouped, not run together", async () => {
+  const { fallbackFaqs } = await import("../functions-src/deploy/shared.mjs");
+  const facts = {
+    extractedFaqs: [], hours: ["Tuesday 4pm-9pm", "Wednesday 4pm-9pm", "Thursday 4pm-9pm", "Friday 4pm-9pm", "Saturday 4pm-9pm", "Sunday Closed", "Monday Closed"],
+    location: { city: "Palm Coast", region: "FL" }, phones: [], emails: [], services: [], whatTheySell: null, tagline: null,
+  };
+  const faqs = fallbackFaqs(facts, [{ url: "https://x.example/", text: "hours Tuesday" }]);
+  const h = faqs.find((f) => f.q === "What are your hours?");
+  assert.ok(h, JSON.stringify(faqs.map((f) => f.q)));
+  assert.equal(h.a, "Our hours are: Tue–Sat 4–9pm; closed Sun–Mon.");
 });
