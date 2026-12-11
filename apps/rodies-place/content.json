@@ -1,0 +1,430 @@
+{
+  "name": "Rodie's Place",
+  "tagline": "Breakfast and lunch on A1A in Palm Coast",
+  "url": "https://rodiesplace.com/",
+  "phoneDisplay": "(386) 283-4647",
+  "phoneHref": "tel:+13862834647",
+  "email": "rodie4@gmail.com",
+  "address": {
+    "streetAddress": "5115 N Oceanshore Blvd",
+    "addressLocality": "Palm Coast",
+    "addressRegion": "FL",
+    "postalCode": "32137",
+    "addressCountry": "US"
+  },
+  "addressDisplayLines": [
+    "5115 N Oceanshore Blvd",
+    "Palm Coast, FL 32137"
+  ],
+  "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=Rodie's+Place+5115+N+Oceanshore+Blvd+Palm+Coast+FL+32137&destination_place_id=ChIJZTArIRSX5ogRkMR4FY5t1GM",
+  "mapEmbedUrl": "https://www.google.com/maps?q=Rodie's+Place+5115+N+Oceanshore+Blvd+Palm+Coast+FL+32137&output=embed",
+  "social": {
+    "facebook": "https://www.facebook.com/1052192574969237",
+    "instagram": "https://www.instagram.com/rodiesplace"
+  },
+  "hoursSummary": "Thursday - Monday 7:30am - 2:00pm. Closed Tuesday & Wednesday.",
+  "hours": [
+    {
+      "day": "Monday",
+      "opens": "07:30",
+      "closes": "14:00",
+      "label": "7:30 AM - 2:00 PM"
+    },
+    {
+      "day": "Tuesday",
+      "opens": null,
+      "closes": null,
+      "label": "Closed"
+    },
+    {
+      "day": "Wednesday",
+      "opens": null,
+      "closes": null,
+      "label": "Closed"
+    },
+    {
+      "day": "Thursday",
+      "opens": "07:30",
+      "closes": "14:00",
+      "label": "7:30 AM - 2:00 PM"
+    },
+    {
+      "day": "Friday",
+      "opens": "07:30",
+      "closes": "14:00",
+      "label": "7:30 AM - 2:00 PM"
+    },
+    {
+      "day": "Saturday",
+      "opens": "07:30",
+      "closes": "14:00",
+      "label": "7:30 AM - 2:00 PM"
+    },
+    {
+      "day": "Sunday",
+      "opens": "07:30",
+      "closes": "14:00",
+      "label": "7:30 AM - 2:00 PM"
+    }
+  ],
+  "specialsNote": "Ask about the Soup du Jour and Quiche Du Jour when you call. Edit this list in content.json as specials change.",
+  "specials": [
+    {
+      "name": "Soup du Jour",
+      "price": "$7.00/Cup $10.00/Bowl",
+      "description": "Cup $7 | Bowl $10"
+    },
+    {
+      "name": "Quiche Du Jour",
+      "price": "$11.50",
+      "description": "Ask for our daily selection"
+    }
+  ],
+  "menuSource": "https://rodiesplace.com/palm-coast-rodie-s-place-food-menu (accessed Dec 11, 2026 snapshot in README)",
+  "menuGroups": [
+    {
+      "title": "Breakfast",
+      "sections": [
+        {
+          "title": "Specialty Items",
+          "items": [
+            {
+              "name": "Rodies Egg Benedict",
+              "price": "$21.00",
+              "description": "Lump crab (no fillers) layered on smashed cauliflower \"bread\" with poached eggs and topped with hollandaise sauce | Served with breakfast potatoes"
+            },
+            {
+              "name": "*Eggs Benedict",
+              "price": "$14.00",
+              "description": "Poached eggs and Canadian bacon served on a toasted English muffin topped with hollandaise sauce. Add veggies: .75 each tomato, spinach, mushrooms, sweet peppers, onion | Substitute Smashed Cauliflower bread 2.5 | Served with breakfast potatoes"
+            },
+            {
+              "name": "Sweet & Crunchy French Toast",
+              "price": "$13.50",
+              "description": "Thick sliced Brioche bread rolled in a sweet & crunchy coating and topped with sliced bananas"
+            },
+            {
+              "name": "Corned Beef Hash & Eggs",
+              "price": "$17.00",
+              "description": "Eggs any style with house-made corned beef hash | Served with breakfast potatoes and toast"
+            },
+            {
+              "name": "Avocado Toast",
+              "price": "$9.00",
+              "description": "Freshly toasted grain bread topped with an avocado spread, goat cheese and fresh chopped tomatoes | Add 1 egg 2.5 | Add 2 eggs 5. Add bacon, sausage or Canadian Bacon $5"
+            }
+          ]
+        },
+        {
+          "title": "A La Carte",
+          "items": [
+            {
+              "name": "Bagel With Cream Cheese",
+              "price": "$4.50",
+              "description": "Everything or plain"
+            },
+            {
+              "name": "Bakery-Style Assorted Muffins",
+              "price": "$6.00",
+              "description": ""
+            },
+            {
+              "name": "One Egg",
+              "price": "$2.50",
+              "description": ""
+            },
+            {
+              "name": "Bacon, Sausage or Canadian Bacon",
+              "price": "$5.00",
+              "description": ""
+            },
+            {
+              "name": "Georgia Smoked Sausage",
+              "price": "$6.00",
+              "description": "Mild or Spicy"
+            },
+            {
+              "name": "House-Made Corned Beef Hash",
+              "price": "$8.00",
+              "description": ""
+            },
+            {
+              "name": "Single Pancake",
+              "price": "$4.00",
+              "description": ""
+            },
+            {
+              "name": "Butter Grits",
+              "price": "$3.50",
+              "description": ""
+            },
+            {
+              "name": "Spicy Grits",
+              "price": "$5.00",
+              "description": "Jalapeno, cheese and bacon"
+            },
+            {
+              "name": "Breakfast Potatoes",
+              "price": "$3.50",
+              "description": ""
+            },
+            {
+              "name": "Sausage Gravy & Single Biscuit",
+              "price": "$5.00",
+              "description": ""
+            },
+            {
+              "name": "Sausage Gravy (No Biscuit)",
+              "price": "$3.00",
+              "description": ""
+            },
+            {
+              "name": "Toast",
+              "price": "$1.00",
+              "description": "White, Wheat, Rye | English Muffin Biscuit 1.5 | Croissant 2"
+            },
+            {
+              "name": "Banana",
+              "price": "$1.50",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "title": "Breakfast",
+          "items": [
+            {
+              "name": "Omelette Built Your Way",
+              "price": "$15.50",
+              "description": "Three eggs | Choose 1 Cheese: American, Swiss, cheddar, provolone, pepper jack | Choose 1 Protein: bacon, sausage, Canadian bacon | Choose 3 Veggies: tomato, spinach, mushroom, onion sweet roasted peppers, jalapeno | Served with breakfast potatoes and toast | Substitute Egg Whites 3"
+            },
+            {
+              "name": "2 Eggs - Any Style",
+              "price": "$13.00",
+              "description": "Choice of bacon, sausage patty, or Canadian bacon | Sub Egg Whites 3 | Additional egg 2 | Served with breakfast potatoes and toast"
+            },
+            {
+              "name": "Breakfast Bowl",
+              "price": "$12.00",
+              "description": "Breakfast potatoes loaded with scrambled eggs, choice of bacon or sausage, and covered with sausage gravy"
+            },
+            {
+              "name": "Sausage Gravy & Biscuits",
+              "price": "$11.00",
+              "description": "Fluffy biscuits topped with house-made sausage gravy | Served with breakfast potatoes"
+            },
+            {
+              "name": "Shrimp & Grits",
+              "price": "$14.00",
+              "description": "House-made butter grits topped with seasoned shrimp. Upgrade to \"Spicy Grits\" (jalapeno, cheese & bacon)1.5"
+            },
+            {
+              "name": "Breakfast Sandwich or Wrap",
+              "price": "$11.00",
+              "description": "2 scrambled eggs: Choose bacon, sausage, or Canadian bacon | Choose American, Swiss, cheddar, provolone, or pepper jack | Served on your choice of bread | Upgrades: Bagel 2 | Croissant 1 | GF bread 2"
+            },
+            {
+              "name": "Quiche Du Jour",
+              "price": "$11.50",
+              "description": "Ask for our daily selection"
+            },
+            {
+              "name": "Buttermilk Pancakes (3)",
+              "price": "$12.00",
+              "description": "Served with bacon, sausage or Canadian bacon"
+            },
+            {
+              "name": "French Toast",
+              "price": "$12.00",
+              "description": "Served with bacon, sausage patty, or Canadian bacon"
+            }
+          ]
+        },
+        {
+          "title": "Kid's Breakfast",
+          "items": [
+            {
+              "name": "Kid's Breakfast",
+              "price": "$8.00",
+              "description": "Choice of 1: *egg, pancake, or French toast | Choice of 1: bacon, sausage patty, or Canadian bacon | *Served with breakfast potatoes"
+            }
+          ],
+          "note": "(12 and under)"
+        }
+      ]
+    },
+    {
+      "title": "Lunch",
+      "note": "All sandwiches are served with housemade potato chips. Upgrade to French fries, potato salad, or onion straws +$2.",
+      "sections": [
+        {
+          "title": "Rodie's Originals",
+          "items": [
+            {
+              "name": "Signature Foil Dog",
+              "price": "$11.00",
+              "description": "Sabrett, 100% beef hotdog with spicy Key Lime BBQ sauce, jalapeno havarti, chopped onion & bacon wrapped in foil and heated. Served with coleslaw & dill pickle"
+            },
+            {
+              "name": "Randy's Dagwood",
+              "price": "$19.50",
+              "description": "Boar's Head capicola, hard salami, pastrami & provolone with Boars Head sub sauce, light mayo, lettuce, tomato and onion. Served on a grilled sub roll"
+            },
+            {
+              "name": "Hammock Rueben",
+              "price": "$19.50",
+              "description": "Slow-cooked corned beef sauerkraut, slaw, and house-made dressing. Grilled on marble rye bread"
+            },
+            {
+              "name": "Smoked Chicken Salad Sandwich",
+              "price": "$14.00",
+              "description": "House-smoked chicken breast mixed with dried cranberries and celery. Served with potato salad. Served on a toasted croissant"
+            },
+            {
+              "name": "Grilled Bologna Sandwich",
+              "price": "$13.00",
+              "description": "Thin sliced Boar's Head, all-beef bologna with American cheese & grilled onions. Served on a grilled onion roll"
+            },
+            {
+              "name": "House-Made Sloppy Joe",
+              "price": "$15.00",
+              "description": "Ground beef with sweet & spicy peppers sauteed in our house-made sloppy sauce. Served on a grilled brioche bun"
+            },
+            {
+              "name": "Grouper Sandwich",
+              "price": "$20.50",
+              "description": "Grouper (grilled, blackened or fried) served with slaw, Sriracha-Keylime aioli & house-made tartar sauce. Served on a grilled Brioche bun"
+            }
+          ]
+        },
+        {
+          "title": "Soups & Salads",
+          "items": [
+            {
+              "name": "Soup du Jour",
+              "price": "$7.00/Cup $10.00/Bowl",
+              "description": "Cup $7 | Bowl $10"
+            },
+            {
+              "name": "House or Caesar Salad",
+              "price": "$6.00/Small $9.00/Large",
+              "description": ""
+            }
+          ],
+          "note": "Add: Chicken 6 | Shrimp 10 | Grouper 10 | Smoked Chicken Salad 8"
+        },
+        {
+          "title": "Burgers | Chicken",
+          "items": [
+            {
+              "name": "Certified Black Angus Burger",
+              "price": "$15.00",
+              "description": "8oz burger topped with lettuce, tomato, pickle & onion. Choice of Cheese 1.25, Bacon 2 | Saut\u00e9ed Onions 1 | Saut\u00e9ed Mushrooms 1 | Served on grilled Brioche"
+            },
+            {
+              "name": "Classic Chicken Sandwich",
+              "price": "$14.00",
+              "description": "Grilled or Fried - topped with lettuce, tomato, pickle & onion. Choice of Cheese 1.25, Bacon 2 | Saut\u00e9ed Onions 1| Saut\u00e9ed Mushrooms 1"
+            }
+          ]
+        },
+        {
+          "title": "Traditional Favorites",
+          "items": [
+            {
+              "name": "Crabcake Sandwich",
+              "price": "$25.00",
+              "description": "6oz Maryland lump crab cake (no fillers) | Blackened 1.5 | Served on a grilled Brioche bun"
+            },
+            {
+              "name": "Authentic Cuban",
+              "price": "$20.00",
+              "description": "Boars Head Tavern Ham, slow-cooked pork shoulder, pickles, Swiss cheese & house-made mustard sauce. Grilled & pressed on Cuban bread"
+            },
+            {
+              "name": "Pastrami & Jalapeno Havarti",
+              "price": "$16.50",
+              "description": "Boar's Head pastrami & jalapeno Havarti cheese. Served hot on a grilled onion roll"
+            },
+            {
+              "name": "Gyro",
+              "price": "$18.00",
+              "description": "Beef & Lamb blend sliced thin and served in a warm pita. Garnished with house-made tzatziki. Served with Mediterranean Salad. *Does not come with chips*"
+            },
+            {
+              "name": "Steak & Cheese",
+              "price": "$18.00",
+              "description": "6oz freshly shaved Tri-tip & provolone with grilled onions & mushrooms. Served on a toasted sub roll"
+            },
+            {
+              "name": "Chicken Caesar Wrap",
+              "price": "$13.00",
+              "description": "Grilled chicken, Romaine lettuce, parmesan cheese & Caesar dressing"
+            },
+            {
+              "name": "Cheese Quesadilla",
+              "price": "$8.00",
+              "description": "Add: Chicken 8 | Shrimp 11 | Steak 10 | Served with pico de gallo & sour cream"
+            }
+          ]
+        },
+        {
+          "title": "Sides & Extras",
+          "items": [
+            {
+              "name": "Sides",
+              "price": "$5.00",
+              "description": "House-made Potato Salad | Hand-cut french fries | House-made potato chips | Onion Straws"
+            }
+          ],
+          "note": "Proteins: Bacon, Sausage Patty, or Canadian Bacon 5 | Georgia Smoked Sausage (mild or spicy) 6 | Grilled Chicken 8 | Smoked Chicken Salad 10 | Shrimp (grilled or fried) 11| Fish (grilled or fried) 11"
+        },
+        {
+          "title": "Kid's Lunch",
+          "items": [
+            {
+              "name": "Kid's Lunch",
+              "price": "$10.00",
+              "description": "Choice of: PB&J, Grilled Cheese, Chicken Tenders, Hamburger, Hot Dog, Grilled Chicken Sandwich | Served with house-made chips"
+            }
+          ],
+          "note": "(12 and under)"
+        }
+      ]
+    }
+  ],
+  "drinks": {
+    "source": "https://rodiesplace.com/palm-coast-rodie-s-place-drink-menu",
+    "note": "We offer fresh-brewed coffee and tea, Pepsi products, wine and beer, Bloody Mary's, and Mimosas.",
+    "priceNote": "TODO (owner to confirm): drink prices were not published on the current drinks page, so no prices are shown here."
+  },
+  "reviews": [
+    {
+      "author": "Luisa D",
+      "source": "Google review, via rodiesplace.com",
+      "text": "We spent the weekend with my family in Palm Coast and we visited this small restaurant with a very family atmosphere but the breakfast was incredible we all thought it was the best French Toast we had ever eaten in our lives highly recommended."
+    },
+    {
+      "author": "Michael P",
+      "source": "Google review, via rodiesplace.com",
+      "text": "A party of 11, we were not a small challenge for the staff of Rodie's. However, they more than rose to the occasion. They provided excellent service with fantastic food. We all had breakfast and it was fantastic. The owner stands out front to greet his guests and as a non-local vacationer, he makes you feel like you're part of the family. It was a great experience and we will return any time we are in the area."
+    },
+    {
+      "author": "John K",
+      "source": "Google review, via rodiesplace.com",
+      "text": "Great little place with lots of atmosphere on the side of the road on A1A. Went for a late lunch and had the sloppy joe with onions straws. That was a great combination. Excellent! I will have that again but they have a lot of good selections. Really enjoyed hanging out there today."
+    }
+  ],
+  "stripeDepositUrl": "",
+  "parkingNote": "TODO (owner to confirm): Add the parking note here before launch, including where guests should and should not park around the A1A easement.",
+  "knownConflicts": [
+    "Current food-menu page says lunch is served '7:30 - 4 pm weekends', while the homepage and most listings say Thursday-Monday 7:30am-2:00pm, closed Tuesday & Wednesday. This site uses 7:30 AM - 2:00 PM everywhere. Owner to confirm weekend hours."
+  ],
+  "todos": [
+    "Confirm weekend closing time (see knownConflicts).",
+    "Confirm drink prices (none published on the current drinks page).",
+    "Confirm parking wording for the A1A easement.",
+    "Add Stripe deposit/payment link when ready (stripeDepositUrl).",
+    "Confirm canonical/final domain URLs when DNS switches to this site."
+  ]
+}

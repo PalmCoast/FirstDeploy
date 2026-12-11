@@ -1,0 +1,9 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Rodie's Place demo site. In Netlify, set the project's base directory to
+# apps/rodies-place (Project configuration > Build settings), or deploy this
+# folder as its own site root. Publish dir and build command are relative to
+# that base. The repo-root netlify.toml for firstdeploy.ai is unchanged.
+[build]
+  publish = "dist"
+  command = "node build.mjs"
