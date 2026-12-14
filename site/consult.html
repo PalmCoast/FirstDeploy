@@ -329,6 +329,8 @@
 <link rel="stylesheet" href="/assets/brand/fd-pages-20261106.css">
 <link rel="stylesheet" href="/assets/brand/fd-chrome-20261110.css">
 <style>
+.fd-page #book .btn-primary{background:var(--glass);color:var(--abyss);border-color:var(--glass)}
+.fd-page #book .btn-primary:hover{background:var(--foam);border-color:var(--foam)}
 .billform{display:grid;gap:.6rem;max-width:30rem;margin-top:1.4rem;padding:1rem 1.1rem;border:1px solid rgba(127,127,127,.35);border-radius:12px;font-size:.95rem}
 .billform label{display:grid;gap:.3rem;font-weight:600}
 .billform input[type=email],.billform input[type=file]{font:inherit;font-weight:400;padding:.55rem .65rem;border:1px solid rgba(127,127,127,.5);border-radius:8px;background:#fff;color:#0b1b2b;width:100%;box-sizing:border-box}
@@ -353,7 +355,7 @@
     </nav>
     <div class="fdx-actions">
       <a class="fdx-call" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="consult-html-nav"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
-      <a class="fdx-cta" href="#book" data-ph-cta="enterprise" data-ph-from="consult-html-nav">Contact AgentHive</a>
+      <a class="fdx-cta" href="/go/triage?from=consult-html-nav" data-ph-cta="triage" data-ph-from="consult-html-nav">Book enterprise triage</a>
       <button class="fdx-burger" type="button" aria-expanded="false" aria-controls="fdx-menu"><span class="fdx-burger-l">Menu</span><span class="fdx-burger-i" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </div>
@@ -366,7 +368,7 @@
       <a class="fdx-m" href="/guides/">Guides</a>
       <a class="fdx-m" href="/questions/">Questions</a>
       <div class="fdx-menu-foot">
-        <a class="fdx-cta fdx-cta-lg" href="#book" data-ph-cta="enterprise" data-ph-from="consult-html-nav-menu">Contact AgentHive <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="fdx-cta fdx-cta-lg" href="/go/triage?from=consult-html-nav-menu" data-ph-cta="triage" data-ph-from="consult-html-nav-menu">Book enterprise triage <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="fdx-call fdx-call-lg" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="consult-html-nav-menu"><span class="fdx-dot" aria-hidden="true"></span><span class="fdx-call-k">Live AI demo</span><span class="fdx-call-n">(320) 335-6186</span></a>
       </div>
     </nav>
@@ -381,7 +383,7 @@
       <p class="sub">Already running AI agents, coding assistants, or scheduled workflows across your team? AgentHive Inc helps you see where the budget goes, fix unreliable agents, and put someone in charge of keeping them running.</p>
       <p>First Deploy is AgentHive Inc’s implementation service brand for small businesses. Enterprise engagements start with AgentHive Inc.</p>
       <div class="cta-block">
-        <a class="btn" href="/go/triage?from=consult-hero" data-ph-cta="triage" data-ph-from="consult-hero">Book an enterprise triage call</a>
+        <a class="btn btn-primary" href="/go/triage?from=consult-hero" data-ph-cta="triage" data-ph-from="consult-hero">Book an enterprise triage call</a>
         <a class="btn-ghost" href="https://agenthiveinc.com/">Visit AgentHive Inc</a>
       </div>
       <p class="consult-aside">Prefer email? Contact <a href="mailto:daniel@agenthiveinc.com">daniel@agenthiveinc.com</a> or call <a href="tel:+13203356186">(320) 335-6186</a>.</p>
