@@ -34,7 +34,9 @@ test("sitemap, llms, and IndexNow key file", () => {
   const sitemap = read("site/sitemap.xml");
   assert.match(sitemap, /<loc>https:\/\/firstdeploy\.ai\/deploy\/<\/loc><lastmod>2026-12-10<\/lastmod>/);
   assert.equal(sitemap.includes("/deploy/preview/"), false);
-  assert.match(read("site/sitemap-index.xml"), /<lastmod>2026-12-10<\/lastmod>/);
+  const newest = [...sitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map(([, date]) => date).sort().at(-1);
+  assert.ok(newest);
+  assert.ok(read("site/sitemap-index.xml").includes(`<lastmod>${newest}</lastmod>`));
   const llms = read("site/llms.txt");
   assert.match(llms, /## Deploy in 2 Minutes \(website chat assistant\)/);
   assert.match(llms, /https:\/\/firstdeploy\.ai\/deploy\//);
