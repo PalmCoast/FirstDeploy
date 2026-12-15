@@ -926,9 +926,12 @@ function clientIp(req, context) {
   const f = (req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   return (f || context?.ip || "").slice(0, 80) || null;
 }
-function isInternal(ip, ua) {
+function isInternalIp(ip) {
   const a = String(ip || "").toLowerCase();
-  return a.startsWith("104.28.") || a.startsWith("2a09:bac") || INTERNAL_UA_RE.test(ua || "");
+  return a.startsWith("104.28.") || a.startsWith("2a09:bac");
+}
+function isInternal(ip, ua) {
+  return isInternalIp(ip) || INTERNAL_UA_RE.test(ua || "");
 }
 function isDirectFromXOrEmail(url, referer) {
   const utm = (url.searchParams.get("utm_source") || "").trim().toLowerCase();
@@ -943,6 +946,9 @@ function isDirectFromXOrEmail(url, referer) {
 // 2026-12-01 identity stitch: at click time ph.js sets a 2-minute first-party cookie ph_stitch=<distinct_id>|<session_id>[|<click_id>]
 // (Path=/go), so server-side clicks join the page's $pageview session. Ids are never put in the redirect URL.
 // 2026-12-02: the optional third part is the click id the browser also put on its client-side go_click / triage_click.
+// 2026-12-15: ph.js also appends ph_did/ph_sid to the /go URL at click time. When ph_did is present the server
+// capture is tagged via=client_stitched with that distinct_id/$session_id; the ids are still never forwarded
+// into the redirect destination (dest is built only from LINKS + client_reference_id/UTMs below).
 var ID_RE = /^[A-Za-z0-9_$.:@+-]{6,200}$/;
 var CLICK_ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
 function clientIds(req) {
@@ -961,9 +967,7 @@ function clientIds(req) {
     return { did: null, sid: null, cid: null };
   }
 }
-function phDistinctId(req) {
-  const cid = clientIds(req).did;
-  if (cid) return cid;
+function phCookieDid(req) {
   const m = (req.headers.get("cookie") || "").match(new RegExp("(?:^|;\\s*)ph_" + PH_KEY + "_posthog=([^;]+)"));
   if (m) {
     try {
@@ -972,14 +976,97 @@ function phDistinctId(req) {
     } catch {
     }
   }
-  return "anon_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+  return null;
+}
+function phDistinctId(req) {
+  const cid = clientIds(req).did;
+  if (cid) return cid;
+  return phCookieDid(req) || "anon_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+}
+function clientParamIds(url) {
+  const did = url.searchParams.get("ph_did") || "";
+  const sid = url.searchParams.get("ph_sid") || "";
+  return { did: ID_RE.test(did) ? did : null, sid: ID_RE.test(sid) ? sid : null };
+}
+function hasAnyDistinctId(req, url) {
+  return !!(clientParamIds(url).did || clientIds(req).did || phCookieDid(req));
+}
+// 2026-12-15 scanner filter: no browser distinct_id behind the hit, and either a scanner user agent or
+// 3+ different /go slugs from one IP within 30s. Velocity state is a best-effort in-memory map with a
+// 30s TTL: it only covers warm isolates of this function, so a scanner spread across cold starts or
+// concurrent instances can slip under the slug-velocity rule (the UA rule still applies everywhere).
+var SCANNER_UA_RE = /Lightpanda|HeadlessChrome|python-requests|curl|Go-http|node-fetch/i;
+var VELOCITY_WINDOW_MS = 30 * 1000;
+var goVelocityByIp = new Map();
+function recordGoVelocity(ip, slug, nowMs) {
+  if (!ip) return 0;
+  const cutoff = nowMs - VELOCITY_WINDOW_MS;
+  const hits = (goVelocityByIp.get(ip) || []).filter((h) => h.ts >= cutoff);
+  hits.push({ slug, ts: nowMs });
+  goVelocityByIp.set(ip, hits);
+  if (goVelocityByIp.size > 10000) {
+    for (const [k, v] of goVelocityByIp) {
+      if (!v.some((h) => h.ts >= cutoff)) goVelocityByIp.delete(k);
+      if (goVelocityByIp.size <= 10000) break;
+    }
+  }
+  return new Set(hits.map((h) => h.slug)).size;
+}
+function goScannerReason(req, context, url, slug) {
+  const ua = req.headers.get("user-agent") || "";
+  if (req.method !== "GET" || TEST_RE.test(ua)) return null;
+  if (hasAnyDistinctId(req, url)) return null;
+  const distinctSlugs = recordGoVelocity(clientIp(req, context), slug, Date.now());
+  if (SCANNER_UA_RE.test(ua)) return "scanner_ua";
+  if (distinctSlugs >= 3) return "slug_velocity";
+  return null;
+}
+function phCaptureScanner(req, context, slug, reason) {
+  const ua = req.headers.get("user-agent") || "";
+  const ip = clientIp(req, context);
+  // Our own egress ranges are still never sent; the UA-based internal suppression is not reused here
+  // because a scanner UA (curl etc.) is exactly the signal this event exists to record.
+  if (isInternalIp(ip)) return;
+  const id = "anon_" + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+  const url = new URL(req.url);
+  const properties = {
+    slug,
+    ua: ua.slice(0, 400),
+    reason,
+    bot: true,
+    via: "server_go",
+    source: "server",
+    site: "firstdeploy.ai",
+    project: "598301",
+    country: context.geo?.country?.code || null,
+    $lib: "firstdeploy-go",
+    $lib_version: "2026-12-02",
+    $current_url: url.toString().slice(0, 1000),
+    $host: url.host,
+    $pathname: url.pathname,
+    $referrer: (req.headers.get("referer") || "").slice(0, 500),
+    $raw_user_agent: ua.slice(0, 400),
+    $ip: ip,
+    $process_person_profile: true
+  };
+  const ts = (/* @__PURE__ */ new Date()).toISOString();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 2500);
+  const send = fetch(PH_HOST + "/batch/", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ api_key: PH_KEY, batch: [{ event: "go_scanner_hit", distinct_id: id, properties, timestamp: ts }] }),
+    signal: ctrl.signal
+  }).catch((e) => console.error("go: posthog capture failed", String(e && e.message || e).slice(0, 200))).finally(() => clearTimeout(timer));
+  if (context.waitUntil) context.waitUntil(send);
 }
 function phCapture(req, context, events, props) {
   const ua = req.headers.get("user-agent") || "";
   const ip = clientIp(req, context);
   if (isInternal(ip, ua)) return;
-  const id = phDistinctId(req);
   const url = new URL(req.url);
+  const pids = clientParamIds(url);
+  const id = pids.did || phDistinctId(req);
   const referer = req.headers.get("referer") || "";
   const properties = {
     ...props,
@@ -1002,11 +1089,16 @@ function phCapture(req, context, events, props) {
   };
   const cids = clientIds(req);
   if (cids.sid) properties.$session_id = cids.sid;
-  properties.id_stitched = !!cids.did;
+  // 2026-12-15: ph_did/ph_sid appended by ph.js at click time win over the cookie ids and tag the capture client_stitched.
+  if (pids.did) {
+    properties.via = "client_stitched";
+    if (pids.sid) properties.$session_id = pids.sid;
+  }
+  properties.id_stitched = !!(cids.did || pids.did);
   // 2026-12-07: go_click / triage_click with no ph_stitch cookie (no browser session behind it) are tagged bot=true. Redirects unchanged; buy_click is not tagged.
-  if (!events.includes("buy_click")) properties.bot = !cids.did;
+  if (!events.includes("buy_click")) properties.bot = !(cids.did || pids.did);
   properties.client_click_id = cids.cid || null;
-  properties.id_source = cids.did ? "stitch" : new RegExp("(?:^|;\\s*)ph_" + PH_KEY + "_posthog=").test(req.headers.get("cookie") || "") ? "ph_cookie" : "anon";
+  properties.id_source = pids.did ? "ph_did_param" : cids.did ? "stitch" : new RegExp("(?:^|;\\s*)ph_" + PH_KEY + "_posthog=").test(req.headers.get("cookie") || "") ? "ph_cookie" : "anon";
   for (const [k, v] of url.searchParams.entries()) if (/^utm_[a-z0-9_]+$/i.test(k) && v && properties[k.toLowerCase()] === void 0) properties[k.toLowerCase()] = v.slice(0, 200);
   const ts = (/* @__PURE__ */ new Date()).toISOString();
   const ctrl = new AbortController();
@@ -1028,8 +1120,13 @@ var go_default = async (req, context) => {
     const tUa = req.headers.get("user-agent") || "";
     const tBot = !TEST_RE.test(tUa) && (!tUa || BOT_RE.test(tUa));
     const tPrefetch = /prefetch|prerender/i.test((req.headers.get("sec-purpose") || "") + (req.headers.get("purpose") || "") + (req.headers.get("x-moz") || ""));
-    if (req.method === "GET" && !tBot && !tPrefetch && !TEST_RE.test(tUa)) {
-      phCapture(req, context, ["go_click", "triage_click"], { slug: "triage", product: "triage", cta: "triage", from: fromPage(url, tRef), gate: "triage", destination: TRIAGE_URL, destination_host: "calendar.google.com" });
+    if (req.method === "GET" && !tPrefetch && !TEST_RE.test(tUa)) {
+      const tScanner = goScannerReason(req, context, url, "triage");
+      if (tScanner) {
+        phCaptureScanner(req, context, "triage", tScanner);
+      } else if (!tBot) {
+        phCapture(req, context, ["go_click", "triage_click"], { slug: "triage", product: "triage", cta: "triage", from: fromPage(url, tRef), gate: "triage", destination: TRIAGE_URL, destination_host: "calendar.google.com" });
+      }
     }
     return new Response(null, { status: 302, headers: { "cache-control": "no-store, max-age=0", "x-robots-tag": "noindex, nofollow", location: TRIAGE_URL } });
   }
@@ -1154,20 +1251,26 @@ var go_default = async (req, context) => {
   // 2026-11-02: every Payment Link is POST-only. Crawlers, link previews, prefetchers and HEAD
   // requests never get a Stripe URL, so they cannot open Checkout sessions.
   const hdrs = { "cache-control": "no-store, max-age=0", "x-robots-tag": "noindex, nofollow" };
+  // 2026-12-15: scanner classification only swaps which event is captured below; every response
+  // (204 prefetch, 403 bot, interstitial 200, direct 302, POST 303) stays exactly as before.
+  const scannerReason = prefetch ? null : goScannerReason(req, context, url, name);
   if (req.method === "HEAD" || prefetch) {
     return new Response(null, { status: 204, headers: hdrs });
   }
   if (bot) {
+    if (scannerReason) phCaptureScanner(req, context, name, scannerReason);
     return new Response("Checkout links open for people, not bots.", { status: 403, headers: { ...hdrs, "content-type": "text/plain; charset=utf-8" } });
   }
   if (req.method === "GET") {
     const cref = dest.searchParams.get("client_reference_id");
     const evProps = { slug: name, product: name, from, src: src || null, kind, client_reference_id: cref, destination_host: dest.host, href: dest.origin + dest.pathname };
     if (DIRECT_SKIP.has(name) && isDirectFromXOrEmail(url, referer)) {
-      if (!test) phCapture(req, context, ["go_click"], { ...evProps, gate: "direct" });
+      if (scannerReason) phCaptureScanner(req, context, name, scannerReason);
+      else if (!test) phCapture(req, context, ["go_click"], { ...evProps, gate: "direct" });
       return new Response(null, { status: 302, headers: { ...hdrs, "referrer-policy": "no-referrer-when-downgrade", location: dest.toString() } });
     }
-    if (!test) phCapture(req, context, ["go_click"], { ...evProps, gate: "interstitial" });
+    if (scannerReason) phCaptureScanner(req, context, name, scannerReason);
+    else if (!test) phCapture(req, context, ["go_click"], { ...evProps, gate: "interstitial" });
     return new Response(linkConfirmPage(url, name), { status: 200, headers: { ...hdrs, "content-type": "text/html; charset=utf-8" } });
   }
   const lOrigin = req.headers.get("origin") || "";
@@ -1196,9 +1299,17 @@ var LINK_LABELS = {
   "sprint": ["Agent Audit & Stabilization Sprint", "$2,500 fixed price, 5 business days"],
   "retainer": ["Fractional AI Ops Retainer", "$3,500/mo"]
 };
+// Keep ph_did/ph_sid out of the confirm form's POST URL; the server already received them on the GET
+// that rendered this page, and the POST handler captures nothing. Same-site fallback redirects keep them.
+function goActionUrl(url) {
+  const u = new URL(url.toString());
+  u.searchParams.delete("ph_did");
+  u.searchParams.delete("ph_sid");
+  return u.pathname + u.search;
+}
 function linkConfirmPage(url, name) {
   const [label, price] = LINK_LABELS[name] || ["First Deploy checkout", ""];
-  const action = esc(url.pathname + url.search);
+  const action = esc(goActionUrl(url));
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${esc(label)} | First Deploy</title>
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#020617;color:#f8fafc;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
@@ -1224,7 +1335,7 @@ var esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt
 function confirmPage(url, { error = "", email = "" } = {}) {
   const cents = depositCents(process.env.DEPOSIT_CENTS);
   const amount = `$${(cents / 100).toFixed(0)}`;
-  const action = esc(url.pathname + url.search);
+  const action = esc(goActionUrl(url));
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Pay your ${amount} booking deposit | First Deploy</title>
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f7f5;color:#111;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}

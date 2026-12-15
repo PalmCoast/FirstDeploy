@@ -102,6 +102,9 @@
     //  1) same-site /go/* and /triage links: set a 2-minute /go cookie ph_stitch=<distinct_id>|<session_id>|<click_id>, so the
     //     server go_click / triage_click joins this page's $pageview session (ids never ride in the redirect URL);
     //     every /go link gets ?from=. Plain /triage links are NOT rewritten (2026-12-08): they open the on-site /triage page.
+    //     2026-12-15: /go links also get ph_did/ph_sid query params at click time (same ids as the cookie), so the
+    //     server capture stitches via=client_stitched even if the cookie is blocked; skipped when PostHog is not
+    //     loaded (handler returns above) or the visitor has opted out. The server never forwards them off-site.
     //  2) client-side go_click (triage_click for triage) for those links and for same-site /send-your-bill links, sent over
     //     sendBeacon BEFORE navigation with { cta, from, source: "client", click_id }. The server /go capture stays and is
     //     tagged source: "server" with the same click_id (client_click_id), so the pair of one click is easy to dedupe.
@@ -128,6 +131,10 @@
           if (go) {
             // short-lived first-party cookie scoped to /go, so the ids never ride along to the off-site redirect target.
             if (did) document.cookie = "ph_stitch=" + encodeURIComponent(did + "|" + (ssid || "") + "|" + cid) + "; Path=/go; Max-Age=120; SameSite=Lax; Secure";
+            if (did && !(posthog.has_opted_out_capturing && posthog.has_opted_out_capturing())) {
+              u.searchParams.set("ph_did", did);
+              if (ssid) u.searchParams.set("ph_sid", ssid);
+            }
             if (!u.searchParams.get("from")) u.searchParams.set("from", from);
             a.href = u.toString();
           }
