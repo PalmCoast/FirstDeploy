@@ -34,9 +34,26 @@
     setTimeout(function () { if (document.visibilityState === "visible") posthog.capture("page_engaged_15s", { page: location.pathname }); }, 15000);
 
     var kindOf = function (href) {
-      if (/\/go\//.test(href) || /buy\.stripe\.com/.test(href) || /#TODO-STRIPE-FIRST-WORKFLOW/.test(href)) return "checkout";
+      if (/\/go\//.test(href) || /buy\.stripe\.com/.test(href) || /whop\.com/.test(href) || /#TODO-STRIPE-FIRST-WORKFLOW/.test(href)) return "checkout";
       if (/calendly\.com/.test(href) || /^mailto:/i.test(href)) return "booking";
       return "";
+    };
+    // Buy-event pricing (USD). Keyed by helper product names, /go slugs and Whop slugs;
+    // mirrors buy-link-helper.js and the Product JSON-LD on /offers/. Unknown products
+    // simply omit price rather than guessing.
+    var BUY_PRICES = {
+      audit150: 150, pack1250: 1250, deploy1250: 1250, concierge2000: 2000, freight2500: 2500,
+      sprint2500: 2500, sprint: 2500, retainer3500: 3500, retainer: 3500,
+      "consult-60": 150, "consult-pack": 1250,
+      "ai-agent-security-audit-written-report-fix-list": 199,
+      "ai-spend-cut-audit-find-where-your-tokens-burn": 149,
+      "done-for-you-ai-agent-setup-one-workflow": 499,
+      "local-business-ai-video-ad-pack-3-vertical-ads": 299,
+      "ai-agent-security-skill-pack": 29
+    };
+    var STRIPE_PRODUCTS = {
+      eVq9ATbaY6CT6iF7ea2ZO1g: "audit150", "7sY9ATenabXd7mJ7ea2ZO1i": "pack1250",
+      "6oUeVd7YM3qH0Ylbuq2ZO1u": "concierge2000", "5kQaEX1Ao4uL22p9mi2ZO1U": "freight2500"
     };
     document.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
@@ -48,9 +65,10 @@
       var u;
       try { u = new URL(href, location.href); } catch (e) { return; }
       var m = u.pathname.match(/\/go\/([a-z0-9-]+)/i);
+      var whopSlug = /whop\.com$/i.test(u.hostname) ? (u.pathname.split("/").filter(Boolean).pop() || "") : "";
       posthog.capture("cta_click", {
         kind: kind,
-        cta: ph || (m ? m[1] : kind === "booking" ? (/^mailto:/i.test(href) ? "email" : "calendly") : "stripe"),
+        cta: ph || (m ? m[1] : whopSlug || (kind === "booking" ? (/^mailto:/i.test(href) ? "email" : "calendly") : "stripe")),
         from: a.getAttribute("data-ph-from") || u.searchParams.get("from") || "",
         label: (a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80),
         href: u.protocol === "mailto:" ? "mailto:" + u.pathname : u.origin + u.pathname + u.hash,
@@ -60,6 +78,24 @@
         utm_campaign: u.searchParams.get("utm_campaign") || "",
         utm_content: u.searchParams.get("utm_content") || ""
       }, { send_instantly: true, transport: "sendBeacon" });
+      // buy_click fallback: pages that load buy-link-helper.js get buy_click from the
+      // helper (it owns URL decoration there); everywhere else this handler fires it,
+      // so every buy CTA carries product/price/page/utm. Whop links are never rewritten.
+      if (kind === "checkout" && !window.AtlasBuyLink) {
+        var stripeId = (u.pathname.split("/").filter(Boolean).pop() || "");
+        var product = whopSlug || (m ? m[1].toLowerCase() : STRIPE_PRODUCTS[stripeId] || "stripe");
+        var buyProps = {
+          product: product,
+          page: location.pathname,
+          utm_source: u.searchParams.get("utm_source") || "",
+          utm_medium: u.searchParams.get("utm_medium") || "",
+          utm_campaign: u.searchParams.get("utm_campaign") || "",
+          utm_content: u.searchParams.get("utm_content") || "",
+          href: u.origin + u.pathname
+        };
+        if (BUY_PRICES[product] != null) { buyProps.price = BUY_PRICES[product]; buyProps.price_currency = "USD"; }
+        posthog.capture("buy_click", buyProps, { send_instantly: true, transport: "sendBeacon" });
+      }
     }, true);
 
     // 2026-12-01 identity stitch + 2026-12-02 intent-click fix. ONE capture-phase click handler (bound once, so nothing double-fires):
@@ -117,12 +153,13 @@
     var thanks = /^\/thanks(\.html)?\/?$/.test(location.pathname);
     var workflowThanks = /^\/workflow\/thanks(\.html)?\/?$/.test(location.pathname);
     var consultThanks = /^\/consult\/thanks(\.html)?\/?$/.test(location.pathname);
-    if ((thanks || workflowThanks || consultThanks) && /^cs_(live|test)_[A-Za-z0-9]+$/.test(sid) && !localStorage.getItem("ph_purchase_" + sid)) {
+    var deploySuccess = /^\/deploy\/success\/?$/.test(location.pathname);
+    if ((thanks || workflowThanks || consultThanks || deploySuccess) && /^cs_(live|test)_[A-Za-z0-9]+$/.test(sid) && !localStorage.getItem("ph_purchase_" + sid)) {
       localStorage.setItem("ph_purchase_" + sid, "1");
       posthog.capture("purchase", {
         session_id: sid,
         livemode: sid.indexOf("cs_live_") === 0,
-        offer: consultThanks ? (q.get("offer") || "consult") : workflowThanks ? "first-workflow" : "first-deploy"
+        offer: consultThanks ? (q.get("offer") || "consult") : workflowThanks ? "first-workflow" : deploySuccess ? (q.get("plan") || "deploy") : "first-deploy"
       });
     }
   } catch (e) {}
