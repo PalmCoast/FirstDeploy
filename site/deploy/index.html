@@ -117,28 +117,30 @@
 <style>
 :root{--ink:#0b1f4d;--blue:#1f6bff;--lime:#8be11f;--line:#d9e2f0;--mute:#50617a;--panel:#f5f9ff;--err:#b42318}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#ffffff;color:var(--ink)}
-main{max-width:880px;margin:0 auto;padding:0 1rem 4rem}
-.site-head{max-width:880px;margin:0 auto;padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#ffffff;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:0 1.25rem 4rem}
+.site-head{position:sticky;top:0;z-index:30;max-width:1080px;margin:0 auto;padding:.8rem 1.25rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .logo{display:block;height:52px;width:auto}
-.site-head nav{display:flex;gap:1.2rem}
-.site-head nav a{color:var(--mute);text-decoration:none;font-size:.92rem}
+.site-head nav{display:flex;gap:1.4rem}
+.site-head nav a{color:var(--mute);text-decoration:none;font-size:.95rem;font-weight:600}
 .site-head nav a:hover{color:var(--blue)}
-.hero{padding:2.2rem 0 .5rem;text-align:left}
-h1{font-size:2.6rem;line-height:1.12;margin:.8rem 0 .6rem;overflow-wrap:anywhere}
-h2{font-size:1.45rem;margin:.2rem 0 .8rem}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.hero{display:grid;gap:2.2rem;padding:2.6rem 0 1rem;align-items:center}
+@media (min-width:920px){.hero{grid-template-columns:1.05fr .95fr;padding-top:3.4rem}}
+h1{font-size:clamp(2.15rem,4.6vw,3.35rem);line-height:1.08;letter-spacing:-.02em;margin:.8rem 0 .6rem;overflow-wrap:anywhere}
+h2{font-size:1.5rem;margin:.2rem 0 .8rem}
 h3{font-size:1rem;color:var(--blue);margin:1rem 0 .4rem}
 p{color:var(--mute);line-height:1.6}
-.lede{font-size:1.15rem;color:#33475f;max-width:640px}
+.lede{font-size:1.18rem;color:#33475f;max-width:640px;margin:.2rem 0 .8rem}
 .what{font-size:1.02rem;color:#243652;max-width:680px;margin:.2rem 0 1.1rem}
 .faq h3{font-size:1.05rem;color:var(--ink);margin:0;padding-top:.9rem;border-top:1px solid var(--line)}
 .faq p{margin:.35rem 0 .9rem}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.25rem;margin:1.25rem 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.4rem;margin:1.25rem 0}
 label{display:block;font-weight:600;margin-bottom:.4rem}
 .url-row{display:flex;gap:.7rem;flex-wrap:wrap}
-input[type=url]{flex:1;min-width:220px;font:inherit;background:#ffffff;color:var(--ink);border:1px solid #b9c8de;border-radius:10px;padding:.75rem .9rem}
-input[type=url]:focus{outline:2px solid var(--blue);outline-offset:1px}
-button{font:inherit;font-weight:700;background:var(--lime);color:var(--ink);border:0;border-radius:10px;padding:.75rem 1.3rem;cursor:pointer}
+input[type=url]{flex:1;min-width:220px;font:inherit;font-size:1.05rem;background:#ffffff;color:var(--ink);border:1.5px solid #b9c8de;border-radius:12px;padding:.85rem 1rem}
+input[type=url]:focus{border-color:var(--blue)}
+button{font:inherit;font-weight:700;background:var(--lime);color:var(--ink);border:0;border-radius:12px;padding:.85rem 1.4rem;cursor:pointer}
 button:hover{filter:brightness(.96)}
 button:disabled{opacity:.55;cursor:wait}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -148,12 +150,30 @@ a{color:var(--blue)}
 .points{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:.9rem 0 0;padding:0;list-style:none}
 .points li{color:#33475f;font-size:.92rem}
 .points li::before{content:"✓ ";color:#5c940d;font-weight:800}
+.mock{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(11,31,77,.14);overflow:hidden;aspect-ratio:4/3.15;width:100%}
+.mock-bar{display:flex;align-items:center;gap:.45rem;padding:.65rem .9rem;border-bottom:1px solid var(--line);background:var(--panel)}
+.mock-bar span{width:11px;height:11px;border-radius:50%;background:#c3d4ec;flex:none}
+.mock-bar span:first-child{background:#9db9dd}
+.mock-bar em{font-style:normal;font-size:.8rem;color:var(--mute);margin-left:.5rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:.14rem .7rem}
+.mock-body{position:relative;padding:1.1rem 1.1rem 0;height:calc(100% - 41px)}
+.mock-line{height:12px;border-radius:6px;background:#dde8f7;margin-bottom:.65rem}
+.mock-line.w70{width:70%}.mock-line.w45{width:45%}.mock-line.w60{width:60%}
+.mock-btn{display:inline-block;width:130px;height:30px;border-radius:8px;background:#e6f3ff;border:1px solid #bcd8ff;margin-top:.3rem}
+.mock-chat{position:absolute;right:1rem;bottom:1rem;width:min(300px,82%);display:grid;gap:.5rem}
+.mock-q,.mock-a{margin:0;border-radius:14px 14px 4px 14px;padding:.6rem .8rem;font-size:.9rem;line-height:1.4}
+.mock-q{background:var(--ink);color:#fff;justify-self:end;animation:mockQ 7s ease-in-out infinite}
+.mock-a{background:#eef6ff;color:#243652;border:1px solid #cfe2ff;border-bottom-left-radius:4px;border-bottom-right-radius:14px;animation:mockA 7s ease-in-out infinite}
+@keyframes mockQ{0%,8%{opacity:0;transform:translateY(8px)}16%,86%{opacity:1;transform:none}96%,100%{opacity:0}}
+@keyframes mockA{0%,30%{opacity:0;transform:translateY(8px)}40%,86%{opacity:1;transform:none}96%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mock-q,.mock-a{animation:none}.mock-a{opacity:1}.mock-q{opacity:1}}
+.copy-btn{background:#fff;color:var(--blue);border:1.5px solid var(--blue);padding:.55rem 1rem;font-size:.92rem}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0}
-.plan-card{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:1.4rem;display:flex;flex-direction:column}
-.plan-card.featured{border-color:var(--blue);box-shadow:0 8px 24px rgba(11,31,77,.08)}
-.plan-card h3{color:var(--ink);font-size:1.25rem;margin:0 0 .3rem}
+.plan-card{position:relative;background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:1.5rem;display:flex;flex-direction:column}
+.plan-card.featured{border:2px solid var(--blue);box-shadow:0 12px 32px rgba(11,31,77,.12)}
+.plan-badge{position:absolute;top:-.8rem;left:1.2rem;background:var(--blue);color:#fff;font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:.22rem .7rem}
+.plan-card h3{color:var(--ink);font-size:1.3rem;margin:0 0 .3rem}
 .price{font-size:1.05rem;color:#33475f;margin:.2rem 0 .8rem}
-.price b{font-size:1.6rem;color:var(--blue)}
+.price b{font-size:1.65rem;color:var(--blue)}
 .plan-card ul{margin:0 0 1.2rem;padding-left:1.1rem;color:var(--mute);line-height:1.65;flex:1}
 .plan-card button{width:100%}
 .plan-note{font-size:.85rem;text-align:center;margin:.6rem 0 0}
@@ -166,13 +186,14 @@ details{border-top:1px solid var(--line);padding:.7rem 0}
 details summary{cursor:pointer;font-weight:600}
 details p{margin:.5rem 0 0}
 footer{border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 1rem;color:var(--mute);font-size:.9rem;text-align:center}
-footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem}
+footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem;flex-wrap:wrap}
 @media (max-width:640px){
-  h1{font-size:1.9rem}
+  h1{font-size:1.95rem}
   .logo{height:42px}
   .plans{grid-template-columns:1fr}
   .url-row{flex-direction:column}
   .url-row button{width:100%}
+  .mock{aspect-ratio:4/3.6}
 }
 </style>
 </head>
@@ -187,6 +208,7 @@ footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem}
 </header>
 <main>
 <section class="hero">
+<div class="hero-copy">
 <h1>Always open. Even when you're closed.</h1>
 <p class="lede">Put in your website and get an assistant that answers your customers' questions, day or night.</p>
 <p class="what">Deploy in 2 Minutes is a website chat assistant for small businesses. You paste in your website address, we build an assistant from what is on your site, and it answers your customers' questions around the clock. It is made by AgentHive Inc in Palm Coast, FL.</p>
@@ -205,6 +227,20 @@ footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem}
 <li>Takes a message when it isn't sure</li>
 <li>No card needed to see your preview</li>
 </ul>
+</div>
+<div class="mock" aria-hidden="true">
+<div class="mock-bar"><span></span><span></span><span></span><em>yourbusiness.com</em></div>
+<div class="mock-body">
+<div class="mock-line w70"></div>
+<div class="mock-line w45"></div>
+<div class="mock-line w60"></div>
+<span class="mock-btn"></span>
+<div class="mock-chat">
+<p class="mock-q">What are your hours?</p>
+<p class="mock-a">Open Tue–Sat, 9–5. Walk-ins welcome — want to book a visit?</p>
+</div>
+</div>
+</div>
 </section>
 
 <section id="preview" class="card" hidden>
@@ -216,12 +252,14 @@ footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem}
 <h3>Try asking it</h3>
 <div id="demo-qs"></div>
 <p class="meta">Chat with it in the bubble at the bottom right, or <a id="preview-link" href="#" target="_blank" rel="nofollow noopener">open the full preview</a>. This is your preview — keep it live below to get the small piece of code for your own site and the full download.</p>
+<p><button type="button" id="copy-preview-link" class="copy-btn">Copy preview link</button> <span id="copy-preview-note" class="meta" role="status"></span></p>
 </section>
 
 <section id="plans">
 <h2>Keep your assistant live</h2>
 <div class="plans">
 <article class="plan-card featured">
+<span class="plan-badge">Start here</span>
 <h3>Keep It</h3>
 <p class="price"><b>$49</b> one-time setup, then <b>$29/mo</b></p>
 <ul>
@@ -296,7 +334,7 @@ footer nav{display:flex;gap:1.2rem;justify-content:center;margin-top:.4rem}
 <script src="/assets/ph.js" defer data-posthog-project="598301"></script>
 <script type="module">
 import { formatUnknowns } from "/assets/field-label.js";
-import { captureBuyClick, posthogDistinctId } from "/assets/deploy-buy.js";
+import { captureBuyClick, captureEvent, posthogDistinctId } from "/assets/deploy-buy.js";
 (function () {
   var form = document.getElementById("deploy-form");
   var statusEl = document.getElementById("status");
@@ -323,10 +361,16 @@ import { captureBuyClick, posthogDistinctId } from "/assets/deploy-buy.js";
     });
     sessionStorage.setItem("fd_deploy_utm", JSON.stringify(stored));
     var tok = q.get("token"); if (tok) sessionStorage.setItem("fd_deploy_token", tok);
+    var urlFromQuery = q.get("url") || "";
+    if (urlFromQuery && urlFromQuery.length <= 500 && /^[^\s]+\.[^\s]+$/.test(urlFromQuery)) {
+      var urlInput = document.getElementById("business-url");
+      if (urlInput && !urlInput.value) urlInput.value = urlFromQuery;
+    }
   } catch (e) {}
   function storedUtms() {
     try { return JSON.parse(sessionStorage.getItem("fd_deploy_utm") || "{}"); } catch (e) { return {}; }
   }
+  var PLAN_PROPS = { keep_it: { product: "deploy_keep_it", price: 49, price_monthly: 29 }, agency: { product: "deploy_agency", price: 199, price_monthly: 199 } };
   function fire(props) { captureBuyClick(props); }
 
   function showError(data, fallback) {
@@ -357,6 +401,7 @@ import { captureBuyClick, posthogDistinctId } from "/assets/deploy-buy.js";
     document.getElementById("preview-title").textContent = name + " — your preview";
     document.getElementById("preview-sell").textContent = (kit.profile && kit.profile.whatTheySell) || "";
     var services = (kit.profile && kit.profile.services) || [];
+    captureEvent("preview_generated", { kit_id: currentKitId, page: "/deploy/", faqs_count: (kit.faqs || []).length, services_count: services.length });
     document.getElementById("biz-services").innerHTML = services.map(function (s) {
       var li = document.createElement("li"); li.textContent = s; return li.outerHTML;
     }).join("");
@@ -367,10 +412,11 @@ import { captureBuyClick, posthogDistinctId } from "/assets/deploy-buy.js";
     document.getElementById("preview-link").rel = "nofollow noopener";
     var demoBox = document.getElementById("demo-qs");
     demoBox.innerHTML = "";
-    (kit.demoQuestions || []).slice(0, 3).forEach(function (question) {
+    (kit.demoQuestions || []).slice(0, 3).forEach(function (question, qIndex) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "demo-q"; b.textContent = question;
       b.addEventListener("click", function () {
+        captureEvent("demo_question_click", { kit_id: currentKitId, page: "/deploy/", question_index: qIndex });
         loadWidget(currentKitId);
         var tryAsk = function () {
           if (window.__fdChat) { window.__fdChat.open(); setTimeout(function () { window.__fdChat.ask(question); }, 350); }
@@ -441,16 +487,29 @@ import { captureBuyClick, posthogDistinctId } from "/assets/deploy-buy.js";
     });
   });
 
+  var copyBtn = document.getElementById("copy-preview-link");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    var note = document.getElementById("copy-preview-note");
+    var linkEl = document.getElementById("preview-link");
+    var shareUrl = linkEl && linkEl.href && linkEl.href !== location.href ? linkEl.href : location.href;
+    function done(ok) { note.textContent = ok ? "Preview link copied." : "Copy this link: " + shareUrl; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(function () { done(true); }, function () { done(false); });
+    } else { done(false); }
+  });
+
   document.querySelectorAll("[data-plan]").forEach(function (buyBtn) {
     buyBtn.addEventListener("click", function () {
       var plan = buyBtn.getAttribute("data-plan");
       var utm = storedUtms();
-      fire(Object.assign({ plan: plan, kit_id: currentKitId || "", page: "/deploy/" }, utm));
+      var planProps = Object.assign({ plan: plan, kit_id: currentKitId || "", page: "/deploy/", price_currency: "USD" }, PLAN_PROPS[plan] || {}, utm);
+      fire(planProps);
       if (plan === "keep_it" && !currentKitId) {
         errorEl.textContent = "See your preview first — put your website address in the box above, then choose Keep It.";
         form.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
+      captureEvent("checkout_started", Object.assign({}, planProps, { source: "deploy_page" }));
       buyBtn.disabled = true;
       var original = buyBtn.textContent;
       buyBtn.textContent = "Opening payment…";

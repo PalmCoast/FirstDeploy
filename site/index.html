@@ -14,15 +14,16 @@
 <meta property="og:title" content="Working AI prototypes for small businesses | First Deploy">
 <meta property="og:description" content="First Deploy builds a working AI prototype for your owner-run business before you pay. See it on your own workflow before deciding whether to launch.">
 <meta property="og:url" content="https://firstdeploy.ai/">
-<meta property="og:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
-<meta property="og:image:width" content="1024">
-<meta property="og:image:height" content="576">
-<meta property="og:image:alt" content="Abstract blue circuit board">
+<meta <meta <meta property="og:image" content="https://firstdeploy.ai/og-home-20261215.png">>
+<meta property="og:image:type" content="image/png">>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Working AI prototypes for small businesses | First Deploy">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Working AI prototypes for small businesses | First Deploy">
 <meta name="twitter:description" content="First Deploy builds a working AI prototype for your owner-run business before you pay. See it on your own workflow before deciding whether to launch.">
-<meta name="twitter:image" content="https://firstdeploy.ai/assets/factory-hero.jpg">
-<meta name="twitter:image:alt" content="Abstract blue circuit board">
+<meta name="twitter:image" content="https://firstdeploy.ai/og-home-20261215.png">
+<meta name="twitter:image:alt" content="Working AI prototypes for small businesses | First Deploy">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -668,6 +669,21 @@
    "description": "First Deploy builds a working AI prototype for a manual workflow before you decide whether to pay for implementation."
   },
   {
+   "@type": "SoftwareApplication",
+   "@id": "https://firstdeploy.ai/deploy/#product",
+   "name": "Deploy in 2 Minutes",
+   "applicationCategory": "BusinessApplication",
+   "operatingSystem": "Web",
+   "description": "A website chat assistant for small businesses, built from your own website. Paste your address, see a preview, then keep it live for $49 setup plus $29/month.",
+   "url": "https://firstdeploy.ai/deploy/",
+   "publisher": { "@id": "https://agenthiveinc.com/#organization" },
+   "offers": [
+    { "@type": "Offer", "name": "Keep It: one-time setup", "price": "49.00", "priceCurrency": "USD", "url": "https://firstdeploy.ai/deploy/#plans", "availability": "https://schema.org/InStock" },
+    { "@type": "Offer", "name": "Keep It: monthly", "url": "https://firstdeploy.ai/deploy/#plans", "availability": "https://schema.org/InStock", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "29.00", "priceCurrency": "USD", "billingDuration": 1, "unitCode": "MON" } },
+    { "@type": "Offer", "name": "Agency: up to 10 client sites", "url": "https://firstdeploy.ai/deploy/#plans", "availability": "https://schema.org/InStock", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "199.00", "priceCurrency": "USD", "billingDuration": 1, "unitCode": "MON" } }
+   ]
+  },
+  {
    "@type": "FAQPage",
    "@id": "https://firstdeploy.ai/#faq",
    "mainEntity": [
@@ -722,6 +738,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="preconnect" href="https://agenthiveinc.com">
+<link rel="preload" as="image" href="https://agenthiveinc.com/fd-brand/fd-hero-coast-20261106.webp" media="(min-width: 701px)" fetchpriority="high">
+<link rel="preload" as="image" href="https://agenthiveinc.com/fd-brand/fd-hero-coast-480-20261106.webp" media="(max-width: 700px)" fetchpriority="high">
 <link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
 <link rel="stylesheet" href="/assets/brand/fd-home-20261106.css">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){document.documentElement.classList.add('js');setTimeout(function(){if(!window.__fdm)document.documentElement.classList.remove('js')},2500);}</script>
@@ -795,6 +814,24 @@
   .hero .hero-proof { margin: 0 0 .85rem; }
 }
 #get-prototype, #how { scroll-margin-top: 6rem; }
+.deploy-try-label{display:block;font-weight:700;margin:0 0 .55rem;color:var(--white,#f8fafc)}
+.deploy-try-form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:stretch}
+.deploy-try-form input[type="url"]{flex:1 1 250px;min-height:50px;padding:.7rem .9rem;font:inherit;font-size:1rem;border-radius:10px;border:1px solid rgba(125,211,252,.45);background:rgba(2,6,23,.55);color:#f8fafc}
+.deploy-try-form input[type="url"]::placeholder{color:#94a3b8}
+.deploy-try-form .btn{min-height:50px}
+.hero-art{position:relative}
+.hero-art .arch{display:block;aspect-ratio:3/4}
+.hero-art picture img{width:100%;height:100%;object-fit:cover}
+.hero-live-card{position:absolute;left:1rem;right:1rem;bottom:1rem;z-index:3;background:rgba(6,26,46,.92);border:1px solid rgba(125,211,252,.4);border-radius:14px;padding:.85rem 1rem;backdrop-filter:blur(6px);box-shadow:0 18px 40px rgba(2,6,23,.45);min-height:118px}
+.hero-live-card p{margin:0 0 .45rem;font-size:.95rem;line-height:1.45}
+.hlc-q{color:#f8fafc;font-weight:700;animation:hlcQ 7s ease-in-out infinite}
+.hlc-a{color:#cbd5e1;animation:hlcA 7s ease-in-out infinite}
+.hlc-chip{display:flex;align-items:center;gap:.45rem;color:#7dd3fc;font-size:.8rem;font-weight:700;letter-spacing:.04em;margin:0!important}
+.hlc-dot{width:9px;height:9px;border-radius:50%;background:#22d3ee;flex:none;animation:hlcPulse 1.6s ease-in-out infinite}
+@keyframes hlcQ{0%,10%{opacity:.25}18%,84%{opacity:1}94%,100%{opacity:.25}}
+@keyframes hlcA{0%,34%{opacity:.25}44%,84%{opacity:1}94%,100%{opacity:.25}}
+@keyframes hlcPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.hlc-q,.hlc-a{animation:none;opacity:1}.hlc-dot{animation:none}}
 </style>
 <link rel="describedby" href="/llms.txt">
 </head>
@@ -844,6 +881,14 @@
       <h1 class="reveal">We build your working AI prototype before you pay a dime.</h1>
       <p class="lede reveal">Tell us the manual workflow slowing your team down. We'll build a live, functional proof-of-concept and walk you through it—zero commitment.</p>
       <p class="fine hero-proof reveal">U.S. Army veteran. Former Top Secret clearance holder. SAFe 5.1 Agilist. 20+ years in enterprise IT and telecom. 70+ live AI apps in production. Builds with Cursor and AI agents every day.</p>
+      <div class="hero-actions reveal deploy-hero" id="try-deploy">
+        <p class="deploy-try-label">See your assistant, built from your site:</p>
+        <form class="deploy-try-form" action="/deploy/" method="get">
+          <input id="hero-site-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://yourbusiness.com" aria-label="Your website address">
+          <button type="submit" class="btn btn-primary">Build my preview →</button>
+        </form>
+        <p class="proto-micro">Answers only from your website · No card needed to see your preview</p>
+      </div>
       <div class="hero-actions reveal proto-hero" id="get-prototype">
         <form class="proto-form" data-proto-hero data-from="hero-primary" action="/triage" method="get" novalidate>
           <input type="email" name="email" required autocomplete="email" placeholder="Work email" aria-label="Work email">
@@ -864,6 +909,11 @@
         <source media="(max-width:700px)" srcset="https://agenthiveinc.com/fd-brand/fd-hero-coast-480-20261106.webp">
         <img src="https://agenthiveinc.com/fd-brand/fd-hero-coast-20261106.webp" alt="Aerial view of deep blue Atlantic water meeting a pale sand shore" width="720" height="960" fetchpriority="high">
       </picture>
+      <div class="hero-live-card" aria-hidden="true">
+        <p class="hlc-q">What are your hours?</p>
+        <p class="hlc-a">Open Tue–Sat, 9–5. Walk-ins welcome — want to book?</p>
+        <p class="hlc-chip"><span class="hlc-dot"></span>Live preview · built from your website</p>
+      </div>
     </div>
   </div>
 </section>
@@ -922,17 +972,17 @@
 
       <article class="cert-card">
       <div class="certs-badges" aria-hidden="true">
-        <img src="/assets/certs/google-introduction-to-generative-ai.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-introduction-to-large-language-models.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-responsible-ai-applying-ai-principles.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-agent-fundamentals.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-enterprise-agents-and-use-cases.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-secure-enterprise-ai-agents.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-build-first-agent-adk.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-optimize-agent-behavior.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-manage-agent-memory-and-state.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-agent-governance-and-security.png" alt="" width="40" height="40">
-        <img src="/assets/certs/google-build-agent-skills-with-google.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-introduction-to-generative-ai.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-introduction-to-large-language-models.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-responsible-ai-applying-ai-principles.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-agent-fundamentals.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-enterprise-agents-and-use-cases.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-secure-enterprise-ai-agents.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-build-first-agent-adk.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-optimize-agent-behavior.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-manage-agent-memory-and-state.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-agent-governance-and-security.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/google-build-agent-skills-with-google.png" alt="" width="40" height="40">
       </div>
         <p class="cert-by">Certified by Google Cloud</p>
         <h3>11 agent and AI badges</h3>
@@ -959,28 +1009,28 @@
 
       <article class="cert-card">
       <div class="certs-badges" aria-hidden="true">
-        <img src="/assets/certs/anthropic-building-with-the-claude-api.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-claude-101.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-claude-platform-101.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-claude-code-101.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-claude-code-in-action.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-introduction-to-model-context-protocol.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-model-context-protocol-advanced-topics.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-introduction-to-agent-skills.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-introduction-to-subagents.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-introduction-to-claude-cowork.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-claude-in-amazon-bedrock.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-claude-with-google-vertex.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-deploying-claude-enterprise-with-confidence.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-framework-foundations.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-capabilities-and-limitations.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-for-builders.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-for-small-businesses.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-for-creative-work.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-for-nonprofits.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-for-educators.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-ai-fluency-for-students.png" alt="" width="40" height="40">
-        <img src="/assets/certs/anthropic-teaching-ai-fluency.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-building-with-the-claude-api.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-claude-101.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-claude-platform-101.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-claude-code-101.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-claude-code-in-action.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-introduction-to-model-context-protocol.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-model-context-protocol-advanced-topics.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-introduction-to-agent-skills.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-introduction-to-subagents.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-introduction-to-claude-cowork.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-claude-in-amazon-bedrock.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-claude-with-google-vertex.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-deploying-claude-enterprise-with-confidence.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-framework-foundations.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-capabilities-and-limitations.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-for-builders.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-for-small-businesses.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-for-creative-work.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-for-nonprofits.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-for-educators.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-ai-fluency-for-students.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/anthropic-teaching-ai-fluency.png" alt="" width="40" height="40">
       </div>
         <p class="cert-by">Certified by Anthropic</p>
         <h3>Claude Certified Architect – Professional</h3>
@@ -1041,15 +1091,15 @@
 
       <article class="cert-card">
       <div class="certs-badges" aria-hidden="true">
-        <img src="/assets/certs/semrush-seo-essentials.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-local-seo-essentials.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-on-page-seo-essentials.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-keyword-research-essentials.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-cert-1.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-ai-search-os.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-content-marketing-principles-for-business.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-social-media-marketing-crash-course.png" alt="" width="40" height="40">
-        <img src="/assets/certs/semrush-getting-started-with-semrush.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-seo-essentials.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-local-seo-essentials.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-on-page-seo-essentials.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-keyword-research-essentials.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-cert-1.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-ai-search-os.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-content-marketing-principles-for-business.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-social-media-marketing-crash-course.png" alt="" width="40" height="40">
+        <img loading="lazy" decoding="async" src="/assets/certs/semrush-getting-started-with-semrush.png" alt="" width="40" height="40">
       </div>
         <p class="cert-by">Certified by Semrush</p>
         <h3>9 Academy certificates</h3>

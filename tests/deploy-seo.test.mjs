@@ -32,7 +32,7 @@ test("deploy JSON-LD parses and matches the visible FAQ, including Stripe prices
 
 test("sitemap, llms, and IndexNow key file", () => {
   const sitemap = read("site/sitemap.xml");
-  assert.match(sitemap, /<loc>https:\/\/firstdeploy\.ai\/deploy\/<\/loc><lastmod>2026-12-10<\/lastmod>/);
+  assert.match(sitemap, /<loc>https:\/\/firstdeploy\.ai\/deploy\/<\/loc><lastmod>2026-12-15<\/lastmod>/);
   assert.equal(sitemap.includes("/deploy/preview/"), false);
   const newest = [...sitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map(([, date]) => date).sort().at(-1);
   assert.ok(newest);
@@ -62,6 +62,28 @@ test("field labels never show a dotted key", () => {
   assert.equal(formatUnknowns([]), "");
   assert.equal(formatUnknowns(["profile.hours", "profile.contact.phone"]), "Not found on your site (we never guess): opening hours, phone number");
   assert.equal(fieldLabel("profile.contact.phone").includes("."), false);
+});
+
+test("attribution: buy_click carries product/price/page/utm; deploy funnel events fire", () => {
+  const ph = read("site/assets/ph.js");
+  assert.match(ph, /buy_click/);
+  assert.match(ph, /BUY_PRICES/);
+  assert.match(ph, /price_currency/);
+  assert.match(ph, /whop/);
+  assert.match(ph, /deploySuccess/);
+  const helper = read("site/assets/buy-link-helper.js");
+  assert.match(helper, /PRODUCT_PRICES/);
+  assert.match(helper, /price_currency/);
+  const deploy = read("site/deploy/index.html");
+  for (const needle of ["preview_generated", "checkout_started", "demo_question_click", "deploy_keep_it", "deploy_agency", "Copy preview link"]) {
+    assert.ok(deploy.includes(needle), needle);
+  }
+  assert.match(read("site/assets/deploy-buy.js"), /captureEvent/);
+  const home = read("site/index.html");
+  assert.match(home, /id="hero-site-url"/);
+  assert.match(home, /action="\/deploy\/"/);
+  assert.match(home, /og-home-20261215\.png/);
+  assert.equal(home.includes("factory-hero.jpg"), false, "home OG must not use factory-hero");
 });
 
 test("new deploy copy avoids trial, guarantee, and competitor wording", () => {
