@@ -115,3 +115,4 @@ Disallow: /.netlify/functions/
 
 Sitemap: https://firstdeploy.ai/sitemap-index.xml
 Sitemap: https://firstdeploy.ai/sitemap.xml
+# IndexNow key: /40602f6b-ecf3-406b-a8e5-2e9f601462b6.txt
