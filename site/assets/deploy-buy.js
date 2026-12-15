@@ -1,6 +1,16 @@
 // Shared buy_click capture for /deploy/ and the buyer preview.
 // Properties always include page: "/deploy/" so the PostHog funnel step matches.
 
+export function captureEvent(name, props) {
+  try {
+    if (typeof window !== "undefined" && window.posthog && typeof window.posthog.capture === "function") {
+      window.posthog.capture(name, props, { send_instantly: true, transport: "sendBeacon" });
+    }
+  } catch {
+    /* analytics must never block the flow */
+  }
+}
+
 export function captureBuyClick(props) {
   try {
     if (typeof window !== "undefined" && window.posthog && typeof window.posthog.capture === "function") {

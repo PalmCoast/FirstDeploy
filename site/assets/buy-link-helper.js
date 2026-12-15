@@ -86,23 +86,26 @@
       try { sessionStorage.setItem("fd_lead", lead); } catch (e) {}
       return { href: u.toString(), lead: lead, utm: utm };
     }
+    // USD list prices for buy_click reporting (mirrors ph.js fallback map).
+    var PRODUCT_PRICES = {
+      audit150: 150, pack1250: 1250, deploy1250: 1250, concierge2000: 2000,
+      freight2500: 2500, sprint2500: 2500, sprint: 2500, retainer3500: 3500, retainer: 3500
+    };
     function fireBuyClick(product, lead, utm, href) {
       try {
         if (window.posthog && typeof window.posthog.capture === "function") {
-          window.posthog.capture(
-            "buy_click",
-            {
-              product: product,
-              lead_id: lead,
-              utm_source: utm.source,
-              utm_medium: utm.medium,
-              utm_campaign: utm.campaign,
-              utm_content: utm.content,
-              href: href.split("?")[0],
-              page: location.pathname
-            },
-            { send_instantly: true, transport: "sendBeacon" }
-          );
+          var props = {
+            product: product,
+            lead_id: lead,
+            utm_source: utm.source,
+            utm_medium: utm.medium,
+            utm_campaign: utm.campaign,
+            utm_content: utm.content,
+            href: href.split("?")[0],
+            page: location.pathname
+          };
+          if (PRODUCT_PRICES[product] != null) { props.price = PRODUCT_PRICES[product]; props.price_currency = "USD"; }
+          window.posthog.capture("buy_click", props, { send_instantly: true, transport: "sendBeacon" });
         }
       } catch (e) {}
     }
