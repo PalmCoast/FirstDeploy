@@ -129,6 +129,34 @@ test("client: ph.js appends ph_did/ph_sid at click time on /go links only, honor
   assert.match(goBranch, /ph_sid/);
 });
 
+test("triage redirect: ph_did/ph_sid stripped from Location, destination and captures unchanged", async () => {
+  const { res, events } = await run((ctx) =>
+    go(req(`/go/triage?from=consult-hero&utm_source=qa&ph_did=${DID}&ph_sid=${SID}`, BROWSER_UA, "203.0.113.20"), ctx));
+  assert.equal(res.status, 302);
+  const location = res.headers.get("location");
+  assert.equal(location, "https://calendar.google.com/calendar/appointments/schedules/AcZssZ08PSsZYPUrigPxN1Ax27CJh01QY8fjWo1mGYVhlX5vh0QUTqBzXF4NSNwDyLw487B8fNegD8JV");
+  assert.ok(!location.includes("ph_did") && !location.includes("ph_sid") && !location.includes(DID) && !location.includes(SID));
+  assert.deepEqual(events.map((e) => e.event), ["go_click", "triage_click"]);
+  assert.equal(events[0].distinct_id, DID);
+  assert.equal(events[0].properties.via, "client_stitched");
+  assert.equal(events[0].properties.$session_id, SID);
+});
+
+test("ah-clicktest UA is test-exempt like fd-clicktest: curl checks log no go_scanner_hit", async () => {
+  const handler = read("functions/go.mjs");
+  assert.match(handler, /var TEST_RE = \/fd-clicktest\|ah-clicktest\/i;/);
+  const triage = await run((ctx) => go(req("/go/triage?from=qa", "ah-clicktest/1.0 curl/8.7.1", "203.0.113.21"), ctx));
+  assert.equal(triage.res.status, 302);
+  assert.deepEqual(triage.events, []);
+  const buy = await run((ctx) => go(req("/go/start", "ah-clicktest/1.0 curl/8.7.1", "203.0.113.22"), ctx));
+  assert.equal(buy.res.status, 200);
+  assert.deepEqual(buy.events, []);
+  // fd-clicktest exemption is unchanged.
+  const fd = await run((ctx) => go(req("/go/triage?from=qa", "fd-clicktest curl/8.7.1", "203.0.113.23"), ctx));
+  assert.equal(fd.res.status, 302);
+  assert.deepEqual(fd.events, []);
+});
+
 test("server: scanner UA list and event names are the ones specified; Stripe targets untouched", () => {
   const handler = read("functions/go.mjs");
   assert.match(handler, /Lightpanda\|HeadlessChrome\|python-requests\|curl\|Go-http\|node-fetch/);
