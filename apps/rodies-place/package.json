@@ -1,0 +1,15 @@
+{
+  "name": "rodies-place",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Static site for Rodie's Place, Palm Coast, FL. Demo/noindex until owner approves DNS switch.",
+  "scripts": {
+    "build": "node build.mjs",
+    "validate": "node build.mjs",
+    "serve": "python3 -m http.server 4173 --directory dist"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
