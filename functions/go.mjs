@@ -895,7 +895,7 @@ async function createDepositSession(opts, { key, fetchImpl = fetch, idem }) {
 
 // netlify/functions/go.mjs
 var BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|quora link|whatsapp|telegram|discord|skype|curl|wget|python|httpx|aiohttp|go-http|java\/|okhttp|axios|node-fetch|undici|headless|phantom|puppeteer|playwright|lighthouse|pagespeed|monitor|uptime|scan|check|validator|feed|fetch|archiver|semrush|ahrefs|mj12|dotbot|petalbot|bytespider|gptbot|claude|perplexity|chatgpt|oai-search|google-extended|bingpreview/i;
-var TEST_RE = /fd-clicktest/i;
+var TEST_RE = /fd-clicktest|ah-clicktest/i;
 var clean = (s, max = 40) => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, max);
 function fromPage(url, referer) {
   const q = clean(url.searchParams.get("from"));
@@ -1128,7 +1128,13 @@ var go_default = async (req, context) => {
         phCapture(req, context, ["go_click", "triage_click"], { slug: "triage", product: "triage", cta: "triage", from: fromPage(url, tRef), gate: "triage", destination: TRIAGE_URL, destination_host: "calendar.google.com" });
       }
     }
-    return new Response(null, { status: 302, headers: { "cache-control": "no-store, max-age=0", "x-robots-tag": "noindex, nofollow", location: TRIAGE_URL } });
+    // 2026-12-15: strip ph_did/ph_sid from the outgoing Location (defensive: today TRIAGE_URL carries no
+    // query params and request params are never forwarded, so the destination is unchanged; every other
+    // param in TRIAGE_URL is kept, and status/captured events are exactly as before).
+    const tLoc = new URL(TRIAGE_URL);
+    tLoc.searchParams.delete("ph_did");
+    tLoc.searchParams.delete("ph_sid");
+    return new Response(null, { status: 302, headers: { "cache-control": "no-store, max-age=0", "x-robots-tag": "noindex, nofollow", location: tLoc.toString() } });
   }
   const target = LINKS[name];
   if (!target) {
