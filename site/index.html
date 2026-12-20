@@ -813,7 +813,17 @@
   .hero .lede { font-size: .98rem; margin-bottom: .6rem; }
   .hero .hero-proof { margin: 0 0 .85rem; }
 }
-#get-prototype, #how { scroll-margin-top: 6rem; }
+#get-prototype, #how, #pay { scroll-margin-top: 6rem; }
+.hero h1 { max-width: 18ch; }
+.pay-offer { max-width: 46rem; }
+.section-head .pay-price-line { font-family: var(--font-display); font-size: clamp(2rem, 4.2vw, 3.25rem); line-height: 1.05; color: var(--navy); margin: 0; }
+.section-head .pay-price-line strong { font-weight: 400; color: var(--navy); }
+.pay-actions { margin-top: .25rem; }
+.pay-demo { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.pay-enterprise { margin-top: .35rem; }
+@media (max-width: 640px) {
+  .pay-actions .btn { width: 100%; white-space: normal; text-align: center; }
+}
 .deploy-try-label{display:block;font-weight:700;margin:0 0 .55rem;color:var(--white,#f8fafc)}
 .deploy-try-form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:stretch}
 .deploy-try-form input[type="url"]{flex:1 1 250px;min-height:50px;padding:.7rem .9rem;font:inherit;font-size:1rem;border-radius:10px;border:1px solid rgba(125,211,252,.45);background:rgba(2,6,23,.55);color:#f8fafc}
@@ -878,8 +888,8 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow reveal">For owner-run businesses</p>
-      <h1 class="reveal">We build your working AI prototype before you pay a dime.</h1>
-      <p class="lede reveal">Tell us the manual workflow slowing your team down. We'll build a live, functional proof-of-concept and walk you through it—zero commitment.</p>
+      <h1 class="reveal">An AI front desk built around your business — $500 setup + $100/mo.</h1>
+      <p class="lede reveal">Stop losing customers to missed calls and manual intake. See a working preview built from your site, then launch for a flat $500 setup and $100/mo instead of paying for a full-time receptionist or per-minute call center.</p>
       <p class="fine hero-proof reveal">U.S. Army veteran. Former Top Secret clearance holder. SAFe 5.1 Agilist. 20+ years in enterprise IT and telecom. 70+ live AI apps in production. Builds with Cursor and AI agents every day.</p>
       <div class="hero-actions reveal deploy-hero" id="try-deploy">
         <p class="deploy-try-label">See your assistant, built from your site:</p>
@@ -901,7 +911,7 @@
       <p class="fine reveal">Run a small business? Get a chat assistant for your website in 2 minutes. <a class="tlink" href="/deploy/" data-ph-cta="deploy" data-ph-from="home-body">See how it works</a></p>
       <p class="hero-triage-link reveal"><a class="tlink" href="#rebuild" data-ph-cta="see-rebuild" data-ph-from="hero-secondary">See a real rebuild (anonymized)</a></p>
       <p class="fine reveal">The preview shows you the work up front. Once you approve it, the price is fixed and agreed in writing before launch work starts.</p>
-      <p class="fine reveal">70+ live AI apps in production. 14 of them run daily at a commercial earth mover.</p>
+      <p class="fine reveal">70+ live AI apps in production.</p>
       <p class="fine hero-fine reveal">Live AI demo: <a class="tlink" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="home-hero">(320) 335-6186</a>.</p>
     </div>
     <div class="hero-art reveal">
@@ -1202,13 +1212,18 @@
 </style>
 
 <!-- Keep #pay as a destination for legacy pricing links. -->
-<section class="band band--sand" id="pay" aria-labelledby="enterprise-heading">
+<section class="band band--sand" id="pay" aria-labelledby="pay-heading">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">For enterprise teams</p>
-      <h2 id="enterprise-heading">Already running AI in production?</h2>
-      <p>AgentHive Inc is the corporate home for AI FinOps, Agent Reliability &amp; Fractional AI Operations.</p>
-      <p><a class="tlink" href="/consult" data-ph-cta="enterprise" data-ph-from="home-enterprise">Explore enterprise services from AgentHive Inc →</a></p>
+    <div class="section-head pay-offer">
+      <p class="eyebrow">Simple, fixed pricing</p>
+      <h2 id="pay-heading">Stop losing customers to missed calls.</h2>
+      <p class="pay-price-line"><strong>$500 setup + $100/mo</strong></p>
+      <p>Every missed call is a customer who dials the next business on the list. First Deploy builds and runs an AI front desk that answers in your company's name, captures every caller's details, and routes urgent requests — for $500 setup and $100/mo instead of a full-time desk salary or per-minute answering-service bills.</p>
+      <div class="hero-actions pay-actions">
+        <a class="btn btn-primary" href="/triage?from=home-pay" data-ph-cta="triage" data-ph-from="home-pay">Book a free 30-minute call</a>
+        <a class="tlink pay-demo" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="home-pay">Hear the live AI demo: (320) 335-6186</a>
+      </div>
+      <p class="fine pay-enterprise"><a class="tlink" href="/consult" data-ph-cta="enterprise" data-ph-from="home-enterprise">Running AI in production? Explore enterprise services from AgentHive Inc →</a></p>
     </div>
   </div>
 </section>

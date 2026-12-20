@@ -8,7 +8,7 @@
 @keyframes drift{from{transform:translate3d(-3%,0,0)}to{transform:translate3d(3%,-2%,0)}}
 .hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:var(--s10);align-items:center}
 .hero-copy{display:grid;gap:var(--s3);align-content:center}
-.hero h1{max-width:12ch;font-size:clamp(3.1rem,6.4vw,5.9rem);line-height:.98}
+.hero h1{max-width:18ch;font-size:clamp(3.1rem,6.4vw,5.9rem);line-height:.98}
 .hero h1 em{color:var(--glass)}
 .hero .lede{color:var(--mist);max-width:34rem}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:var(--s1)}
