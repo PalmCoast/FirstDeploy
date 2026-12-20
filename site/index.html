@@ -14,8 +14,8 @@
 <meta property="og:title" content="Working AI prototypes for small businesses | First Deploy">
 <meta property="og:description" content="First Deploy builds a working AI prototype for your owner-run business before you pay. See it on your own workflow before deciding whether to launch.">
 <meta property="og:url" content="https://firstdeploy.ai/">
-<meta <meta <meta property="og:image" content="https://firstdeploy.ai/og-home-20261215.png">>
-<meta property="og:image:type" content="image/png">>
+<meta property="og:image" content="https://firstdeploy.ai/og-home-20261215.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Working AI prototypes for small businesses | First Deploy">
@@ -816,13 +816,16 @@
 #get-prototype, #how, #pay { scroll-margin-top: 6rem; }
 .hero h1 { max-width: 18ch; }
 .pay-offer { max-width: 46rem; }
-.section-head .pay-price-line { font-family: var(--font-display); font-size: clamp(2rem, 4.2vw, 3.25rem); line-height: 1.05; color: var(--navy); margin: 0; }
-.section-head .pay-price-line strong { font-weight: 400; color: var(--navy); }
+#pay .section-head p.pay-price-line { font-family: var(--font-display); font-size: clamp(2.15rem, 4.4vw, 3.35rem); line-height: 1.05; color: var(--navy); margin: 0; }
+#pay .section-head p.pay-price-line strong { font-weight: 400; color: var(--navy); }
 .pay-actions { margin-top: .25rem; }
 .pay-demo { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .pay-enterprise { margin-top: .35rem; }
 @media (max-width: 640px) {
   .pay-actions .btn { width: 100%; white-space: normal; text-align: center; }
+}
+@media (max-width: 700px) {
+  #pay { padding-bottom: calc(var(--s10) + 96px); }
 }
 .deploy-try-label{display:block;font-weight:700;margin:0 0 .55rem;color:var(--white,#f8fafc)}
 .deploy-try-form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:stretch}
