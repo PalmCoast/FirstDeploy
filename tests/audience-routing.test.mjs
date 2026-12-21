@@ -18,7 +18,7 @@ test("the homepage promotes the prototype and offers enterprise visitors a separ
   assert.match(home, /<input type="text" name="website_confirm"/);
   assert.match(home, /<script src="\/assets\/proto\.js" defer>/);
   assert.match(home, /<a [^>]*href="\/deploy\/"/);
-  assert.match(home, /id="pay"[\s\S]*?<a [^>]*href="\/consult"[^>]*>Explore enterprise services from AgentHive Inc/);
+  assert.match(home, /id="pay"[\s\S]*?<a [^>]*href="\/consult"[^>]*>Running AI in production\? Explore enterprise services from AgentHive Inc/);
   assert.doesNotMatch(home, /\$2,500|\$3,500|"price": "(2500|3500)"|href="\/go\/triage/);
   assert.equal(graph(home).find((node) => node["@type"] === "Service").audience.name, "Owner-run small businesses");
   assert.match(prototype, /<meta name="robots" content="noindex, follow">/);
