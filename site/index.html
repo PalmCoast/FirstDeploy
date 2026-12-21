@@ -1060,6 +1060,39 @@ body.home h1,body.home h2,body.home h3{font-family:var(--fdr-display);letter-spa
 @media (max-width:700px){
   .sticky-cta.is-suppressed{display:none}
 }
+
+/* Investors & strategic partners — request-only, above the footer */
+#investors{scroll-margin-top:6rem;background:var(--fdr-obsidian);color:var(--fdr-bone);padding:72px 0;border-top:1px solid var(--fdr-line-dark)}
+.inv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px 56px;align-items:start}
+.inv-copy{display:grid;gap:16px;max-width:38rem}
+#investors h2{font-size:clamp(1.85rem,3vw,2.55rem);line-height:1.08;font-weight:600;margin:0;color:var(--fdr-bone);max-width:16ch}
+.inv-lede,.inv-gate{margin:0;font-size:1.05rem;line-height:1.6;color:#D6D9DE}
+.inv-gate{padding:14px 0 0;border-top:1px solid var(--fdr-line-dark);color:var(--fdr-bone)}
+.inv-card{background:var(--fdr-ink);border:1px solid #343A44;border-radius:4px;padding:22px 22px 20px}
+.inv-card h3{margin:0 0 6px;font-size:1.2rem;font-weight:600;color:var(--fdr-bone)}
+.inv-card .inv-card-k{margin:0 0 16px;font-size:.9rem;line-height:1.5;color:var(--fdr-mute-dark)}
+.inv-form{display:grid;gap:12px}
+.inv-form label{display:grid;gap:6px;font-size:.86rem;font-weight:600;color:#D6D9DE}
+.inv-form input[type="text"],.inv-form input[type="email"],.inv-form select,.inv-form textarea{width:100%;min-height:48px;padding:10px 12px;font:inherit;font-size:1rem;border-radius:3px;border:1px solid #3A404A;background:var(--fdr-obsidian);color:var(--fdr-bone)}
+.inv-form textarea{min-height:96px;resize:vertical}
+.inv-form input::placeholder,.inv-form textarea::placeholder{color:#8B929C}
+.inv-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#A7ADB7 50%),linear-gradient(135deg,#A7ADB7 50%,transparent 50%);background-position:calc(100% - 18px) calc(50% - 3px),calc(100% - 12px) calc(50% - 3px);background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:32px}
+.inv-form .fdr-btn{width:100%;margin-top:4px}
+.inv-form.is-sent label,.inv-form.is-sent button,.inv-form.is-sent .inv-hp,.inv-form [hidden]{display:none!important}
+.inv-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.inv-ok,.inv-err{margin:0;font-size:.95rem;line-height:1.55}
+.inv-ok{color:var(--fdr-emerald-bright)}
+.inv-err{color:#F8FAFC}
+.inv-fallback{margin:14px 0 0;font-size:.84rem;line-height:1.5;color:var(--fdr-mute-dark)}
+.inv-fallback a{color:var(--fdr-bone);text-underline-offset:3px}
+@media (max-width:960px){
+  .inv-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+  #investors{padding:56px 0}
+}
+@media (max-width:700px){
+  #investors{padding:48px 0 calc(48px + 96px)}
+  .inv-card{padding:18px 16px 16px}
+}
 </style>
 <link rel="describedby" href="/llms.txt">
 </head>
@@ -1526,6 +1559,41 @@ body.home h1,body.home h2,body.home h3{font-family:var(--fdr-display);letter-spa
   </div>
 </section>
 
+<section class="band" id="investors" aria-labelledby="investors-heading">
+  <div class="wrap inv-grid">
+    <div class="inv-copy">
+      <p class="fdr-eyebrow"><span class="fdr-sq" aria-hidden="true"></span>By request only</p>
+      <h2 id="investors-heading">Investors &amp; Strategic Partners</h2>
+      <p class="inv-lede">AgentHive Inc / First Deploy (Palm Coast, FL) is open to select pre-seed investors and strategic partners by request only.</p>
+      <p class="inv-gate">Investor and strategic partner discussions, and the one-page overview, are shared only after founder approval. Request access — shared only after approval to discuss.</p>
+    </div>
+    <div class="inv-card">
+      <h3>Request access</h3>
+      <p class="inv-card-k">Shared only after approval to discuss. No overview is published on this page.</p>
+      <form class="inv-form" id="investor-request-form" name="investor-partner-request" method="POST" action="/?investor=received#investors" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="investor-partner-request">
+        <input type="hidden" name="subject" value="Investor / Partner Access Request">
+        <p class="inv-hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <label>Full Name <input type="text" name="name" required autocomplete="name"></label>
+        <label>Email <input type="email" name="email" required autocomplete="email"></label>
+        <label>Firm / Company &amp; Role <input type="text" name="firm-role" required autocomplete="organization"></label>
+        <label>Inquiry Type
+          <select name="inquiry-type" required>
+            <option value="">Choose one</option>
+            <option>Pre-Seed Investor</option>
+            <option>Strategic or Referral Partner</option>
+          </select>
+        </label>
+        <label>Brief Note <textarea name="note" rows="3" placeholder="Optional"></textarea></label>
+        <button class="fdr-btn fdr-btn-primary" type="submit">Request access</button>
+        <p class="inv-ok" id="investor-request-ok" role="status" hidden>Request received — Daniel reviews every request personally and will reach out if approved to discuss.</p>
+        <p class="inv-err" id="investor-request-err" role="alert" hidden></p>
+      </form>
+      <p class="inv-fallback">Or email <a href="mailto:daniel@agenthiveinc.com?subject=Investor%20%2F%20Partner%20Access%20Request">daniel@agenthiveinc.com</a> with subject <span>Investor / Partner Access Request</span>.</p>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer class="fd-foot fdx-foot">
@@ -1545,7 +1613,7 @@ body.home h1,body.home h2,body.home h3{font-family:var(--fdr-display);letter-spa
       </div>
       <style>@media(min-width:601px){.fdx-foot-cols.fdx-foot-cols4{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><nav class="fdx-foot-cols fdx-foot-cols4" aria-label="Footer">
         <div><p class="fdx-foot-h">Offers</p><a href="/offers/" data-ph-from="home-footer-offers">All offers</a><a href="/deploy/" data-ph-from="home-footer-offers">Website chat assistant (Deploy in 2 Minutes)</a><a href="/freight-ops-ai-agent/" data-ph-from="footer-offers">Freight Ops AI Agent</a></div>
-        <div><p class="fdx-foot-h">Company</p><a href="/consult">Enterprise services</a><a href="/#story">Our story</a><a href="/#credentials">Credentials</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a><a href="https://agenthiveinc.com/post-quantum?from=fd-footer" data-ph-cta="pq-entry" data-ph-from="fd-footer">Stay safe: post-quantum readiness</a></div>
+        <div><p class="fdx-foot-h">Company</p><a href="/consult">Enterprise services</a><a href="/#story">Our story</a><a href="/#credentials">Credentials</a><a href="https://agenthiveinc.com/about">About</a><a href="/questions/">Questions</a><a href="/#investors">Investors &amp; Partners (By Request)</a><a href="https://agenthiveinc.com/post-quantum?from=fd-footer" data-ph-cta="pq-entry" data-ph-from="fd-footer">Stay safe: post-quantum readiness</a></div>
         <div class="fdx-foot-guides"><p class="fdx-foot-h">Guides</p><a href="/burn-check/" data-ph-from="footer-guides">Free burn check</a><a href="/sample-audit/" data-ph-from="footer-guides">Sample audit</a><a href="/cut-ai-agent-spend/" data-ph-from="footer-guides">Cut AI agent spend</a><a href="/grok-bot-usage-audit/" data-ph-from="footer-guides">Bot usage audit</a><a href="/claude-code-team-spend/" data-ph-from="footer-guides">Claude Code spend</a><a href="/guides/" data-ph-from="footer-guides">All guides</a></div><div><p class="fdx-foot-h">Legal</p><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/disclosure">Disclosure</a></div>
       </nav>
     </div>
@@ -1576,7 +1644,7 @@ body.home h1,body.home h2,body.home h3{font-family:var(--fdr-display);letter-spa
 (function(){
   var bar=document.querySelector(".sticky-cta");
   if(!bar) return;
-  var targets=[document.getElementById("fdr-hero-cta"),document.getElementById("pay")].filter(Boolean);
+  var targets=[document.getElementById("fdr-hero-cta"),document.getElementById("pay"),document.getElementById("investors")].filter(Boolean);
   if(!targets.length) return;
   var visible=typeof Set==="function"?new Set():null;
   function inView(el){
@@ -1603,6 +1671,42 @@ body.home h1,body.home h2,body.home h3{font-family:var(--fdr-display);letter-spa
     addEventListener("resize",sync);
   }
   sync();
+})();
+</script>
+<script>
+(function(){
+  var form=document.getElementById("investor-request-form");
+  if(!form) return;
+  var ok=document.getElementById("investor-request-ok");
+  var err=document.getElementById("investor-request-err");
+  function showOk(){
+    form.classList.add("is-sent");
+    Array.prototype.forEach.call(form.querySelectorAll("label,button,.inv-hp"), function(el){ el.hidden=true; });
+    if(ok) ok.hidden=false;
+    if(err) err.hidden=true;
+  }
+  if(/(?:^|[?&])investor=received(?:&|$)/.test(location.search.slice(1))) showOk();
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if(err){ err.hidden=true; err.textContent=""; }
+    var btn=form.querySelector("button[type=submit]");
+    if(btn) btn.disabled=true;
+    fetch("/", {
+      method:"POST",
+      headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+      body:new URLSearchParams(new FormData(form)).toString()
+    }).then(function(r){
+      if(!r.ok) throw new Error("status "+r.status);
+      showOk();
+      try{ history.replaceState(null,"","/?investor=received#investors"); }catch(e){}
+    }).catch(function(){
+      if(btn) btn.disabled=false;
+      if(err){
+        err.textContent="That request did not send. Email daniel@agenthiveinc.com with subject Investor / Partner Access Request.";
+        err.hidden=false;
+      }
+    });
+  });
 })();
 </script>
 </body>
