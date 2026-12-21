@@ -8,7 +8,9 @@ const calc = readSite("missed-call-cost-calculator/index.html");
 const FORBIDDEN = /pay a dime|zero commitment|earth mover|ainexus360|netlify\.app|money-back|free trial|\$70k/i;
 
 test("homepage hero and #pay offer lead with the locked First Deploy price", () => {
-  assert.match(home, /<h1 class="reveal">An AI front desk built around your business — \$500 setup \+ \$100\/mo\.<\/h1>/);
+  const h1 = home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/);
+  assert.ok(h1, "homepage h1 present");
+  assert.equal(h1[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "An AI front desk built around your business — $500 setup + $100/mo.");
   assert.match(home, /Stop losing customers to missed calls and manual intake/);
   assert.match(home, /70\+ live AI apps in production\./);
   assert.match(home, /id="pay"[\s\S]*Simple, fixed pricing/);
@@ -18,6 +20,8 @@ test("homepage hero and #pay offer lead with the locked First Deploy price", () 
   assert.match(home, /href="\/triage\?from=home-pay"[^>]*data-ph-cta="triage"[^>]*data-ph-from="home-pay"[^>]*>Book a free 30-minute call/);
   assert.match(home, /href="tel:\+13203356186"[^>]*data-ph-cta="demo-call"[^>]*data-ph-from="home-pay"[^>]*>Hear the live AI demo: \(320\) 335-6186/);
   assert.match(home, /id="pay"[\s\S]*?<a [^>]*href="\/consult"[^>]*>Running AI in production\? Explore enterprise services from AgentHive Inc/);
+  assert.match(home, /#0B0D10/);
+  assert.match(home, /#F7F5F0/);
   assert.doesNotMatch(home, FORBIDDEN);
 });
 

@@ -737,10 +737,8 @@
 <link rel="apple-touch-icon" href="https://agenthiveinc.com/fd-brand/fd-apple-touch-icon-20261106.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400..800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="preconnect" href="https://agenthiveinc.com">
-<link rel="preload" as="image" href="https://agenthiveinc.com/fd-brand/fd-hero-coast-20261106.webp" media="(min-width: 701px)" fetchpriority="high">
-<link rel="preload" as="image" href="https://agenthiveinc.com/fd-brand/fd-hero-coast-480-20261106.webp" media="(max-width: 700px)" fetchpriority="high">
 <link rel="stylesheet" href="/assets/brand/fd-brand-20261106.css">
 <link rel="stylesheet" href="/assets/brand/fd-home-20261106.css">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){document.documentElement.classList.add('js');setTimeout(function(){if(!window.__fdm)document.documentElement.classList.remove('js')},2500);}</script>
@@ -846,6 +844,223 @@
 @keyframes hlcPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.6}}
 @media (prefers-reduced-motion:reduce){.hlc-q,.hlc-a{animation:none;opacity:1}.hlc-dot{animation:none}}
 </style>
+<style>
+/* ===== First Deploy hero + #pay redesign (staged preview 2026-12-21) ===== */
+:root{
+  --fdr-obsidian:#0B0D10; --fdr-ink:#15181D; --fdr-bone:#F7F5F0; --fdr-white:#FFFFFF;
+  --fdr-line-dark:#262A31; --fdr-line-light:#D9D5CC; --fdr-mute-dark:#A7ADB7; --fdr-mute-light:#4B515B;
+  --fdr-crimson:#C81E1E; --fdr-crimson-bright:#EF4444; --fdr-crimson-tint:#FBEAEA;
+  --fdr-emerald:#047857; --fdr-emerald-bright:#10B981; --fdr-emerald-tint:#E6F5EE;
+  --fdr-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --fdr-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fdr-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+/* page-wide cohesion overrides (palette only) */
+body.home{background:var(--fdr-bone);color:var(--fdr-obsidian);font-family:var(--fdr-body)}
+body.home h1,body.home h2,body.home h3{font-family:var(--fdr-display);letter-spacing:-.02em}
+.fdr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.fdr-eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--fdr-mono);font-size:.78rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--fdr-mute-dark);margin:0}
+.fdr-eyebrow--ink{color:var(--fdr-mute-light)}
+.fdr-sq{width:9px;height:9px;background:var(--fdr-emerald-bright);flex:none}
+.fdr-eyebrow--ink .fdr-sq{background:var(--fdr-emerald)}
+
+.fdr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:3px;font-family:var(--fdr-display);font-weight:600;font-size:1.02rem;line-height:1.2;text-decoration:none;border:1px solid transparent;text-align:center;transition:background .15s,border-color .15s}
+.fdr-btn-primary{background:var(--fdr-emerald);color:#fff;border-color:var(--fdr-emerald)}
+.fdr-btn-primary:hover{background:#036149;border-color:#036149}
+.fdr-btn-ghost{background:transparent;color:var(--fdr-bone);border-color:#3A404A}
+.fdr-btn-ghost:hover{border-color:var(--fdr-bone)}
+.fdr-btn-bone{background:var(--fdr-bone);color:var(--fdr-obsidian);border-color:var(--fdr-bone)}
+.fdr-btn:focus-visible,.fdr-order-demo:focus-visible{outline:2px solid var(--fdr-emerald-bright);outline-offset:3px}
+
+/* HERO */
+.fdr-hero{background:var(--fdr-obsidian);color:var(--fdr-bone);padding:56px 0 40px;position:relative;border-bottom:1px solid var(--fdr-line-dark)}
+.fdr-hero .wrap{max-width:1240px}
+.fdr-hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+.fdr-copy{display:grid;gap:22px;align-content:center;min-width:0}
+.fdr-hero h1{font-family:var(--fdr-display);font-weight:600;font-size:clamp(2.1rem,3.3vw,3.05rem);line-height:1.06;letter-spacing:-.03em;color:var(--fdr-bone);max-width:20ch;margin:0}
+.fdr-h1-price{color:var(--fdr-emerald-bright);white-space:nowrap}
+
+.fdr-price{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;border:1px solid #343A44;border-radius:4px;background:var(--fdr-ink);max-width:560px}
+.fdr-price-cell{display:grid;gap:4px;padding:14px 22px 16px}
+.fdr-price-k{font-family:var(--fdr-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fdr-mute-dark)}
+.fdr-price-v{font-family:var(--fdr-display);font-weight:700;font-size:clamp(3rem,4.6vw,4.25rem);line-height:1;letter-spacing:-.04em;color:var(--fdr-white);font-variant-numeric:tabular-nums}
+.fdr-price-v span{font-size:.42em;font-weight:600;letter-spacing:-.01em;color:var(--fdr-mute-dark);margin-left:2px}
+.fdr-price-plus{display:flex;align-items:center;justify-content:center;width:44px;border-left:1px solid #343A44;border-right:1px solid #343A44;font-family:var(--fdr-mono);font-size:1.6rem;color:var(--fdr-emerald-bright)}
+
+.fdr-lede{font-size:1.1rem;line-height:1.55;color:#D6D9DE;max-width:36rem;margin:0}
+.fdr-vs{display:grid;gap:6px;border-left:2px solid var(--fdr-crimson-bright);padding:2px 0 2px 16px}
+.fdr-vs-k{font-family:var(--fdr-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fdr-mute-dark);margin:0}
+.fdr-vs ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.fdr-vs li{color:#D6D9DE;font-size:1.02rem}
+.fdr-strike{text-decoration:line-through;text-decoration-color:var(--fdr-crimson-bright);text-decoration-thickness:2px}
+.fdr-vs-you{margin:4px 0 0;color:var(--fdr-bone);font-size:1.05rem}
+.fdr-vs-you span{color:var(--fdr-emerald-bright);font-family:var(--fdr-mono);margin-right:6px}
+.fdr-vs-you b{color:var(--fdr-emerald-bright);font-weight:700;font-variant-numeric:tabular-nums}
+.fdr-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:2px}
+
+/* ledger */
+.fdr-ledger{margin:0;background:var(--fdr-bone);color:var(--fdr-obsidian);border-radius:4px;border:1px solid #343A44;box-shadow:0 0 0 6px rgba(255,255,255,.03);overflow:hidden;min-width:0}
+.fdr-ledger-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--fdr-obsidian);color:var(--fdr-bone);border-bottom:1px solid var(--fdr-line-dark);font-family:var(--fdr-mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.fdr-ledger-meta{color:var(--fdr-mute-dark);letter-spacing:.06em;text-transform:none}
+.fdr-rows{list-style:none;margin:0;padding:0}
+.fdr-row{padding:16px 20px 16px 17px;border-bottom:1px solid var(--fdr-line-light);border-left:4px solid transparent}
+.fdr-row--miss{border-left-color:var(--fdr-crimson);background:var(--fdr-crimson-tint)}
+.fdr-row--ok{border-left-color:var(--fdr-emerald);background:var(--fdr-white)}
+.fdr-row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.fdr-time{font-family:var(--fdr-mono);font-size:.82rem;color:var(--fdr-mute-light);font-variant-numeric:tabular-nums}
+.fdr-tag{font-family:var(--fdr-mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:2px;color:#fff}
+.fdr-tag--miss{background:var(--fdr-crimson)}
+.fdr-tag--ok{background:var(--fdr-emerald)}
+.fdr-row-main{margin:0;font-family:var(--fdr-display);font-weight:600;font-size:1.12rem;line-height:1.3}
+.fdr-row-sub{margin:2px 0 0;font-size:.95rem;color:var(--fdr-mute-light)}
+.fdr-row--miss .fdr-row-sub b{color:var(--fdr-crimson);font-weight:700}
+.fdr-ledger-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--fdr-obsidian);color:var(--fdr-bone);font-size:.9rem}
+.fdr-ledger-foot b{font-family:var(--fdr-mono);font-weight:700;color:var(--fdr-emerald-bright);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* hero sub-strip */
+.fdr-sub{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:28px 56px;margin-top:44px;padding-top:28px;border-top:1px solid var(--fdr-line-dark)}
+.fdr-try-label{font-weight:600;margin:0 0 10px;color:var(--fdr-bone)}
+.fdr-try-form{display:flex;gap:10px;flex-wrap:wrap}
+.fdr-try-form input[type="url"]{flex:1 1 240px;min-height:52px;padding:0 14px;font:inherit;font-size:1rem;border-radius:3px;border:1px solid #3A404A;background:var(--fdr-ink);color:var(--fdr-bone)}
+.fdr-try-form input[type="url"]::placeholder{color:#8B929C}
+.fdr-micro{margin:8px 0 0;font-size:.85rem;color:var(--fdr-mute-dark)}
+.fdr-notes{display:grid;gap:8px;align-content:start;font-size:.88rem;line-height:1.55;color:var(--fdr-mute-dark)}
+.fdr-notes p{margin:0}
+.fdr-notes .tlink{color:var(--fdr-bone)}
+.fdr-hero .proto-hero[hidden]{display:none}
+
+/* #pay */
+.fdr-pay{background:var(--fdr-bone);color:var(--fdr-obsidian);padding:88px 0;scroll-margin-top:6rem}
+.fdr-pay-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:40px 64px;align-items:start}
+.fdr-pay-copy{display:grid;gap:20px;max-width:none}
+.fdr-pay h2{font-size:clamp(2.2rem,3.8vw,3.4rem);line-height:1.02;font-weight:600;margin:0;max-width:14ch}
+.fdr-pay-lede{font-size:1.1rem;line-height:1.6;color:#2A2F36;margin:0;max-width:36rem}
+.fdr-incl{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--fdr-obsidian)}
+.fdr-incl li{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--fdr-line-light);font-family:var(--fdr-display);font-weight:500;font-size:1.08rem}
+.fdr-incl-n{font-family:var(--fdr-mono);font-size:.8rem;color:var(--fdr-emerald);font-weight:700}
+.fdr-order{background:var(--fdr-white);border:1px solid var(--fdr-obsidian);border-radius:4px;box-shadow:6px 6px 0 var(--fdr-obsidian)}
+.fdr-order-head{display:flex;justify-content:space-between;gap:12px;padding:13px 22px;background:var(--fdr-obsidian);color:var(--fdr-bone);font-family:var(--fdr-mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}
+.fdr-order-head span+span{color:var(--fdr-mute-dark);letter-spacing:.04em;text-transform:none}
+.fdr-order-table{width:100%;border-collapse:collapse}
+.fdr-order-table th,.fdr-order-table td{padding:18px 22px;border-bottom:1px solid var(--fdr-line-light);text-align:left;vertical-align:middle}
+.fdr-order-table th{font-family:var(--fdr-display);font-weight:600;font-size:1.1rem}
+.fdr-order-table th span{display:block;font-family:var(--fdr-mono);font-weight:400;font-size:.76rem;color:var(--fdr-mute-light);letter-spacing:.06em;margin-top:2px}
+.fdr-order-table td{text-align:right;font-family:var(--fdr-display);font-weight:700;font-size:2rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fdr-per{font-size:.5em;font-weight:600;color:var(--fdr-mute-light)}
+#pay .fdr-order-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:18px 22px;background:var(--fdr-emerald-tint);border-bottom:1px solid var(--fdr-line-light);font-family:var(--fdr-body);font-size:1rem;color:var(--fdr-obsidian)}
+#pay .fdr-order-total>span{font-family:var(--fdr-mono);font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fdr-mute-light)}
+#pay .fdr-order-total strong{font-family:var(--fdr-display);font-weight:700;font-size:clamp(1.35rem,1.8vw,1.65rem);color:var(--fdr-emerald);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fdr-order-vs{padding:16px 22px;display:grid;gap:3px;border-bottom:1px solid var(--fdr-line-light)}
+.fdr-order-vs p{margin:0}
+.fdr-order-vs .fdr-vs-k{color:var(--fdr-mute-light)}
+.fdr-order-vs .fdr-strike{color:#2A2F36}
+.fdr-order-act{display:grid;gap:8px;padding:20px 22px 6px}
+.fdr-btn-block{width:100%}
+.fdr-order-demo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:600;color:var(--fdr-obsidian);text-underline-offset:3px}
+.fdr-order-fine{margin:0;padding:6px 22px 20px;font-size:.84rem;line-height:1.5;color:var(--fdr-mute-light);text-align:center}
+.fdr-pay-ent{grid-column:1/-1;margin:0}
+
+/* sticky mobile CTA in palette */
+@media(max-width:700px){
+  .sticky-cta{background:rgba(11,13,16,.96);border-top:1px solid var(--fdr-line-dark);grid-template-columns:minmax(0,1fr)}
+  .sticky-cta .fdr-btn{min-height:48px}
+}
+
+@media (max-width: 960px){
+  .fdr-hero{padding:36px 0 32px}
+  .fdr-hero-grid,.fdr-sub{grid-template-columns:minmax(0,1fr);gap:32px}
+  .fdr-sub{margin-top:32px}
+  .fdr-pay-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .fdr-pay{padding:64px 0}
+}
+@media (max-width: 700px){
+  /* mobile: price -> missed-call ledger -> savings -> CTAs, all above the sticky bar */
+  .fdr-hero-grid{display:flex;flex-direction:column;gap:16px}
+  .fdr-copy{display:contents}
+  .fdr-copy .fdr-eyebrow{order:1}
+  .fdr-copy h1{order:2}
+  .fdr-copy .fdr-price{order:3}
+  .fdr-ledger{order:4}
+  .fdr-copy .fdr-cta{order:5}
+  .fdr-copy .fdr-lede{order:6}
+  .fdr-copy .fdr-vs{order:7}
+  .fdr-ledger-foot{display:none}
+  .fdr-row-top{margin-bottom:2px}
+  .fdr-row{padding-top:8px;padding-bottom:8px}
+  .fdr-ledger-head{flex-wrap:nowrap}
+  .fdr-ledger-head span{white-space:nowrap}
+}
+@media (max-width: 480px){
+  .fdr-hero{padding:20px 0 28px}
+  .fdr-hero-grid{gap:13px}
+  .fdr-eyebrow{font-size:.7rem}
+  .fdr-hero h1{font-size:1.7rem;line-height:1.1}
+  .fdr-price-cell{padding:10px 14px 12px}
+  .fdr-price-k{font-size:.66rem;letter-spacing:.08em}
+  .fdr-price-v{font-size:2.6rem}
+  .fdr-price-plus{width:34px;font-size:1.3rem}
+  .fdr-lede{font-size:1rem}
+  .fdr-vs li,.fdr-vs-you{font-size:.96rem}
+  .fdr-cta{display:grid;grid-template-columns:minmax(0,1fr)}
+  .fdr-cta .fdr-btn{width:100%}
+  .fdr-ledger-head,.fdr-ledger-foot{padding:11px 14px}
+  .fdr-ledger-head{font-size:.7rem}
+  .fdr-row{padding:9px 14px 9px 11px}
+  .fdr-row-top{margin-bottom:3px}
+  .fdr-row-main{font-size:1rem}
+  .fdr-row-sub{font-size:.88rem}
+  .fdr-ledger-foot{font-size:.8rem;flex-wrap:wrap}
+  .fdr-order{box-shadow:4px 4px 0 var(--fdr-obsidian)}
+  .fdr-order-table th,.fdr-order-table td{padding:14px 16px}
+  #pay .fdr-order-total,.fdr-order-vs{padding-left:16px;padding-right:16px}
+  .fdr-order-act{padding-left:16px;padding-right:16px}
+  .fdr-order-fine{padding-left:16px;padding-right:16px}
+  .fdr-order-head{padding:12px 16px;flex-wrap:wrap}
+  .fdr-pay{padding:56px 0 calc(56px + 96px)}
+}
+@media (max-width: 340px){
+  .fdr-price-v{font-size:2.2rem}
+  .fdr-hero h1{font-size:1.5rem}
+}
+
+@media (max-width: 360px){
+  .fdr-ledger-meta{display:none}
+  .fdr-ledger-head::after{content:"Example";color:var(--fdr-mute-dark);letter-spacing:.06em;text-transform:none}
+}
+@media (max-width: 340px){
+  .fdr-h1-price{white-space:normal}
+  #pay .fdr-order-total{flex-wrap:wrap}
+  #pay .fdr-order-total strong{white-space:normal}
+  .fdr-ledger-head{flex-wrap:wrap}
+}
+
+@media (max-width: 700px){
+  .fdr-pay-grid{display:flex;flex-direction:column;gap:28px}
+  .fdr-pay-copy{display:contents}
+  .fdr-pay-copy .fdr-eyebrow{order:1}
+  .fdr-pay-copy h2{order:2}
+  .fdr-order{order:3}
+  .fdr-pay-copy .fdr-pay-lede{order:4}
+  .fdr-pay-copy .fdr-incl{order:5}
+  .fdr-pay-ent{order:6}
+  .fdr-pay-grid{gap:18px}
+}
+
+/* legacy email prototype form (target of header/footer #get-prototype links), kept in the hero sub-strip */
+.fdr-hero .fdr-proto{grid-column:1/-1;display:grid;gap:8px;scroll-margin-top:6rem}
+.fdr-proto .proto-form{display:flex;gap:10px;flex-wrap:wrap;max-width:620px}
+.fdr-proto .proto-form input[type="email"]{flex:1 1 240px;min-height:52px;padding:0 14px;font:inherit;font-size:1rem;border-radius:3px;border:1px solid #3A404A;background:var(--fdr-ink);color:var(--fdr-bone)}
+.fdr-proto .proto-form input[type="email"]::placeholder{color:#8B929C}
+.fdr-proto .proto-form .btn{min-height:52px;border-radius:3px;background:transparent;color:var(--fdr-bone);border:1px solid #3A404A;box-shadow:none;font-family:var(--fdr-display);font-weight:600}
+.fdr-proto .proto-form .btn:hover{border-color:var(--fdr-bone);background:transparent;transform:none}
+.fdr-proto .proto-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fdr-proto .proto-micro,.fdr-proto .proto-msg{margin:0;font-size:.85rem;color:var(--fdr-mute-dark)}
+@media (max-width:480px){.fdr-proto .proto-form .btn{width:100%}}
+@media (max-width:700px){
+  .sticky-cta.is-suppressed{display:none}
+}
+</style>
 <link rel="describedby" href="/llms.txt">
 </head>
 <body class="home has-sticky-cta">
@@ -885,48 +1100,83 @@
 
 <main id="main">
 
-<!-- HERO -->
-<section class="hero band band--abyss on-dark">
-  <div class="hero-sea" aria-hidden="true"><div class="contours"></div><div class="glow"></div></div>
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow reveal">For owner-run businesses</p>
-      <h1 class="reveal">An AI front desk built around your business — $500 setup + $100/mo.</h1>
-      <p class="lede reveal">Stop losing customers to missed calls and manual intake. See a working preview built from your site, then launch for a flat $500 setup and $100/mo instead of paying for a full-time receptionist or per-minute call center.</p>
-      <p class="fine hero-proof reveal">U.S. Army veteran. Former Top Secret clearance holder. SAFe 5.1 Agilist. 20+ years in enterprise IT and telecom. 70+ live AI apps in production. Builds with Cursor and AI agents every day.</p>
-      <div class="hero-actions reveal deploy-hero" id="try-deploy">
-        <p class="deploy-try-label">See your assistant, built from your site:</p>
-        <form class="deploy-try-form" action="/deploy/" method="get">
-          <input id="hero-site-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://yourbusiness.com" aria-label="Your website address">
-          <button type="submit" class="btn btn-primary">Build my preview →</button>
-        </form>
-        <p class="proto-micro">Answers only from your website · No card needed to see your preview</p>
+<!-- HERO (redesign 2026-12-21: offer-first ledger) -->
+<section class="hero band fdr-hero" aria-labelledby="fdr-h1">
+  <div class="wrap fdr-hero-grid">
+    <div class="fdr-copy">
+      <p class="fdr-eyebrow reveal"><span class="fdr-sq" aria-hidden="true"></span>For owner-run businesses · AI front desk</p>
+      <h1 class="reveal" id="fdr-h1">An AI front desk built around your business — <span class="fdr-h1-price">$500 setup + $100/mo.</span></h1>
+
+      <div class="fdr-price reveal" role="group" aria-label="Fixed price: $500 setup plus $100 per month">
+        <div class="fdr-price-cell"><span class="fdr-price-k">Setup · one-time</span><span class="fdr-price-v">$500</span></div>
+        <div class="fdr-price-plus" aria-hidden="true">+</div>
+        <div class="fdr-price-cell"><span class="fdr-price-k">Monthly · flat</span><span class="fdr-price-v">$100<span>/mo</span></span></div>
       </div>
-      <div class="hero-actions reveal proto-hero" id="get-prototype">
-        <form class="proto-form" data-proto-hero data-from="hero-primary" action="/triage" method="get" novalidate>
-          <input type="email" name="email" required autocomplete="email" placeholder="Work email" aria-label="Work email">
-          <input type="text" name="website_confirm" class="proto-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button type="submit" class="btn btn-primary">Get My Free Prototype →</button>
-        </form>
-        <p class="proto-msg" role="alert"></p>
-        <p class="proto-micro">Takes 30 seconds. No credit card or sales call required to start.</p>
+
+      <p class="fdr-lede reveal">Stop losing customers to missed calls and manual intake. Every missed call is a customer who dials the next business on the list.</p>
+
+      <div class="fdr-vs reveal" aria-label="What you pay instead">
+        <p class="fdr-vs-k">Instead of paying for</p>
+        <ul>
+          <li><span class="fdr-strike">A full-time receptionist or desk salary</span></li>
+          <li><span class="fdr-strike">Per-minute answering-service bills</span></li>
+        </ul>
+        <p class="fdr-vs-you"><span aria-hidden="true">→</span> You pay a flat <b>$500 setup + $100/mo</b></p>
       </div>
-      <p class="fine reveal">Run a small business? Get a chat assistant for your website in 2 minutes. <a class="tlink" href="/deploy/" data-ph-cta="deploy" data-ph-from="home-body">See how it works</a></p>
-      <p class="hero-triage-link reveal"><a class="tlink" href="#rebuild" data-ph-cta="see-rebuild" data-ph-from="hero-secondary">See a real rebuild (anonymized)</a></p>
-      <p class="fine reveal">The preview shows you the work up front. Once you approve it, the price is fixed and agreed in writing before launch work starts.</p>
-      <p class="fine reveal">70+ live AI apps in production.</p>
-      <p class="fine hero-fine reveal">Live AI demo: <a class="tlink" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="home-hero">(320) 335-6186</a>.</p>
+
+      <div class="fdr-cta reveal hero-actions" id="fdr-hero-cta">
+        <a class="fdr-btn fdr-btn-primary" href="#pay" data-ph-cta="pricing" data-ph-from="home-hero">See pricing &amp; book a call →</a>
+        <a class="fdr-btn fdr-btn-ghost" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="home-hero">Hear the live AI demo · (320) 335-6186</a>
+      </div>
     </div>
-    <div class="hero-art reveal">
-      <picture class="arch">
-        <source media="(max-width:700px)" srcset="https://agenthiveinc.com/fd-brand/fd-hero-coast-480-20261106.webp">
-        <img src="https://agenthiveinc.com/fd-brand/fd-hero-coast-20261106.webp" alt="Aerial view of deep blue Atlantic water meeting a pale sand shore" width="720" height="960" fetchpriority="high">
-      </picture>
-      <div class="hero-live-card" aria-hidden="true">
-        <p class="hlc-q">What are your hours?</p>
-        <p class="hlc-a">Open Tue–Sat, 9–5. Walk-ins welcome — want to book?</p>
-        <p class="hlc-chip"><span class="hlc-dot"></span>Live preview · built from your website</p>
-      </div>
+
+    <figure class="fdr-ledger reveal" aria-labelledby="fdr-ledger-t">
+      <figcaption class="fdr-ledger-head">
+        <span id="fdr-ledger-t">After-hours call log</span>
+        <span class="fdr-ledger-meta">Illustrative example</span>
+      </figcaption>
+      <ol class="fdr-rows">
+        <li class="fdr-row fdr-row--miss">
+          <div class="fdr-row-top"><span class="fdr-time">7:42 PM</span><span class="fdr-tag fdr-tag--miss">Missed</span></div>
+          <p class="fdr-row-main">New customer calls after closing</p>
+          <p class="fdr-row-sub">Goes to voicemail → <b>dials the next business on the list</b></p>
+        </li>
+        <li class="fdr-row fdr-row--ok">
+          <div class="fdr-row-top"><span class="fdr-time">7:42 PM</span><span class="fdr-tag fdr-tag--ok">Answered</span></div>
+          <p class="fdr-row-main">First Deploy answers in your company's name</p>
+          <p class="fdr-row-sub">Captures every caller's details</p>
+        </li>
+        <li class="fdr-row fdr-row--ok">
+          <div class="fdr-row-top"><span class="fdr-time">7:43 PM</span><span class="fdr-tag fdr-tag--ok">Routed</span></div>
+          <p class="fdr-row-main">Urgent request routed to the right person</p>
+          <p class="fdr-row-sub">Details sent right away</p>
+        </li>
+      </ol>
+      <div class="fdr-ledger-foot"><span>AI front desk, built and run by First Deploy</span><b>$500 setup + $100/mo</b></div>
+    </figure>
+  </div>
+
+  <div class="wrap fdr-sub">
+    <div class="fdr-try reveal deploy-hero" id="try-deploy">
+      <p class="fdr-try-label">See your assistant, built from your site:</p>
+      <form class="fdr-try-form" action="/deploy/" method="get">
+        <input id="hero-site-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://yourbusiness.com" aria-label="Your website address">
+        <button type="submit" class="fdr-btn fdr-btn-bone">Build my preview →</button>
+      </form>
+      <p class="fdr-micro">Answers only from your website · No card needed to see your preview</p>
+    </div>
+    <div class="fdr-notes reveal">
+      <p class="hero-proof">U.S. Army veteran. Former Top Secret clearance holder. SAFe 5.1 Agilist. 20+ years in enterprise IT and telecom. 70+ live AI apps in production. Builds with Cursor and AI agents every day.</p>
+      <p>The preview shows you the work up front. Once you approve it, the price is fixed and agreed in writing before launch work starts. <a class="tlink" href="#rebuild" data-ph-cta="see-rebuild" data-ph-from="hero-secondary">See a real rebuild (anonymized)</a></p>
+    </div>
+    <div class="proto-hero fdr-proto" id="get-prototype">
+      <form class="proto-form" data-proto-hero data-from="hero-primary" action="/triage" method="get" novalidate>
+        <input type="email" name="email" required autocomplete="email" placeholder="Work email" aria-label="Work email">
+        <input type="text" name="website_confirm" class="proto-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" class="btn btn-primary">Get My Free Prototype →</button>
+      </form>
+      <p class="proto-msg" role="alert"></p>
+      <p class="proto-micro">Takes 30 seconds. No credit card needed to start.</p>
     </div>
   </div>
 </section>
@@ -1214,23 +1464,45 @@
   .hero-triage-link a { font-weight: 700; }
 </style>
 
-<!-- Keep #pay as a destination for legacy pricing links. -->
-<section class="band band--sand" id="pay" aria-labelledby="pay-heading">
-  <div class="wrap">
-    <div class="section-head pay-offer">
-      <p class="eyebrow">Simple, fixed pricing</p>
+<!-- Keep #pay as a destination for legacy pricing links. (redesign 2026-12-21: deployment order ledger) -->
+<section class="band fdr-pay" id="pay" aria-labelledby="pay-heading">
+  <div class="wrap fdr-pay-grid">
+    <div class="fdr-pay-copy pay-offer">
+      <p class="fdr-eyebrow fdr-eyebrow--ink"><span class="fdr-sq" aria-hidden="true"></span>Simple, fixed pricing</p>
       <h2 id="pay-heading">Stop losing customers to missed calls.</h2>
-      <p class="pay-price-line"><strong>$500 setup + $100/mo</strong></p>
-      <p>Every missed call is a customer who dials the next business on the list. First Deploy builds and runs an AI front desk that answers in your company's name, captures every caller's details, and routes urgent requests — for $500 setup and $100/mo instead of a full-time desk salary or per-minute answering-service bills.</p>
-      <div class="hero-actions pay-actions">
-        <a class="btn btn-primary" href="/triage?from=home-pay" data-ph-cta="triage" data-ph-from="home-pay">Book a free 30-minute call</a>
-        <a class="tlink pay-demo" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="home-pay">Hear the live AI demo: (320) 335-6186</a>
-      </div>
-      <p class="fine pay-enterprise"><a class="tlink" href="/consult" data-ph-cta="enterprise" data-ph-from="home-enterprise">Running AI in production? Explore enterprise services from AgentHive Inc →</a></p>
+      <p class="fdr-pay-lede">Every missed call is a customer who dials the next business on the list. First Deploy builds and runs an AI front desk that answers in your company's name, captures every caller's details, and routes urgent requests — for $500 setup and $100/mo instead of a full-time desk salary or per-minute answering-service bills.</p>
+      <ul class="fdr-incl">
+        <li><span class="fdr-incl-n">01</span>Answers in your company's name</li>
+        <li><span class="fdr-incl-n">02</span>Captures every caller's details</li>
+        <li><span class="fdr-incl-n">03</span>Routes urgent requests</li>
+        <li><span class="fdr-incl-n">04</span>Working preview built from your site, before launch</li>
+      </ul>
     </div>
+
+    <div class="fdr-order">
+      <div class="fdr-order-head"><span>Deployment order</span><span>First Deploy · AI front desk</span></div>
+      <table class="fdr-order-table">
+        <caption class="fdr-sr">First Deploy pricing</caption>
+        <tbody>
+          <tr><th scope="row">Setup<span>One-time · build and launch</span></th><td>$500</td></tr>
+          <tr><th scope="row">AI front desk<span>Monthly · flat</span></th><td>$100<span class="fdr-per">/mo</span></td></tr>
+        </tbody>
+      </table>
+      <p class="pay-price-line fdr-order-total"><span>Your price</span><strong>$500 setup + $100/mo</strong></p>
+      <div class="fdr-order-vs">
+        <p class="fdr-vs-k">Instead of</p>
+        <p><span class="fdr-strike">A full-time desk salary</span></p>
+        <p><span class="fdr-strike">Per-minute answering-service bills</span></p>
+      </div>
+      <div class="fdr-order-act pay-actions">
+        <a class="fdr-btn fdr-btn-primary fdr-btn-block" href="/triage?from=home-pay" data-ph-cta="triage" data-ph-from="home-pay">Book a free 30-minute call</a>
+        <a class="fdr-order-demo pay-demo" href="tel:+13203356186" data-ph-cta="demo-call" data-ph-from="home-pay">Hear the live AI demo: (320) 335-6186</a>
+      </div>
+      <p class="fdr-order-fine">Once you approve the preview, the price is fixed and agreed in writing before launch work starts.</p>
+    </div>
+    <p class="fine pay-enterprise fdr-pay-ent"><a class="tlink" href="/consult" data-ph-cta="enterprise" data-ph-from="home-enterprise">Running AI in production? Explore enterprise services from AgentHive Inc →</a></p>
   </div>
 </section>
-
 <!-- FAQ + CONTACT -->
 <section class="band band--shell faq" id="faq">
   <div class="wrap faq-grid">
@@ -1291,7 +1563,7 @@
 <script src="/assets/brand/fd-chrome-20261110.js" defer></script>
 
 <div class="sticky-cta" aria-label="Get started">
-  <a class="btn btn-primary" href="#get-prototype" data-ph-cta="prototype" data-ph-from="sticky">Get my free prototype</a>
+  <a class="fdr-btn fdr-btn-primary" href="#pay" data-ph-cta="pricing" data-ph-from="sticky">See pricing · $500 setup + $100/mo</a>
 </div>
 <script src="/assets/src.js" defer></script>
 <script src="/assets/ph.js" defer data-posthog-project="598301"></script>
@@ -1300,5 +1572,38 @@
 <form hidden method='post' name='fd-lead'><input type="hidden" name="form-name" value="fd-lead"><input name="name"><input name="business"><input name="phone"><input name="email"><input name="target"><input name="from"><input name="page"><input name="bot-field"></form>
 <script src="/assets/lead.js" defer></script>
 <script src="/assets/brand/fd-motion-20261106.js" defer></script>
+<script>
+(function(){
+  var bar=document.querySelector(".sticky-cta");
+  if(!bar) return;
+  var targets=[document.getElementById("fdr-hero-cta"),document.getElementById("pay")].filter(Boolean);
+  if(!targets.length) return;
+  var visible=typeof Set==="function"?new Set():null;
+  function inView(el){
+    var r=el.getBoundingClientRect();
+    return r.bottom>0 && r.top<window.innerHeight;
+  }
+  function sync(){
+    var hide=false;
+    if(visible) hide=visible.size>0;
+    else hide=targets.some(inView);
+    bar.classList.toggle("is-suppressed", hide);
+  }
+  if("IntersectionObserver" in window && visible){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      sync();
+    },{threshold:0.01});
+    targets.forEach(function(el){io.observe(el);});
+  }else{
+    addEventListener("scroll",sync,{passive:true});
+    addEventListener("resize",sync);
+  }
+  sync();
+})();
+</script>
 </body>
 </html>
