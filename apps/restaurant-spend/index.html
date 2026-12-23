@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e2744">
+<meta name="description" content="Compare Cheney Brothers and Sysco prices per pound, per each, and per ounce. Import order guides, spot price creep, and cost your plates. Made for Rodie's Place, Palm Coast, FL.">
+<title>Restaurant Supplier Cost Calculator — Rodie's Place</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Restaurant Supplier Cost Calculator">
+<meta property="og:description" content="Cheney Brothers vs. Sysco, side by side: price per unit, cheapest source, monthly savings, price creep, and plate costs. Example data included to try it out.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Restaurant Supplier Cost Calculator">
+<meta name="twitter:description" content="See where you overpay between your two suppliers — per pound, per each, per ounce — and what switching saves each month.">
+<meta name="twitter:image" content="og.png">
+<style>
+  :root {
+    --navy: #0e2744;
+    --navy-2: #16375f;
+    --ink: #16283d;
+    --muted: #46586c;
+    --line: #d3dfe9;
+    --paper: #f2f5f8;
+    --card: #ffffff;
+    --accent: #0e7c7b;
+    --accent-dark: #0a5f5e;
+    --accent-soft: #e3f2f1;
+    --warn-bg: #fdf3e3;
+    --warn-ink: #7a5410;
+    --bad: #a4262c;
+    --bad-soft: #fbe9ea;
+    --good: #136c3f;
+    --good-soft: #e5f4ec;
+    --shadow: 0 14px 36px rgba(14, 39, 68, 0.10);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 380px at 100% -8%, rgba(14, 124, 123, 0.16), transparent 62%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .skip { position: absolute; left: 12px; top: -44px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 9; border-radius: 8px; }
+  .skip:focus { top: 12px; }
+  .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; }
+  .site-header { padding: 26px 0 6px; }
+  .brand { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--accent-dark); font-weight: 700; }
+  .mark { width: 16px; height: 16px; border-radius: 50%; border: 4px solid var(--accent); background: #fff; }
+  h1 { margin: 10px 0 0; color: var(--navy); font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.08; letter-spacing: -0.02em; }
+  .lede { max-width: 68ch; margin: 10px 0 0; color: var(--muted); }
+  .banner {
+    margin: 14px 0 0; padding: 10px 14px; border-radius: 12px;
+    background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #ecd9ae; font-weight: 600;
+  }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 0 4px; }
+  nav.toc a {
+    color: var(--navy); text-decoration: none; font-weight: 700; font-size: 0.92rem;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px;
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent-dark); }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 20px; margin: 18px 0; }
+  h2 { margin: 0 0 4px; color: var(--navy); font-size: 1.35rem; letter-spacing: -0.01em; }
+  h3 { color: var(--navy); margin: 20px 0 6px; font-size: 1.05rem; }
+  .sub { color: var(--muted); margin: 0 0 12px; max-width: 72ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0 4px; }
+  .stat { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fbfcfd; }
+  .stat .k { color: var(--muted); font-size: 0.86rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat .v { color: var(--navy); font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .stat .note { color: var(--muted); font-size: 0.88rem; }
+  .stat.accent { background: var(--accent-soft); border-color: #bfe0de; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 680px; }
+  caption { text-align: left; padding: 10px 12px; color: var(--muted); font-size: 0.9rem; }
+  th, td { padding: 9px 11px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+  thead th { background: var(--navy); color: #fff; border-top: 0; font-size: 0.9rem; }
+  tbody tr:nth-child(even) { background: #f7fafc; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+  .pill-sample { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid #ecd9ae; }
+  .pill-cheap { background: var(--good-soft); color: var(--good); }
+  .pill-bad { background: var(--bad-soft); color: var(--bad); }
+  .pill-neutral { background: #e8eef4; color: var(--navy); }
+  label { font-weight: 700; color: var(--navy); display: block; margin-bottom: 5px; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%; min-height: 44px; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); font: inherit; font-size: 16px;
+  }
+  textarea { min-height: 96px; }
+  select {
+    appearance: none; padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%230e2744' stroke-width='1.8' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 3px solid rgba(14, 124, 123, 0.45); outline-offset: 1px; }
+  .row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .row.tight { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button.btn, a.btn {
+    display: inline-block; min-height: 44px; padding: 10px 16px; border-radius: 12px; border: 1.5px solid var(--navy);
+    background: var(--navy); color: #fff; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; text-align: center;
+  }
+  button.btn:hover, a.btn:hover { background: var(--navy-2); }
+  button.btn.secondary { background: #fff; color: var(--navy); }
+  button.btn.secondary:hover { border-color: var(--accent); color: var(--accent-dark); }
+  button.btn.accent { background: var(--accent); border-color: var(--accent); }
+  button.btn.accent:hover { background: var(--accent-dark); }
+  button.btn.danger { background: #fff; color: var(--bad); border-color: var(--bad); }
+  button.btn.small { min-height: 36px; padding: 6px 11px; font-size: 0.9rem; border-radius: 9px; }
+  .bar-row { display: grid; grid-template-columns: minmax(110px, 1fr) 2.2fr 110px; gap: 10px; align-items: center; padding: 5px 0; font-variant-numeric: tabular-nums; }
+  .bar-track { background: #e8eef4; border-radius: 999px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; min-width: 2px; }
+  .bar-fill.navy { background: var(--navy-2); }
+  .result-box { border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+  .result-box .big { font-size: 1.5rem; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .fieldgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 8px; }
+  .linegrid { display: grid; gap: 8px; grid-template-columns: 2fr 0.8fr 1fr auto; align-items: end; margin-top: 8px; }
+  @media (max-width: 640px) { .linegrid { grid-template-columns: 1fr 0.9fr 1fr; } .linegrid .del { grid-column: 1 / -1; } .bar-row { grid-template-columns: 96px 1.6fr 92px; } }
+  .err { color: var(--bad); font-weight: 600; }
+  .ok { color: var(--good); font-weight: 600; }
+  footer { color: var(--muted); padding: 8px 0 40px; font-size: 0.92rem; }
+  .empty { color: var(--muted); border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; margin-top: 12px; }
+  .hero-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 12px 0 4px; }
+  .hero-card { border: 1.5px solid var(--accent); border-radius: 14px; padding: 14px 16px; background: linear-gradient(180deg, #ffffff, #f4fafa); }
+  .hero-card h3 { margin: 0 0 6px; font-size: 1.12rem; }
+  .hero-card .per { font-size: 1.28rem; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .spark { display: block; margin-top: 4px; }
+  .switchrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .switchrow > div { flex: 1 1 200px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<div class="wrap">
+  <header class="site-header">
+    <p class="brand"><span class="mark" aria-hidden="true"></span> <span id="brandNameText">Rodie&rsquo;s Place</span> &middot; Palm Coast, FL</p>
+    <h1>Restaurant Supplier Cost Calculator</h1>
+    <p class="lede">See where you overpay between Cheney Brothers and Sysco. Bring in each supplier&rsquo;s order guide or invoice lines, and this page lines the same items up side by side in price per pound, per each, or per ounce &mdash; so you can switch an item with your eyes open.</p>
+    <p class="banner" id="sampleBanner" role="status">Example data is loaded below so you can try every feature. It is marked <strong>&ldquo;Example data, not real prices&rdquo;</strong> and stays on this device only. Clear it any time with the button in Step 1.</p>
+  </header>
+
+  <nav class="toc" aria-label="Page sections">
+    <a href="#dashboard">Summary</a>
+    <a href="#usage">Eggs, Dairy &amp; Juice calculator</a>
+    <a href="#import">1. Bring in your prices</a>
+    <a href="#items">2. Your items</a>
+    <a href="#compare">3. Side-by-side compare</a>
+    <a href="#creep">4. Price creep</a>
+    <a href="#plate">5. Plate costing</a>
+  </nav>
+
+  <main id="main">
+    <section class="card" id="dashboard" aria-labelledby="dashboard-h">
+      <h2 id="dashboard-h">Summary</h2>
+      <p class="sub">Monthly spend comes from each item&rsquo;s case price times how many you buy per month. Switch savings come from the side-by-side compare in Step 3.</p>
+      <div class="switchrow" style="margin-bottom:6px">
+        <div>
+          <label for="brandInput">Restaurant name (shows at the top of this page)</label>
+          <input type="text" id="brandInput" value="Rodie's Place" autocomplete="organization">
+          <p class="hint">Hosts: link here with ?name=Your%20Restaurant to brand a demo for another restaurant.</p>
+        </div>
+        <div><button type="button" class="btn secondary" id="brandSaveBtn">Show this name</button></div>
+      </div>
+      <div id="heroPanel"></div>
+      <div id="sampleChipRow"></div>
+      <div class="cards" id="statCards"></div>
+      <h3>Spend by supplier</h3>
+      <div id="bySupplier"></div>
+      <h3>Spend by category</h3>
+      <div id="byCategory"></div>
+      <h3>Top 10 items by dollars per month</h3>
+      <div class="tablewrap" id="top10Wrap"></div>
+      <div class="btnrow">
+        <button type="button" class="btn secondary" id="exportItemsBtn">Download items as CSV</button>
+        <button type="button" class="btn secondary" id="exportCompareBtn">Download compare as CSV</button>
+      </div>
+    </section>
+
+    <section class="card" id="usage" aria-labelledby="usage-h">
+      <h2 id="usage-h">Eggs, Dairy &amp; Juice calculator</h2>
+      <p class="sub">Your three biggest movers, worked from how you actually use them. Eggs: eggs per dish &times; dishes per day &times; days open per week. <span class="brandNameText2">Rodie&rsquo;s Place</span> is open Thursday&ndash;Monday, so the week starts at 5 days &mdash; change it if that changes. Milk and orange juice work the same way by the gallon.</p>
+      <div class="row">
+        <div><label for="uEggsPerDish">Eggs per egg dish</label><input type="number" id="uEggsPerDish" min="0" step="any" value="2"><p class="hint">A two-egg plate = 2</p></div>
+        <div><label for="uDishesPerDay">Egg dishes per day</label><input type="number" id="uDishesPerDay" min="0" step="any" value="120"></div>
+        <div><label for="uDaysPerWeek">Days open per week</label><input type="number" id="uDaysPerWeek" min="0" max="7" step="any" value="5"><p class="hint">Thu&ndash;Mon = 5</p></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label for="uMilkGal">Milk per serving (gallons)</label><input type="number" id="uMilkGal" min="0" step="any" value="0.03"><p class="hint">About 4 fl oz = 0.03 gal</p></div>
+        <div><label for="uMilkServings">Milk servings per day</label><input type="number" id="uMilkServings" min="0" step="any" value="200"></div>
+        <div><label for="uOjGal">OJ per glass (gallons)</label><input type="number" id="uOjGal" min="0" step="any" value="0.0625"><p class="hint">8 fl oz glass = 0.0625 gal</p></div>
+        <div><label for="uOjServings">OJ glasses per day</label><input type="number" id="uOjServings" min="0" step="any" value="80"></div>
+      </div>
+      <div id="usageResults"></div>
+      <p class="hint" id="usageSampleNote"></p>
+    </section>
+
+    <section class="card" id="import" aria-labelledby="import-h">
+      <h2 id="import-h">Step 1 &mdash; Bring in your prices</h2>
+      <p class="sub">Upload a CSV or Excel file from either supplier, paste CSV text, or type items by hand in Step 2. Nothing leaves this browser.</p>
+
+      <div class="switchrow">
+        <div>
+          <label for="presetSel">Which file are you bringing in?</label>
+          <select id="presetSel">
+            <option value="cheney">Cheney Brothers order guide (Cheney Central Excel export)</option>
+            <option value="sysco">Sysco order guide / purchase history (Sysco Shop CSV export)</option>
+            <option value="generic">Generic spreadsheet (you will match the columns)</option>
+          </select>
+          <p class="hint" id="presetHint"></p>
+        </div>
+        <div>
+          <label for="supplierSel">Supplier for this file</label>
+          <select id="supplierSel">
+            <option value="Cheney Brothers">Cheney Brothers</option>
+            <option value="Sysco">Sysco</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <h3>File upload (CSV or Excel)</h3>
+      <label for="fileInput">Choose a .csv or .xlsx file</label>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <p class="hint">Excel files are read right here in the page. If your browser will not open one, save the sheet as CSV in Excel and try that file.</p>
+
+      <h3>Or paste CSV text</h3>
+      <label for="pasteBox">Paste CSV (first row = column names)</label>
+      <textarea id="pasteBox" placeholder="Item,Description,Pack,Price&#10;1234567,Eggs extra large,30 dozen,118.00"></textarea>
+      <div class="btnrow">
+        <button type="button" class="btn accent" id="pasteBtn">Read pasted CSV</button>
+        <button type="button" class="btn secondary" id="tplCheneyBtn">Download Cheney-style template CSV</button>
+        <button type="button" class="btn secondary" id="tplSyscoBtn">Download Sysco-style template CSV</button>
+        <button type="button" class="btn secondary" id="tplGenericBtn">Download generic template CSV</button>
+      </div>
+
+      <div id="mapSection" hidden>
+        <h3>Match your columns</h3>
+        <p class="sub">We matched what we could from the file type you picked. Check each row, then import. Rows with the same supplier item number update that item instead of doubling it.</p>
+        <div class="fieldgrid" id="mapFields"></div>
+        <p class="hint" id="mapPreview"></p>
+        <div class="btnrow">
+          <button type="button" class="btn accent" id="doImportBtn">Import these rows</button>
+          <button type="button" class="btn secondary" id="cancelMapBtn">Cancel</button>
+        </div>
+      </div>
+      <p id="importMsg" role="status" aria-live="polite"></p>
+
+      <h3>Example data</h3>
+      <p class="sub">Breakfast diner examples for both suppliers &mdash; eggs, bacon, sausage, bread, coffee, orange juice, potatoes, butter, pancake mix, cheese, milk, and sugar. <strong>Example data, not real prices.</strong></p>
+      <div class="btnrow">
+        <button type="button" class="btn secondary" id="loadSampleBtn">Load example data</button>
+        <button type="button" class="btn danger" id="clearAllBtn">Clear everything on this device</button>
+      </div>
+      <p class="hint" id="clearMsg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="items" aria-labelledby="items-h">
+      <h2 id="items-h">Step 2 &mdash; Your items</h2>
+      <p class="sub">One row per product from each supplier. Price per unit is worked out from the case price and the pack size, so a 4/5 lb case and a 15 lb case compare fairly.</p>
+      <div class="tablewrap" id="itemsWrap"></div>
+
+      <h3 id="addItemH">Add an item by hand</h3>
+      <form id="addForm">
+        <div class="row">
+          <div><label for="fSupplier">Supplier</label>
+            <select id="fSupplier"><option>Cheney Brothers</option><option>Sysco</option><option>Other</option></select></div>
+          <div><label for="fName">Item name</label><input type="text" id="fName" required placeholder="Eggs, extra large"></div>
+          <div><label for="fSku">Supplier item # (optional)</label><input type="text" id="fSku" placeholder="00229021"></div>
+          <div><label for="fCategory">Category</label><input type="text" id="fCategory" placeholder="Eggs &amp; Dairy"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div><label for="fPackLabel">Pack size as written</label><input type="text" id="fPackLabel" placeholder="4/5 lb, 30 dozen, 6/#10 can"></div>
+          <div><label for="fPackQty">Pack contains (qty)</label><input type="number" id="fPackQty" min="0" step="any" placeholder="20"></div>
+          <div><label for="fPackUnit">Pack unit</label>
+            <select id="fPackUnit">
+              <option value="lb">lb (pounds)</option><option value="oz">oz (ounces)</option>
+              <option value="ct">each / ct (count)</option><option value="dozen">dozen</option>
+              <option value="floz">fl oz</option><option value="gal">gallon</option>
+              <option value="qt">quart</option><option value="pt">pint</option>
+            </select></div>
+          <div><label for="fCasePrice">Price per case / purchase unit ($)</label><input type="number" id="fCasePrice" min="0" step="any" required placeholder="118.00"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div><label for="fQtyMonth">You buy per month (cases)</label><input type="number" id="fQtyMonth" min="0" step="any" placeholder="8"></div>
+          <div><label for="fMatchKey">Same-item label (for comparing)</label><input type="text" id="fMatchKey" placeholder="Eggs, extra large"></div>
+          <div><label for="fInvoiceDate">Price date (for creep check)</label><input type="date" id="fInvoiceDate"></div>
+        </div>
+        <p class="hint">Leave pack qty/unit blank and we will read them from the pack size text. The same-item label groups the Cheney and Sysco versions of one product together; use the same words for both.</p>
+        <div class="btnrow"><button type="submit" class="btn accent">Add item</button></div>
+        <p id="addMsg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" id="compare" aria-labelledby="compare-h">
+      <h2 id="compare-h">Step 3 &mdash; Side-by-side compare</h2>
+      <p class="sub">Same item, both suppliers, priced the same way: per pound, per each, or per fluid ounce. &ldquo;Save if switched&rdquo; uses how much you buy per month and assumes you move that volume to the cheaper supplier.</p>
+      <div class="tablewrap" id="compareWrap"></div>
+    </section>
+
+    <section class="card" id="creep" aria-labelledby="creep-h">
+      <h2 id="creep-h">Step 4 &mdash; Price creep check</h2>
+      <p class="sub">When an item has prices from two or more dates, this flags rises bigger than your limit. Dates come from invoice files you import, earlier prices you add to an item, or the example data.</p>
+      <div class="switchrow">
+        <div>
+          <label for="creepPct">Flag rises over (%)</label>
+          <input type="number" id="creepPct" min="0" max="100" step="0.5" value="5">
+        </div>
+        <div>
+          <label for="creepItemSel">Add an earlier price to an item</label>
+          <select id="creepItemSel"></select>
+        </div>
+        <div><label for="creepDate">Earlier price date</label><input type="date" id="creepDate"></div>
+        <div><label for="creepPrice">Earlier case price ($)</label><input type="number" id="creepPrice" min="0" step="any" placeholder="47.25"></div>
+      </div>
+      <div class="btnrow"><button type="button" class="btn secondary" id="addHistBtn">Save earlier price</button></div>
+      <p id="creepMsg" role="status" aria-live="polite"></p>
+      <div class="tablewrap" id="creepWrap"></div>
+    </section>
+
+    <section class="card" id="plate" aria-labelledby="plate-h">
+      <h2 id="plate-h">Step 5 &mdash; Plate costing</h2>
+      <p class="sub">Build a menu item from ingredients and portion sizes to see its plate cost and food cost percent at your menu price.</p>
+      <div class="row">
+        <div><label for="plateMenuSel">Menu item</label><select id="plateMenuSel"></select></div>
+        <div><label for="plateName">Menu item name</label><input type="text" id="plateName" placeholder="Two eggs any style"></div>
+        <div><label for="platePrice">Menu price ($)</label><input type="number" id="platePrice" min="0" step="any" placeholder="12.95"></div>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="btn accent" id="savePlateBtn">Save menu item</button>
+        <button type="button" class="btn secondary" id="newPlateBtn">New menu item</button>
+        <button type="button" class="btn danger" id="deletePlateBtn">Delete this menu item</button>
+      </div>
+      <h3>Ingredients</h3>
+      <div id="plateLines"></div>
+      <div class="btnrow"><button type="button" class="btn secondary" id="addLineBtn">Add ingredient line</button></div>
+      <div class="result-box" id="plateResult" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span id="brandFooter">Rodie&rsquo;s Place</span> &mdash; your numbers stay in this browser on this device (local storage). Download the CSV files above to keep a copy or share them. Example rows are labeled &ldquo;Example data, not real prices&rdquo; &mdash; replace them with your Cheney Central and Sysco Shop exports before making switch decisions.</p>
+    <p>Pack-size help: &ldquo;4/5 lb&rdquo; means four 5-pound bags (20 lb per case). &ldquo;30 dozen&rdquo; eggs means 360 eggs. Can sizes like &ldquo;#10 can&rdquo; vary, so fix those pack totals by hand in Step 2.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/*__PURE_START__*/
+const UNIT_TABLE = {
+  "lb": { family: "weight", base: "lb", factor: 1 },
+  "lbs": { family: "weight", base: "lb", factor: 1 },
+  "pound": { family: "weight", base: "lb", factor: 1 },
+  "pounds": { family: "weight", base: "lb", factor: 1 },
+  "oz": { family: "weight", base: "lb", factor: 1 / 16 },
+  "ounce": { family: "weight", base: "lb", factor: 1 / 16 },
+  "ounces": { family: "weight", base: "lb", factor: 1 / 16 },
+  "g": { family: "weight", base: "lb", factor: 0.00220462 },
+  "gram": { family: "weight", base: "lb", factor: 0.00220462 },
+  "grams": { family: "weight", base: "lb", factor: 0.00220462 },
+  "kg": { family: "weight", base: "lb", factor: 2.20462 },
+  "ct": { family: "count", base: "each", factor: 1 },
+  "each": { family: "count", base: "each", factor: 1 },
+  "ea": { family: "count", base: "each", factor: 1 },
+  "count": { family: "count", base: "each", factor: 1 },
+  "pc": { family: "count", base: "each", factor: 1 },
+  "pcs": { family: "count", base: "each", factor: 1 },
+  "dozen": { family: "count", base: "each", factor: 12 },
+  "doz": { family: "count", base: "each", factor: 12 },
+  "floz": { family: "volume", base: "fl oz", factor: 1 },
+  "fl oz": { family: "volume", base: "fl oz", factor: 1 },
+  "fluid ounce": { family: "volume", base: "fl oz", factor: 1 },
+  "fluid ounces": { family: "volume", base: "fl oz", factor: 1 },
+  "gal": { family: "volume", base: "fl oz", factor: 128 },
+  "gallon": { family: "volume", base: "fl oz", factor: 128 },
+  "gallons": { family: "volume", base: "fl oz", factor: 128 },
+  "qt": { family: "volume", base: "fl oz", factor: 32 },
+  "quart": { family: "volume", base: "fl oz", factor: 32 },
+  "quarts": { family: "volume", base: "fl oz", factor: 32 },
+  "pt": { family: "volume", base: "fl oz", factor: 16 },
+  "pint": { family: "volume", base: "fl oz", factor: 16 },
+  "pints": { family: "volume", base: "fl oz", factor: 16 },
+  "l": { family: "volume", base: "fl oz", factor: 33.814 },
+  "liter": { family: "volume", base: "fl oz", factor: 33.814 },
+  "liters": { family: "volume", base: "fl oz", factor: 33.814 },
+  "ml": { family: "volume", base: "fl oz", factor: 0.033814 }
+};
+function unitInfo(raw) {
+  if (raw == null) return null;
+  const key = String(raw).toLowerCase().trim().replace(/\./g, "").replace(/\s+/g, " ");
+  if (key === "fl oz" || key === "floz") return UNIT_TABLE["fl oz"];
+  return UNIT_TABLE[key] || null;
+}
+function baseLabelFor(raw) { const u = unitInfo(raw); return u ? u.base : null; }
+function toBaseFactor(raw) { const u = unitInfo(raw); return u ? u.factor : null; }
+function parseMoney(v) {
+  if (v == null) return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  const s = String(v).replace(/[$,]/g, "").trim();
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+function parseQtyNum(v) {
+  if (v == null || v === "") return null;
+  const n = Number(String(v).replace(/,/g, "").trim());
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+function parsePackLabel(label) {
+  if (label == null) return { qty: null, unit: null };
+  const s = String(label).toLowerCase().replace(/,/g, " ").trim();
+  if (!s) return { qty: null, unit: null };
+  const num = "([0-9]+(?:\\.[0-9]+)?)";
+  const unitPat = "(fl\\s*oz|fluid\\s*ounces?|lbs?|pounds?|oz|ounces?|kg|grams?|gal|gallons?|qt|quarts?|pt|pints?|dozen|doz|ct|each|ea|pcs?|count)";
+  let m = s.match(new RegExp(num + "\\s*/\\s*" + num + "\\s*(" + unitPat + ")"));
+  if (m) {
+    const total = parseFloat(m[1]) * parseFloat(m[2]);
+    const unit = m[3].replace(/\s+/g, " ").trim();
+    if (unitInfo(unit)) return { qty: total, unit: unit === "fl oz" ? "floz" : unit };
+  }
+  m = s.match(new RegExp(num + "\\s*/\\s*#\\s*\\d+\\s*cans?"));
+  if (m) return { qty: null, unit: "ct", needsReview: true };
+  m = s.match(new RegExp(num + "\\s+(" + unitPat + ")"));
+  if (m) {
+    const unit = m[2].replace(/\s+/g, " ").trim();
+    if (unitInfo(unit)) return { qty: parseFloat(m[1]), unit: unit === "fl oz" ? "floz" : unit };
+  }
+  m = s.match(new RegExp("(" + unitPat + ")\\s*[x*]\\s*" + num));
+  if (m) {
+    const unit = m[1].replace(/\s+/g, " ").trim();
+    if (unitInfo(unit)) return { qty: parseFloat(m[2]), unit: unit === "fl oz" ? "floz" : unit };
+  }
+  return { qty: null, unit: null };
+}
+function effectivePack(item) {
+  const q = parseQtyNum(item.packQty);
+  const u = item.packUnit ? String(item.packUnit) : null;
+  if (q != null && q > 0 && u && unitInfo(u)) return { qty: q, unit: u };
+  const parsed = parsePackLabel(item.packLabel);
+  if (parsed.qty != null && parsed.qty > 0 && parsed.unit && unitInfo(parsed.unit)) return { qty: parsed.qty, unit: parsed.unit };
+  const pu = item.purchaseUnit ? String(item.purchaseUnit) : null;
+  if (pu && unitInfo(pu)) return { qty: 1, unit: pu };
+  if (parsed.unit && unitInfo(parsed.unit)) return { qty: null, unit: parsed.unit, needsReview: true };
+  return { qty: null, unit: null };
+}
+function pricePerBase(item) {
+  const pack = effectivePack(item);
+  const price = parseMoney(item.casePrice);
+  if (!pack.qty || !pack.unit || price == null) return null;
+  const info = unitInfo(pack.unit);
+  if (!info) return null;
+  const baseQty = pack.qty * info.factor;
+  if (!baseQty) return null;
+  return { value: price / baseQty, base: info.base, family: info.family, baseQtyPerPurchase: baseQty };
+}
+function monthlySpend(item) {
+  const p = parseMoney(item.casePrice);
+  const q = parseQtyNum(item.qtyPerMonth);
+  if (p == null || q == null) return 0;
+  return p * q;
+}
+function monthlyBaseQty(item) {
+  const pp = pricePerBase(item);
+  const q = parseQtyNum(item.qtyPerMonth);
+  if (!pp || q == null) return null;
+  return pp.baseQtyPerPurchase * q;
+}
+function matchKeyFor(name) {
+  return String(name || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+function groupCompare(items, overrideQty) {
+  const groups = new Map();
+  for (const it of items) {
+    const key = String(it.matchKey || matchKeyFor(it.name)).trim() || matchKeyFor(it.name);
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, { key: key, rows: [] });
+    groups.get(key).rows.push(it);
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    const bySupplier = {};
+    for (const r of g.rows) {
+      const sup = r.supplier || "Other";
+      const pp = pricePerBase(r);
+      if (!pp) continue;
+      if (!bySupplier[sup] || pp.value < bySupplier[sup].pp.value) bySupplier[sup] = { item: r, pp: pp };
+    }
+    const suppliers = Object.keys(bySupplier);
+    const entries = suppliers.map(function (s) { return { supplier: s, item: bySupplier[s].item, pp: bySupplier[s].pp }; });
+    entries.sort(function (a, b) { return a.pp.value - b.pp.value; });
+    let savings = 0;
+    let monthlyBase = null;
+    let comparable = false;
+    if (entries.length >= 2) {
+      const cheap = entries[0];
+      const pricey = entries[entries.length - 1];
+      if (cheap.pp.family === pricey.pp.family) {
+        comparable = true;
+        const ov = overrideQty ? parseQtyNum(overrideQty[g.key]) : null;
+        if (ov != null && ov > 0) monthlyBase = ov;
+        else monthlyBase = monthlyBaseQty(pricey.item);
+        if (monthlyBase != null) savings = (pricey.pp.value - cheap.pp.value) * monthlyBase;
+      }
+    }
+    out.push({
+      key: g.key,
+      label: (entries[0] ? entries[0].item.name : g.rows[0].name),
+      entries: entries,
+      comparable: comparable,
+      monthlyBase: monthlyBase,
+      savings: savings,
+      familyNote: entries.length >= 2 && !comparable ? "Units do not line up yet — fix pack sizes in Step 2" : null
+    });
+  }
+  out.sort(function (a, b) { return b.savings - a.savings; });
+  return out;
+}
+function creepReport(items, thresholdPct) {
+  const thr = Number(thresholdPct);
+  const limit = Number.isFinite(thr) ? thr : 5;
+  const out = [];
+  for (const it of items) {
+    const hist = (it.priceHistory || []).slice().filter(function (h) { return h && h.date && parseMoney(h.casePrice) != null; });
+    hist.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    if (hist.length < 2) continue;
+    const pack = effectivePack(it);
+    const info = pack.unit ? unitInfo(pack.unit) : null;
+    const first = parseMoney(hist[0].casePrice);
+    const last = parseMoney(hist[hist.length - 1].casePrice);
+    if (!first || !last) continue;
+    let pct = ((last - first) / first) * 100;
+    let perInfo = null;
+    if (pack.qty && info) perInfo = { first: first / (pack.qty * info.factor), last: last / (pack.qty * info.factor), base: info.base };
+    if (pct > limit) {
+      out.push({ item: it, fromDate: hist[0].date, toDate: hist[hist.length - 1].date, fromPrice: first, toPrice: last, pct: pct, per: perInfo, points: hist.length });
+    }
+  }
+  out.sort(function (a, b) { return b.pct - a.pct; });
+  return out;
+}
+function plateCostCalc(plate, items) {
+  const byId = {};
+  for (const it of items) byId[it.id] = it;
+  let total = 0;
+  const lines = [];
+  let bad = false;
+  for (const ln of plate.lines || []) {
+    const it = byId[ln.itemId];
+    if (!it) { bad = true; lines.push({ line: ln, cost: null, note: "Pick an ingredient" }); continue; }
+    const pp = pricePerBase(it);
+    const q = parseQtyNum(ln.qty);
+    const info = unitInfo(ln.unit);
+    if (!pp || q == null || !info) { bad = true; lines.push({ line: ln, cost: null, note: "Missing price or portion" }); continue; }
+    if (info.family !== pp.family) { bad = true; lines.push({ line: ln, cost: null, note: "Portion unit does not match this item (" + pp.base + ")" }); continue; }
+    const baseQty = q * info.factor;
+    const cost = baseQty * pp.value;
+    total += cost;
+    lines.push({ line: ln, item: it, cost: cost, baseQty: baseQty, base: pp.base });
+  }
+  const menuPrice = parseMoney(plate.menuPrice);
+  const pct = menuPrice && menuPrice > 0 ? (total / menuPrice) * 100 : null;
+  return { total: total, pct: pct, lines: lines, bad: bad };
+}
+function dashboardStats(items, overrideQty) {
+  let total = 0;
+  const bySupplier = {};
+  const byCategory = {};
+  let sampleCount = 0;
+  for (const it of items) {
+    const spend = monthlySpend(it);
+    total += spend;
+    const sup = it.supplier || "Other";
+    bySupplier[sup] = (bySupplier[sup] || 0) + spend;
+    const cat = String(it.category || "Uncategorized").trim() || "Uncategorized";
+    byCategory[cat] = (byCategory[cat] || 0) + spend;
+    if (it.sample) sampleCount += 1;
+  }
+  const top = items.slice().sort(function (a, b) { return monthlySpend(b) - monthlySpend(a); }).slice(0, 10)
+    .map(function (it) { return { item: it, spend: monthlySpend(it) }; });
+  const compare = groupCompare(items, overrideQty);
+  let savings = 0;
+  for (const c of compare) savings += c.savings;
+  return { total: total, bySupplier: bySupplier, byCategory: byCategory, top: top, compare: compare, potentialSavings: savings, sampleCount: sampleCount, count: items.length };
+}
+function parseCSV(text) {
+  const s = String(text || "").replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQ = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (s[i + 1] === '"') { field += '"'; i++; }
+        else inQ = false;
+      } else field += ch;
+    } else if (ch === '"') {
+      inQ = true;
+    } else if (ch === ",") {
+      row.push(field); field = "";
+    } else if (ch === "\r") {
+      // handled with \n
+    } else if (ch === "\n") {
+      row.push(field); field = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.length > 1 || row[0] !== "") rows.push(row);
+  const clean = rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+  if (!clean.length) return { headers: [], rows: [] };
+  const headers = clean[0].map(function (h) { return String(h).trim(); });
+  return { headers: headers, rows: clean.slice(1) };
+}
+function csvEscape(v) {
+  const s = v == null ? "" : String(v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function toCSV(headers, rows) {
+  const lines = [headers.map(csvEscape).join(",")];
+  for (const r of rows) lines.push(headers.map(function (h) { return csvEscape(r[h]); }).join(","));
+  return lines.join("\r\n") + "\r\n";
+}
+const FIELD_DEFS = [
+  { key: "name", label: "Item name", required: true, synonyms: ["description", "item description", "product", "product name", "item name", "name", "desc"] },
+  { key: "sku", label: "Supplier item #", synonyms: ["item #", "item number", "item no", "item", "sku", "supc", "product code", "item code", "code"] },
+  { key: "brand", label: "Brand", synonyms: ["brand", "manufacturer"] },
+  { key: "matchKey", label: "Same-item label (optional)", synonyms: ["match key", "item group", "group", "common name"] },
+  { key: "packLabel", label: "Pack size as written", synonyms: ["pack", "pack size", "packsize", "size", "packaging"] },
+  { key: "packQty", label: "Pack contains (qty, optional)", synonyms: ["pack qty", "pack quantity", "qty per case", "case qty", "units per case"] },
+  { key: "packUnit", label: "Pack unit (optional)", synonyms: ["uom", "unit of measure", "purchase unit", "unit", "u o m", "selling unit"] },
+  { key: "casePrice", label: "Price per case / purchase unit", synonyms: ["price", "case price", "cost", "unit price", "extended price", "amount", "your price", "contract price", "list price"] },
+  { key: "unitPrice", label: "Price per lb/each (optional)", synonyms: ["price per lb", "price per pound", "per lb", "price per each", "price per unit", "unit cost"] },
+  { key: "qtyPerMonth", label: "Buy per month (cases, optional)", synonyms: ["qty per month", "quantity per month", "monthly qty", "cases per month", "qty", "quantity", "ordered qty"] },
+  { key: "category", label: "Category", synonyms: ["category", "cat", "department", "storage", "group"] },
+  { key: "invoiceDate", label: "Invoice / price date (optional)", synonyms: ["date", "invoice date", "delivery date", "order date", "price date"] }
+];
+const PRESETS = {
+  cheney: {
+    label: "Cheney Brothers",
+    hint: "Cheney Central order guides export as OrderGuide.xlsx with item number, description, brand, pack size, unit, and contract price. Invoice lines add quantity, weight, unit price, extended price, invoice number, and date.",
+    priority: { sku: ["item#", "item #", "item number"], packLabel: ["packsize", "pack size", "pack"], packUnit: ["uom", "unit"], category: ["storage", "category"] }
+  },
+  sysco: {
+    label: "Sysco",
+    hint: "Sysco Shop lists export to CSV from Lists → Purchase History or Order Guides → Export List, with pricing turned on. Columns usually carry item, description, pack, unit, and price.",
+    priority: { sku: ["supc", "item #", "item number"], packLabel: ["pack", "pack size"], packUnit: ["uom", "unit"], casePrice: ["price", "case price"] }
+  },
+  generic: { label: "Generic", hint: "Match each column yourself. Only item name and a price are required.", priority: {} }
+};
+function normalizeHeader(h) {
+  return String(h || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+function presetMapping(headers, presetName) {
+  const preset = PRESETS[presetName] || PRESETS.generic;
+  const norm = headers.map(normalizeHeader);
+  const mapping = {};
+  const used = {};
+  for (const f of FIELD_DEFS) {
+    const pri = (preset.priority && preset.priority[f.key]) || [];
+    let found = -1;
+    for (const p of pri) {
+      const idx = norm.indexOf(normalizeHeader(p));
+      if (idx >= 0 && !used[idx]) { found = idx; break; }
+    }
+    if (found < 0) {
+      for (const syn of f.synonyms) {
+        const idx = norm.indexOf(normalizeHeader(syn));
+        if (idx >= 0 && !used[idx]) { found = idx; break; }
+      }
+    }
+    if (found < 0) {
+      for (let i = 0; i < norm.length; i++) {
+        if (used[i]) continue;
+        for (const syn of f.synonyms) {
+          const s = normalizeHeader(syn);
+          if (s && norm[i].indexOf(s) >= 0) { found = i; break; }
+        }
+        if (found >= 0) break;
+      }
+    }
+    mapping[f.key] = found >= 0 ? found : -1;
+    if (found >= 0) used[found] = true;
+  }
+  return mapping;
+}
+function rowsToItems(rows, headers, mapping, supplierDefault) {
+  const items = [];
+  let skipped = 0;
+  function cell(row, key) {
+    const idx = mapping[key];
+    if (idx == null || idx < 0 || idx >= row.length) return "";
+    return String(row[idx] == null ? "" : row[idx]).trim();
+  }
+  for (const row of rows) {
+    const name = cell(row, "name");
+    if (!name) { skipped += 1; continue; }
+    let casePrice = parseMoney(cell(row, "casePrice"));
+    const unitPrice = parseMoney(cell(row, "unitPrice"));
+    let packQty = parseQtyNum(cell(row, "packQty"));
+    const rawPackUnit = cell(row, "packUnit") || null;
+    let packUnit = rawPackUnit && unitInfo(rawPackUnit) ? rawPackUnit : null;
+    const purchaseUnitRaw = rawPackUnit && !unitInfo(rawPackUnit) ? rawPackUnit : null;
+    const packLabel = cell(row, "packLabel") || null;
+    if ((packQty == null || !packUnit) && packLabel) {
+      const parsed = parsePackLabel(packLabel);
+      if (packQty == null) packQty = parsed.qty;
+      if (!packUnit) packUnit = parsed.unit;
+    }
+    if (casePrice == null && unitPrice != null && packQty != null && packUnit && unitInfo(packUnit)) {
+      casePrice = unitPrice * packQty * unitInfo(packUnit).factor;
+    }
+    if (casePrice == null) { skipped += 1; continue; }
+    const matchRaw = cell(row, "matchKey");
+    const brand = cell(row, "brand");
+    const displayName = brand && name.toLowerCase().indexOf(brand.toLowerCase()) < 0 ? name : name;
+    const dateRaw = cell(row, "invoiceDate");
+    const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : null;
+    const item = {
+      id: "imp-" + Math.random().toString(36).slice(2, 10),
+      supplier: supplierDefault || "Other",
+      name: displayName,
+      sku: cell(row, "sku") || "",
+      brand: brand || "",
+      category: cell(row, "category") || "Uncategorized",
+      packLabel: packLabel || "",
+      packQty: packQty,
+      packUnit: packUnit || "",
+      purchaseUnit: purchaseUnitRaw || packUnit || "",
+      casePrice: casePrice,
+      qtyPerMonth: parseQtyNum(cell(row, "qtyPerMonth")),
+      matchKey: matchRaw ? matchKeyFor(matchRaw) : matchKeyFor(displayName),
+      priceHistory: isoDate ? [{ date: isoDate, casePrice: casePrice }] : [],
+      sample: false
+    };
+    items.push(item);
+  }
+  return { items: items, skipped: skipped };
+}
+let sampleSeq = 0;
+function sampleItem(supplier, name, matchKey, category, packLabel, packQty, packUnit, casePrice, qtyPerMonth, history) {
+  sampleSeq += 1;
+  return {
+    id: "sample-" + sampleSeq,
+    supplier: supplier,
+    name: name,
+    sku: "",
+    brand: "",
+    category: category,
+    packLabel: packLabel,
+    packQty: packQty,
+    packUnit: packUnit,
+    purchaseUnit: "cs",
+    casePrice: casePrice,
+    qtyPerMonth: qtyPerMonth,
+    matchKey: matchKeyFor(matchKey),
+    priceHistory: history || [{ date: "2026-11-01", casePrice: casePrice }],
+    sample: true
+  };
+}
+function buildSampleItems() {
+  sampleSeq = 0;
+  const C = "Cheney Brothers";
+  const S = "Sysco";
+  return [
+    sampleItem(C, "Eggs, extra large", "Eggs, extra large", "Eggs & Dairy", "30 dozen", 360, "ct", 118.00, 8, [{ date: "2026-08-03", casePrice: 98.00 }, { date: "2026-09-07", casePrice: 104.00 }, { date: "2026-10-05", casePrice: 111.00 }, { date: "2026-11-02", casePrice: 118.00 }]),
+    sampleItem(S, "Eggs, extra large", "Eggs, extra large", "Eggs & Dairy", "30 dozen", 360, "ct", 132.00, 8, [{ date: "2026-08-03", casePrice: 112.00 }, { date: "2026-09-07", casePrice: 118.00 }, { date: "2026-10-05", casePrice: 126.00 }, { date: "2026-11-02", casePrice: 132.00 }]),
+    sampleItem(C, "Bacon, sliced", "Bacon, sliced", "Meat", "1/15 lb", 15, "lb", 52.50, 6, [{ date: "2026-08-03", casePrice: 47.25 }, { date: "2026-11-02", casePrice: 52.50 }]),
+    sampleItem(S, "Bacon, sliced", "Bacon, sliced", "Meat", "1/15 lb", 15, "lb", 45.00, 6),
+    sampleItem(C, "Pork sausage links", "Pork sausage links", "Meat", "1/10 lb", 10, "lb", 31.00, 5),
+    sampleItem(S, "Pork sausage links", "Pork sausage links", "Meat", "1/10 lb", 10, "lb", 34.90, 5),
+    sampleItem(C, "White sandwich bread", "White sandwich bread", "Bread & Bakery", "12 ct", 12, "ct", 21.00, 10),
+    sampleItem(S, "White sandwich bread", "White sandwich bread", "Bread & Bakery", "12 ct", 12, "ct", 18.60, 10),
+    sampleItem(C, "Coffee, ground", "Coffee, ground", "Beverages", "4/5 lb", 20, "lb", 96.00, 2, [{ date: "2026-08-03", casePrice: 89.00 }, { date: "2026-11-02", casePrice: 96.00 }]),
+    sampleItem(S, "Coffee, ground", "Coffee, ground", "Beverages", "4/5 lb", 20, "lb", 88.00, 2),
+    sampleItem(C, "Orange juice", "Orange juice", "Beverages", "4/1 gal", 4, "gal", 26.40, 6, [{ date: "2026-08-03", casePrice: 24.00 }, { date: "2026-09-07", casePrice: 24.80 }, { date: "2026-10-05", casePrice: 25.60 }, { date: "2026-11-02", casePrice: 26.40 }]),
+    sampleItem(S, "Orange juice", "Orange juice", "Beverages", "4/1 gal", 4, "gal", 24.80, 6, [{ date: "2026-08-03", casePrice: 26.20 }, { date: "2026-09-07", casePrice: 25.80 }, { date: "2026-10-05", casePrice: 25.20 }, { date: "2026-11-02", casePrice: 24.80 }]),
+    sampleItem(C, "Hash browns, shredded frozen", "Hash browns, shredded frozen", "Frozen", "6/2 lb", 12, "lb", 14.40, 4),
+    sampleItem(S, "Hash browns, shredded frozen", "Hash browns, shredded frozen", "Frozen", "6/2 lb", 12, "lb", 16.20, 4),
+    sampleItem(C, "Butter, quarters", "Butter, quarters", "Eggs & Dairy", "36/1 lb", 36, "lb", 118.80, 3),
+    sampleItem(S, "Butter, quarters", "Butter, quarters", "Eggs & Dairy", "36/1 lb", 36, "lb", 111.60, 3),
+    sampleItem(C, "Pancake mix", "Pancake mix", "Pantry", "1/50 lb", 50, "lb", 24.90, 2),
+    sampleItem(S, "Pancake mix", "Pancake mix", "Pantry", "1/50 lb", 50, "lb", 27.40, 2),
+    sampleItem(C, "Cheddar cheese, sliced", "Cheddar cheese, sliced", "Eggs & Dairy", "4/5 lb", 20, "lb", 62.00, 3),
+    sampleItem(S, "Cheddar cheese, sliced", "Cheddar cheese, sliced", "Eggs & Dairy", "4/5 lb", 20, "lb", 58.00, 3),
+    sampleItem(C, "Milk, whole", "Milk, whole", "Eggs & Dairy", "4/1 gal", 4, "gal", 15.60, 12, [{ date: "2026-08-03", casePrice: 14.20 }, { date: "2026-09-07", casePrice: 14.60 }, { date: "2026-10-05", casePrice: 15.10 }, { date: "2026-11-02", casePrice: 15.60 }]),
+    sampleItem(S, "Milk, whole", "Milk, whole", "Eggs & Dairy", "4/1 gal", 4, "gal", 14.40, 12, [{ date: "2026-08-03", casePrice: 14.90 }, { date: "2026-09-07", casePrice: 14.70 }, { date: "2026-10-05", casePrice: 14.50 }, { date: "2026-11-02", casePrice: 14.40 }]),
+    sampleItem(C, "Sugar, granulated", "Sugar, granulated", "Pantry", "1/50 lb", 50, "lb", 31.20, 2),
+    sampleItem(S, "Sugar, granulated", "Sugar, granulated", "Pantry", "1/50 lb", 50, "lb", 29.80, 2)
+  ];
+}
+function buildSamplePlates(items) {
+  function find(supplier, key) {
+    const hit = items.find(function (i) { return i.supplier === supplier && i.matchKey === matchKeyFor(key); });
+    return hit ? hit.id : "";
+  }
+  return [
+    {
+      id: "plate-sample-1", name: "Two eggs any style (example)", menuPrice: 12.95, sample: true,
+      lines: [
+        { itemId: find("Cheney Brothers", "Eggs, extra large") || find("Sysco", "Eggs, extra large"), qty: 2, unit: "ct" },
+        { itemId: find("Sysco", "Bacon, sliced") || find("Cheney Brothers", "Bacon, sliced"), qty: 2, unit: "oz" },
+        { itemId: find("Cheney Brothers", "Hash browns, shredded frozen") || find("Sysco", "Hash browns, shredded frozen"), qty: 4, unit: "oz" },
+        { itemId: find("Cheney Brothers", "Butter, quarters") || find("Sysco", "Butter, quarters"), qty: 0.25, unit: "oz" }
+      ]
+    },
+    {
+      id: "plate-sample-2", name: "Short stack pancakes (example)", menuPrice: 10.95, sample: true,
+      lines: [
+        { itemId: find("Cheney Brothers", "Pancake mix") || find("Sysco", "Pancake mix"), qty: 4, unit: "oz" },
+        { itemId: find("Cheney Brothers", "Milk, whole") || find("Sysco", "Milk, whole"), qty: 4, unit: "floz" },
+        { itemId: find("Sysco", "Butter, quarters") || find("Cheney Brothers", "Butter, quarters"), qty: 0.5, unit: "oz" }
+      ]
+    }
+  ];
+}
+const TEMPLATE_CHENEY = {
+  headers: ["Item#", "Description", "Brand", "PackSize", "Uom", "Price", "Category"],
+  rows: [{ "Item#": "00229021", "Description": "Eggs, extra large", "Brand": "Example Brand", "PackSize": "30 dozen", "Uom": "CS", "Price": "118.00", "Category": "Eggs & Dairy" }]
+};
+const TEMPLATE_SYSCO = {
+  headers: ["Item #", "Description", "Pack", "UOM", "Price", "Qty"],
+  rows: [{ "Item #": "1234567", "Description": "Eggs, extra large", "Pack": "30 dozen", "UOM": "CS", "Price": "132.00", "Qty": "8" }]
+};
+const TEMPLATE_GENERIC = {
+  headers: ["Supplier", "Item name", "Item #", "Category", "Pack size", "Pack qty", "Pack unit", "Case price", "Qty per month", "Same-item label", "Price date"],
+  rows: [{ "Supplier": "Cheney Brothers", "Item name": "Eggs, extra large", "Item #": "", "Category": "Eggs & Dairy", "Pack size": "30 dozen", "Pack qty": "360", "Pack unit": "ct", "Case price": "118.00", "Qty per month": "8", "Same-item label": "Eggs, extra large", "Price date": "2026-11-01" }]
+};
+const WEEKS_PER_MONTH = 52 / 12;
+const DEFAULT_BRAND = "Rodie's Place";
+function brandFromQuery(qs) {
+  const m = String(qs || "").match(/[?&]name=([^&]+)/);
+  if (!m) return null;
+  try {
+    const v = decodeURIComponent(m[1].replace(/\+/g, " ")).trim();
+    return v || null;
+  } catch (e) { return null; }
+}
+function defaultUsage() {
+  return { eggsPerDish: 2, dishesPerDay: 120, daysPerWeek: 5, milkGalPerServing: 0.03, milkServingsPerDay: 200, ojGalPerServing: 0.0625, ojServingsPerDay: 80 };
+}
+function findHeroItems(items, needle) {
+  return items.filter(function (it) { return String(it.matchKey || "").toLowerCase().indexOf(needle) >= 0; });
+}
+function trendFor(item, displayUnit) {
+  const hist = (item.priceHistory || []).slice().filter(function (h) { return h && h.date && parseMoney(h.casePrice) != null; });
+  hist.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+  if (hist.length < 2) return { pct: null, points: hist.map(function (h) { return { date: h.date, casePrice: h.casePrice }; }), fromDate: hist.length ? hist[0].date : null, toDate: hist.length ? hist[hist.length - 1].date : null };
+  const first = parseMoney(hist[0].casePrice);
+  const last = parseMoney(hist[hist.length - 1].casePrice);
+  const pct = first ? ((last - first) / first) * 100 : null;
+  return { pct: pct, points: hist.map(function (h) { return { date: h.date, casePrice: h.casePrice, display: displayUnit(h) }; }), fromDate: hist[0].date, toDate: hist[hist.length - 1].date, fromCase: first, toCase: last };
+}
+function heroFor(items, overrideQty) {
+  const specs = [
+    { id: "eggs", label: "Eggs, extra large", needle: "egg", displayLabel: "per dozen", toDisplay: function (pp) { return pp.value * 12; } },
+    { id: "milk", label: "Milk, whole", needle: "milk", displayLabel: "per gallon", toDisplay: function (pp) { return pp.value * 128; } },
+    { id: "oj", label: "Orange juice", needle: "orange juice", displayLabel: "per gallon", toDisplay: function (pp) { return pp.value * 128; } }
+  ];
+  const groups = groupCompare(items, overrideQty);
+  return specs.map(function (spec) {
+    const rows = findHeroItems(items, spec.needle);
+    const bySupplier = {};
+    for (const it of rows) {
+      const pp = pricePerBase(it);
+      if (!pp) continue;
+      const sup = it.supplier || "Other";
+      const display = spec.toDisplay(pp);
+      const trend = trendFor(it, function (h) {
+        const pack = effectivePack(it);
+        const info = pack.unit ? unitInfo(pack.unit) : null;
+        if (!pack.qty || !info) return null;
+        const per = parseMoney(h.casePrice) / (pack.qty * info.factor);
+        return spec.toDisplay({ value: per });
+      });
+      const entry = {
+        supplier: sup, item: it, pp: pp, display: display, displayLabel: spec.displayLabel,
+        trend: trend,
+        casesPerWeek: it.qtyPerMonth == null ? null : Number(it.qtyPerMonth) / WEEKS_PER_MONTH,
+        casePriceDisplay: it.casePrice
+      };
+      if (!bySupplier[sup] || display < bySupplier[sup].display) bySupplier[sup] = entry;
+    }
+    const entries = Object.values(bySupplier).sort(function (a, b) { return a.display - b.display; });
+    const group = groups.find(function (g) { return g.key.indexOf(spec.needle) >= 0; }) || null;
+    let rising = null;
+    for (const e of entries) {
+      if (e.trend && e.trend.pct != null && (rising == null || e.trend.pct > rising.pct)) rising = { supplier: e.supplier, pct: e.trend.pct };
+    }
+    return {
+      id: spec.id, label: spec.label, displayLabel: spec.displayLabel,
+      entries: entries, group: group,
+      savings: group ? group.savings : 0,
+      comparable: group ? group.comparable : false,
+      monthlyBase: group ? group.monthlyBase : null,
+      fastestRise: rising
+    };
+  });
+}
+function cheapestOfFamily(items, needle) {
+  const out = {};
+  for (const it of findHeroItems(items, needle)) {
+    const pp = pricePerBase(it);
+    if (!pp) continue;
+    const sup = it.supplier || "Other";
+    if (!out[sup] || pp.value < out[sup].pp.value) out[sup] = { item: it, pp: pp };
+  }
+  return out;
+}
+function usageCalc(items, usage) {
+  const u = Object.assign(defaultUsage(), usage || {});
+  const eggsBy = cheapestOfFamily(items, "egg");
+  const milkBy = cheapestOfFamily(items, "milk");
+  const ojBy = cheapestOfFamily(items, "orange juice");
+  function perSupplier(by, toDisplay) {
+    const list = Object.keys(by).map(function (s) {
+      return { supplier: s, item: by[s].item, pp: by[s].pp, display: toDisplay(by[s].pp) };
+    }).sort(function (a, b) { return a.display - b.display; });
+    return list;
+  }
+  const eggsWeek = u.eggsPerDish * u.dishesPerDay * u.daysPerWeek;
+  const milkGalWeek = u.milkGalPerServing * u.milkServingsPerDay * u.daysPerWeek;
+  const ojGalWeek = u.ojGalPerServing * u.ojServingsPerDay * u.daysPerWeek;
+  function costs(by, weeklyQty) {
+    return Object.keys(by).map(function (s) {
+      const perBase = by[s].pp.value;
+      return { supplier: s, item: by[s].item, weekly: weeklyQty * perBase, monthly: weeklyQty * perBase * WEEKS_PER_MONTH };
+    });
+  }
+  function savingsOf(list) {
+    if (list.length < 2) return { weekly: 0, monthly: 0 };
+    const vals = list.map(function (x) { return x.weekly; });
+    const diff = Math.max.apply(null, vals) - Math.min.apply(null, vals);
+    return { weekly: diff, monthly: diff * WEEKS_PER_MONTH };
+  }
+  const eggCosts = costs(eggsBy, eggsWeek);
+  const milkCosts = costs(milkBy, milkGalWeek);
+  const ojCosts = costs(ojBy, ojGalWeek);
+  return {
+    usage: u,
+    eggs: {
+      perWeek: eggsWeek, dozenPerWeek: eggsWeek / 12,
+      cases15Week: eggsWeek / 180, cases30Week: eggsWeek / 360,
+      cases15Month: (eggsWeek / 180) * WEEKS_PER_MONTH, cases30Month: (eggsWeek / 360) * WEEKS_PER_MONTH,
+      suppliers: perSupplier(eggsBy, function (pp) { return pp.value * 12; }),
+      costs: eggCosts, savings: savingsOf(eggCosts)
+    },
+    milk: {
+      galPerWeek: milkGalWeek, galPerMonth: milkGalWeek * WEEKS_PER_MONTH,
+      suppliers: perSupplier(milkBy, function (pp) { return pp.value * 128; }),
+      costs: milkCosts, savings: savingsOf(milkCosts)
+    },
+    oj: {
+      galPerWeek: ojGalWeek, galPerMonth: ojGalWeek * WEEKS_PER_MONTH,
+      suppliers: perSupplier(ojBy, function (pp) { return pp.value * 128; }),
+      costs: ojCosts, savings: savingsOf(ojCosts)
+    }
+  };
+}
+/*__PURE_END__*/
+
+/* ---------- XLSX reading (in-page, no network) ---------- */
+async function inflateRaw(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  const buf = await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+async function unzipEntries(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("That file does not look like an Excel workbook.");
+  const count = view.getUint16(eocd + 10, true);
+  let off = view.getUint32(eocd + 16, true);
+  const entries = {};
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(off, true) !== 0x02014b50) break;
+    const method = view.getUint16(off + 10, true);
+    const compSize = view.getUint32(off + 20, true);
+    const nameLen = view.getUint16(off + 28, true);
+    const extraLen = view.getUint16(off + 30, true);
+    const commentLen = view.getUint16(off + 32, true);
+    const localOff = view.getUint32(off + 42, true);
+    let name = "";
+    for (let i = 0; i < nameLen; i++) name += String.fromCharCode(bytes[off + 46 + i]);
+    let lNameLen = view.getUint16(localOff + 26, true);
+    let lExtraLen = view.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const comp = bytes.slice(dataStart, dataStart + compSize);
+    let data;
+    if (method === 0) data = comp;
+    else if (method === 8) data = await inflateRaw(comp);
+    else throw new Error("This Excel file uses a compression this page cannot open. Save it as CSV and try again.");
+    entries[name] = data;
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return entries;
+}
+function xmlText(bytes) { return new TextDecoder("utf-8").decode(bytes); }
+function colIndex(ref) {
+  let s = 0;
+  for (let i = 0; i < ref.length && /[A-Z]/.test(ref[i]); i++) s = s * 26 + (ref.charCodeAt(i) - 64);
+  return s - 1;
+}
+function decodeXml(s) {
+  return String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+}
+function parseSheet(xml, shared) {
+  const rowsMap = new Map();
+  let maxCol = -1;
+  const cellRe = /<c\s[^>]*r="([A-Z]+[0-9]+)"([^>]*)>([\s\S]*?)<\/c>/g;
+  let m;
+  while ((m = cellRe.exec(xml)) !== null) {
+    const ref = m[1];
+    const attrs = m[2] || "";
+    const inner = m[3] || "";
+    const col = colIndex(ref);
+    const rowNum = parseInt(ref.replace(/^[A-Z]+/, ""), 10);
+    let val = "";
+    const vm = inner.match(/<v>([\s\S]*?)<\/v>/);
+    const ism = inner.match(/<t[^>]*>([\s\S]*?)<\/t>/);
+    if (/t="s"/.test(attrs) && vm) {
+      const idx = parseInt(vm[1], 10);
+      val = shared[idx] != null ? shared[idx] : "";
+    } else if (/t="inlineStr"/.test(attrs) && ism) {
+      val = decodeXml(ism[1]);
+    } else if (vm) {
+      val = decodeXml(vm[1]);
+    } else if (ism) {
+      val = decodeXml(ism[1]);
+    }
+    if (!rowsMap.has(rowNum)) rowsMap.set(rowNum, {});
+    rowsMap.get(rowNum)[col] = val;
+    if (col > maxCol) maxCol = col;
+  }
+  const rowNums = Array.from(rowsMap.keys()).sort(function (a, b) { return a - b; });
+  const rows = rowNums.map(function (rn) {
+    const obj = rowsMap.get(rn);
+    const arr = [];
+    for (let c = 0; c <= maxCol; c++) arr.push(obj[c] != null ? obj[c] : "");
+    return arr;
+  });
+  return rows;
+}
+async function readXlsx(file) {
+  const buffer = await file.arrayBuffer();
+  const entries = await unzipEntries(buffer);
+  let shared = [];
+  if (entries["xl/sharedStrings.xml"]) {
+    const xml = xmlText(entries["xl/sharedStrings.xml"]);
+    const sis = xml.match(/<si>([\s\S]*?)<\/si>/g) || [];
+    shared = sis.map(function (si) {
+      const ts = si.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || [];
+      return ts.map(function (t) { return decodeXml(t.replace(/<[^>]+>/g, "")); }).join("");
+    });
+  }
+  let sheetName = "xl/worksheets/sheet1.xml";
+  if (entries["xl/workbook.xml"]) {
+    const wb = xmlText(entries["xl/workbook.xml"]);
+    const relsXml = entries["xl/_rels/workbook.xml.rels"] ? xmlText(entries["xl/_rels/workbook.xml.rels"]) : "";
+    const rm = relsXml.match(/Id="([^"]+)"[^>]*Target="([^"]+)"/g) || [];
+    const relMap = {};
+    for (const r of rm) {
+      const idm = r.match(/Id="([^"]+)"/);
+      const tgm = r.match(/Target="([^"]+)"/);
+      if (idm && tgm) relMap[idm[1]] = tgm[1];
+    }
+    const sm = wb.match(/<sheet[^>]*r:id="([^"]+)"/);
+    if (sm && relMap[sm[1]]) {
+      let target = relMap[sm[1]].replace(/^\//, "");
+      if (target.indexOf("xl/") !== 0) target = "xl/" + target.replace(/^\.\//, "");
+      sheetName = target;
+    }
+  }
+  if (!entries[sheetName]) throw new Error("Could not find the first sheet in that Excel file. Save it as CSV and try again.");
+  const rows = parseSheet(xmlText(entries[sheetName]), shared);
+  const cleaned = rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ""; }); });
+  if (!cleaned.length) return { headers: [], rows: [] };
+  return { headers: cleaned[0].map(function (h) { return String(h).trim(); }), rows: cleaned.slice(1) };
+}
+
+/* ---------- App state (browser only) ---------- */
+const STORAGE_KEY = "restaurant-spend-v1";
+let state = { items: [], plates: [], creepPct: 5, compareQty: {}, settings: { brandName: DEFAULT_BRAND, usage: defaultUsage() } };
+function ensureSettings() {
+  if (!state.settings) state.settings = {};
+  if (!state.settings.brandName) state.settings.brandName = DEFAULT_BRAND;
+  state.settings.usage = Object.assign(defaultUsage(), state.settings.usage || {});
+}
+function applyBrand() {
+  ensureSettings();
+  const name = state.settings.brandName || DEFAULT_BRAND;
+  document.title = name + " — Supplier Cost Calculator";
+  const top = document.getElementById("brandNameText");
+  if (top) top.textContent = name;
+  const foot = document.getElementById("brandFooter");
+  if (foot) foot.textContent = name;
+  document.querySelectorAll(".brandNameText2").forEach(function (el) { el.textContent = name; });
+  const inp = document.getElementById("brandInput");
+  if (inp && document.activeElement !== inp) inp.value = name;
+}
+let pendingImport = null;
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage may be unavailable */ }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items)) { state = parsed; ensureSettings(); const qBrand = brandFromQuery(window.location.search); if (qBrand) state.settings.brandName = qBrand; return true; }
+    }
+  } catch (e) { /* fall through to sample seed */ }
+  return false;
+}
+function money(n) {
+  if (n == null || !Number.isFinite(Number(n))) return "—";
+  return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function perUnitText(pp) {
+  if (!pp) return "—";
+  if (pp.base === "each") return money(pp.value) + " / each";
+  return money(pp.value) + " / " + pp.base;
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 10); }
+function hasSample() { return state.items.some(function (i) { return i.sample; }) || state.plates.some(function (p) { return p.sample; }); }
+function seedSamples() {
+  const items = buildSampleItems();
+  state.items = items;
+  state.plates = buildSamplePlates(items);
+  state.compareQty = {};
+  saveState();
+  renderAll();
+}
+function mergeImported(incoming) {
+  let added = 0;
+  let updated = 0;
+  for (const inc of incoming) {
+    const idx = state.items.findIndex(function (it) {
+      return it.supplier === inc.supplier && it.sku && inc.sku && it.sku === inc.sku;
+    });
+    const idx2 = idx >= 0 ? idx : state.items.findIndex(function (it) {
+      return it.supplier === inc.supplier && matchKeyFor(it.name) === inc.matchKey && !it.sku && !inc.sku;
+    });
+    if (idx2 >= 0) {
+      const cur = state.items[idx2];
+      const hist = (cur.priceHistory || []).concat(inc.priceHistory || []);
+      const seen = {};
+      const dedup = [];
+      for (const h of hist) {
+        const k = h.date + "|" + h.casePrice;
+        if (!seen[k]) { seen[k] = true; dedup.push(h); }
+      }
+      dedup.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+      cur.priceHistory = dedup;
+      const latest = dedup.length ? dedup[dedup.length - 1] : null;
+      cur.casePrice = inc.casePrice;
+      if (latest && inc.priceHistory && inc.priceHistory.length) cur.casePrice = inc.casePrice;
+      if (inc.packLabel) cur.packLabel = inc.packLabel;
+      if (inc.packQty != null) cur.packQty = inc.packQty;
+      if (inc.packUnit) cur.packUnit = inc.packUnit;
+      if (inc.qtyPerMonth != null) cur.qtyPerMonth = inc.qtyPerMonth;
+      if (inc.category && inc.category !== "Uncategorized") cur.category = inc.category;
+      if (inc.name) cur.name = inc.name;
+      cur.sample = false;
+      updated += 1;
+    } else {
+      state.items.push(inc);
+      added += 1;
+    }
+  }
+  saveState();
+  return { added: added, updated: updated };
+}
+
+/* ---------- Rendering ---------- */
+function fmtNum(n, digits) {
+  if (n == null || !Number.isFinite(Number(n))) return "—";
+  return Number(n).toLocaleString("en-US", { minimumFractionDigits: digits || 0, maximumFractionDigits: digits == null ? 1 : digits });
+}
+function sparkline(points) {
+  const vals = points.map(function (p) { return p.display; }).filter(function (v) { return v != null && Number.isFinite(v); });
+  if (vals.length < 2) return "";
+  const w = 150, h = 34, pad = 3;
+  const min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  const span = max - min || 1;
+  const coords = points.filter(function (p) { return p.display != null; }).map(function (p, i, arr) {
+    const x = pad + (i * (w - 2 * pad)) / Math.max(1, arr.length - 1);
+    const y = h - pad - ((p.display - min) / span) * (h - 2 * pad);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Price trend"><polyline points="' + coords + '" fill="none" stroke="#0e7c7b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+function renderHero() {
+  const el = document.getElementById("heroPanel");
+  if (!el) return;
+  const hero = heroFor(state.items, state.compareQty);
+  const anyPriced = hero.some(function (h) { return h.entries.length; });
+  if (!state.items.length || !anyPriced) { el.innerHTML = ""; return; }
+  let html = "<h3>Eggs, Dairy &amp; Juice — your three big movers</h3>";
+  html += '<p class="hint" style="margin-top:0">Price per dozen (eggs) or per gallon (milk, OJ) by supplier, trend over the dates on file, and what switching saves each month. Cases/week comes from each item&rsquo;s buy-per-month in Step 2.</p>';
+  html += '<div class="hero-grid">';
+  for (const h of hero) {
+    if (!h.entries.length) continue;
+    const isSample = h.entries.some(function (e) { return e.item.sample; });
+    html += '<div class="hero-card"><h3>' + esc(h.label) + (isSample ? ' <span class="pill pill-sample">Example data, not real prices</span>' : "") + "</h3>";
+    for (const e of h.entries) {
+      const cheap = h.entries[0] && e.supplier === h.entries[0].supplier && e.display === h.entries[0].display;
+      html += "<p style='margin:6px 0 0'><strong>" + esc(e.supplier) + "</strong> " + (cheap ? '<span class="pill pill-cheap">cheapest now</span>' : "") + "<br><span class='per'>" + money(e.display) + "</span> <span class='hint'>" + esc(e.displayLabel) + " · case " + money(e.item.casePrice) + " (" + esc(e.item.packLabel || "pack not set") + ")" + (e.casesPerWeek != null ? " · " + fmtNum(e.casesPerWeek, 1) + " cases/week" : "") + "</span></p>";
+      if (e.trend && e.trend.pct != null && e.trend.points.length >= 2) {
+        const arrow = e.trend.pct > 0 ? "up" : (e.trend.pct < 0 ? "down" : "flat");
+        html += "<p class='hint' style='margin:2px 0 0'>Trend " + esc(e.trend.fromDate) + " → " + esc(e.trend.toDate) + ": <strong>" + (e.trend.pct > 0 ? "+" : "") + e.trend.pct.toFixed(1) + "% (" + arrow + ")</strong>, " + money(e.trend.points[0].display) + " → " + money(e.trend.points[e.trend.points.length - 1].display) + " " + esc(e.displayLabel) + "</p>" + sparkline(e.trend.points);
+      } else {
+        html += "<p class='hint' style='margin:2px 0 0'>One dated price on file — add earlier prices in Step 4 to see the trend.</p>";
+      }
+    }
+    if (h.comparable && h.monthlyBase != null) {
+      html += "<p style='margin:10px 0 0'><strong>" + money(h.savings) + " / month</strong> <span class='hint'>if switched to the cheaper supplier (" + money(h.savings * 12) + " / year), at your current monthly quantity.</span></p>";
+    } else if (h.entries.length >= 2) {
+      html += "<p class='hint' style='margin:10px 0 0'>Pack units do not line up yet — fix pack sizes in Step 2 to price the switch.</p>";
+    } else {
+      html += "<p class='hint' style='margin:10px 0 0'>Add this item from the other supplier in Step 2 to see switch savings.</p>";
+    }
+    if (h.fastestRise && h.fastestRise.pct > 0) {
+      html += "<p class='hint' style='margin:2px 0 0'>Rising fastest: <strong>" + esc(h.fastestRise.supplier) + " +" + h.fastestRise.pct.toFixed(1) + "%</strong> over the dates on file. If that trend holds, locking the cheaper supplier&rsquo;s current case price for the month is worth asking your rep about before the next price move.</p>";
+    }
+    html += "</div>";
+  }
+  html += "</div>";
+  el.innerHTML = html;
+}
+function renderUsage() {
+  const el = document.getElementById("usageResults");
+  if (!el) return;
+  ensureSettings();
+  const calc = usageCalc(state.items, state.settings.usage);
+  const note = document.getElementById("usageSampleNote");
+  const heroSample = state.items.some(function (i) { return i.sample && ("egg" === i.matchKey.slice(0, 3) || i.matchKey.indexOf("milk") >= 0 || i.matchKey.indexOf("orange") >= 0); });
+  if (note) note.innerHTML = heroSample ? 'Prices below come from the example rows. <strong>Example data, not real prices</strong> — import your real Cheney Central and Sysco Shop prices and these tables rework themselves.' : "";
+  if (!state.items.length) { el.innerHTML = '<div class="empty">Add eggs, milk, and orange juice in Step 2 (or load the example data in Step 1) and the weekly need and cost-by-supplier tables appear here.</div>'; return; }
+  function supplierRows(costs, priceText) {
+    if (!costs.length) return "<p class='hint'>No supplier price on file yet for this item.</p>";
+    let rows = costs.map(function (c) {
+      return "<tr><td><strong>" + esc(c.supplier) + "</strong>" + (c.item.sample ? ' <span class="pill pill-sample">Example</span>' : "") + "</td><td class='num'>" + priceText(c) + "</td><td class='num'>" + money(c.weekly) + "</td><td class='num'><strong>" + money(c.monthly) + "</strong></td></tr>";
+    }).join("");
+    return "<div class='tablewrap'><table style='min-width:520px'><thead><tr><th>Supplier</th><th class='num'>Price</th><th class='num'>Cost / week</th><th class='num'>Cost / month</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+  function bySupplierDisplay(suppliers, key) {
+    const m = {};
+    suppliers.forEach(function (s) { m[s.supplier] = s.display; });
+    return function (c) { return m[c.supplier] == null ? "—" : money(m[c.supplier]); };
+  }
+  const e = calc.eggs, mk = calc.milk, oj = calc.oj;
+  let html = "<h3>Eggs — weekly need</h3>";
+  html += "<p class='sub'>" + fmtNum(calc.usage.eggsPerDish, 1) + " eggs/dish × " + fmtNum(calc.usage.dishesPerDay, 0) + " dishes/day × " + fmtNum(calc.usage.daysPerWeek, 0) + " days/week = <strong>" + fmtNum(e.perWeek, 0) + " eggs/week</strong> (" + fmtNum(e.dozenPerWeek, 1) + " dozen/week). That is <strong>" + fmtNum(e.cases15Week, 2) + " cases of 15 dozen/week</strong> (" + fmtNum(e.cases15Month, 1) + "/month) or <strong>" + fmtNum(e.cases30Week, 2) + " cases of 30 dozen/week</strong> (" + fmtNum(e.cases30Month, 1) + "/month).</p>";
+  html += supplierRows(e.costs, bySupplierDisplay(e.suppliers));
+  if (e.suppliers.length >= 2) html += "<p class='hint'>Switching eggs to the cheaper supplier saves <strong>" + money(e.savings.weekly) + "/week (" + money(e.savings.monthly) + "/month)</strong> at this usage. Cases to lock for a month at the cheaper price: about <strong>" + fmtNum(e.cases30Month, 1) + " × 30-dozen cases</strong> (or " + fmtNum(e.cases15Month, 1) + " × 15-dozen cases).</p>";
+  html += "<h3>Milk — by the gallon</h3>";
+  html += "<p class='sub'>" + fmtNum(calc.usage.milkGalPerServing, 2) + " gal/serving × " + fmtNum(calc.usage.milkServingsPerDay, 0) + " servings/day × " + fmtNum(calc.usage.daysPerWeek, 0) + " days/week = <strong>" + fmtNum(mk.galPerWeek, 1) + " gallons/week</strong> (" + fmtNum(mk.galPerMonth, 1) + "/month).</p>";
+  html += supplierRows(mk.costs, bySupplierDisplay(mk.suppliers));
+  if (mk.suppliers.length >= 2) html += "<p class='hint'>Switching milk saves <strong>" + money(mk.savings.weekly) + "/week (" + money(mk.savings.monthly) + "/month)</strong> at this usage. Monthly lock quantity at the cheaper price: about <strong>" + fmtNum(mk.galPerWeek / 4, 1) + " cases of 4 gallons/week</strong> (" + fmtNum(mk.galPerMonth, 1) + " gallons/month).</p>";
+  html += "<h3>Orange juice — by the gallon</h3>";
+  html += "<p class='sub'>" + fmtNum(calc.usage.ojGalPerServing, 3) + " gal/glass × " + fmtNum(calc.usage.ojServingsPerDay, 0) + " glasses/day × " + fmtNum(calc.usage.daysPerWeek, 0) + " days/week = <strong>" + fmtNum(oj.galPerWeek, 1) + " gallons/week</strong> (" + fmtNum(oj.galPerMonth, 1) + "/month).</p>";
+  html += supplierRows(oj.costs, bySupplierDisplay(oj.suppliers));
+  if (oj.suppliers.length >= 2) html += "<p class='hint'>Switching orange juice saves <strong>" + money(oj.savings.weekly) + "/week (" + money(oj.savings.monthly) + "/month)</strong> at this usage. Monthly lock quantity at the cheaper price: about <strong>" + fmtNum(oj.galPerWeek / 4, 1) + " cases of 4 gallons/week</strong> (" + fmtNum(oj.galPerMonth, 1) + " gallons/month).</p>";
+  el.innerHTML = html;
+}
+
+function renderDashboard() {
+  const stats = dashboardStats(state.items, state.compareQty);
+  const cardsEl = document.getElementById("statCards");
+  const chipEl = document.getElementById("sampleChipRow");
+  document.getElementById("sampleBanner").hidden = !hasSample() && state.items.length > 0;
+  chipEl.innerHTML = stats.sampleCount > 0
+    ? '<p><span class="pill pill-sample">Example data, not real prices</span> <span class="hint">' + stats.sampleCount + ' example row(s) included.</span></p>'
+    : "";
+  if (!state.items.length) {
+    cardsEl.innerHTML = '<div class="empty">No items yet. Bring in a supplier file in Step 1, add items by hand in Step 2, or load the example data.</div>';
+    document.getElementById("bySupplier").innerHTML = "";
+    document.getElementById("byCategory").innerHTML = "";
+    document.getElementById("top10Wrap").innerHTML = "";
+    return;
+  }
+  cardsEl.innerHTML =
+    '<div class="stat"><div class="k">Items priced</div><div class="v">' + stats.count + '</div><div class="note">across ' + Object.keys(stats.bySupplier).length + ' supplier(s)</div></div>' +
+    '<div class="stat"><div class="k">Spend per month</div><div class="v">' + money(stats.total) + '</div><div class="note">case price × monthly quantity</div></div>' +
+    '<div class="stat accent"><div class="k">Save if switched</div><div class="v">' + money(stats.potentialSavings) + '</div><div class="note">per month, from Step 3</div></div>';
+  cardsEl.innerHTML += '<div class="stat accent"><div class="k">Save if switched / year</div><div class="v">' + money(stats.potentialSavings * 12) + '</div><div class="note">potential savings × 12</div></div>';
+
+  function bars(obj, navy) {
+    const entries = Object.entries(obj).sort(function (a, b) { return b[1] - a[1]; });
+    const max = entries.length ? entries[0][1] : 0;
+    if (!entries.length) return '<p class="hint">Nothing to show yet.</p>';
+    return entries.map(function (e) {
+      const pct = max > 0 ? Math.max(2, Math.round((e[1] / max) * 100)) : 0;
+      return '<div class="bar-row"><span>' + esc(e[0]) + '</span><span class="bar-track"><span class="bar-fill' + (navy ? " navy" : "") + '" style="display:block;width:' + pct + '%"></span></span><span>' + money(e[1]) + " (" + (stats.total > 0 ? Math.round((e[1] / stats.total) * 100) : 0) + '%)</span></div>';
+    }).join("");
+  }
+  document.getElementById("bySupplier").innerHTML = bars(stats.bySupplier, true);
+  document.getElementById("byCategory").innerHTML = bars(stats.byCategory, false);
+
+  let html = '<table><caption>Highest monthly spend first. Case price × cases per month.</caption><thead><tr><th>Item</th><th>Supplier</th><th class="num">Case price</th><th class="num">Per month</th><th class="num">Spend / mo</th><th></th></tr></thead><tbody>';
+  for (const t of stats.top) {
+    html += "<tr><td>" + esc(t.item.name) + (t.item.sample ? ' <span class="pill pill-sample">Example</span>' : "") + "</td><td>" + esc(t.item.supplier) + "</td><td class='num'>" + money(t.item.casePrice) + "</td><td class='num'>" + (t.item.qtyPerMonth == null ? "—" : esc(t.item.qtyPerMonth)) + "</td><td class='num'><strong>" + money(t.spend) + "</strong></td><td>" + esc(t.item.category || "") + "</td></tr>";
+  }
+  html += "</tbody></table>";
+  document.getElementById("top10Wrap").innerHTML = html;
+}
+
+function renderItems() {
+  const wrap = document.getElementById("itemsWrap");
+  if (!state.items.length) {
+    wrap.innerHTML = '<div class="empty">No items yet. Import a file above or add one by hand below.</div>';
+    return;
+  }
+  let html = '<table><caption>Price per unit is worked out from case price and pack size. Edit any row to fix a pack size.</caption><thead><tr><th>Item</th><th>Supplier</th><th>Pack</th><th class="num">Case price</th><th class="num">Price per unit</th><th class="num">Buy / mo</th><th>Category</th><th></th></tr></thead><tbody>';
+  for (const it of state.items) {
+    const pp = pricePerBase(it);
+    const pack = effectivePack(it);
+    const packText = esc(it.packLabel || "") + (pack.qty ? " <span class='hint'>(" + pack.qty + " " + esc(pack.unit) + ")</span>" : (it.packLabel ? " <span class='pill pill-bad'>check pack</span>" : ""));
+    html += "<tr data-id='" + esc(it.id) + "'>" +
+      "<td><strong>" + esc(it.name) + "</strong>" + (it.sku ? "<br><span class='hint'>#" + esc(it.sku) + "</span>" : "") + (it.sample ? ' <span class="pill pill-sample">Example data, not real prices</span>' : "") + "</td>" +
+      "<td>" + esc(it.supplier) + "</td>" +
+      "<td>" + packText + "</td>" +
+      "<td class='num'>" + money(it.casePrice) + "</td>" +
+      "<td class='num'>" + (pp ? "<strong>" + perUnitText(pp) + "</strong>" : "<span class='pill pill-bad'>needs pack</span>") + "</td>" +
+      "<td class='num'>" + (it.qtyPerMonth == null ? "—" : esc(it.qtyPerMonth)) + "</td>" +
+      "<td>" + esc(it.category || "Uncategorized") + "</td>" +
+      "<td><button type='button' class='btn secondary small editItemBtn' data-id='" + esc(it.id) + "'>Edit</button> <button type='button' class='btn danger small delItemBtn' data-id='" + esc(it.id) + "'>Remove</button></td></tr>";
+    html += "<tr class='editRow' id='edit-" + esc(it.id) + "' hidden><td colspan='8'>" +
+      "<div class='row tight'>" +
+      "<div><label>Item name<input type='text' class='e-name' value='" + esc(it.name) + "'></label></div>" +
+      "<div><label>Item #<input type='text' class='e-sku' value='" + esc(it.sku || "") + "'></label></div>" +
+      "<div><label>Category<input type='text' class='e-category' value='" + esc(it.category || "") + "'></label></div>" +
+      "<div><label>Pack label<input type='text' class='e-packLabel' value='" + esc(it.packLabel || "") + "'></label></div>" +
+      "<div><label>Pack qty<input type='number' class='e-packQty' step='any' min='0' value='" + (it.packQty == null ? "" : esc(it.packQty)) + "'></label></div>" +
+      "<div><label>Pack unit<input type='text' class='e-packUnit' value='" + esc(it.packUnit || "") + "' placeholder='lb'></label></div>" +
+      "<div><label>Case price ($)<input type='number' class='e-casePrice' step='any' min='0' value='" + (it.casePrice == null ? "" : esc(it.casePrice)) + "'></label></div>" +
+      "<div><label>Buy / month<input type='number' class='e-qtyMonth' step='any' min='0' value='" + (it.qtyPerMonth == null ? "" : esc(it.qtyPerMonth)) + "'></label></div>" +
+      "<div><label>Same-item label<input type='text' class='e-matchKey' value='" + esc(it.matchKey || "") + "'></label></div>" +
+      "</div><div class='btnrow'><button type='button' class='btn accent small saveEditBtn' data-id='" + esc(it.id) + "'>Save changes</button> <button type='button' class='btn secondary small cancelEditBtn' data-id='" + esc(it.id) + "'>Cancel</button></div></td></tr>";
+  }
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+}
+
+function cheapestEntry(entries) {
+  if (!entries.length) return null;
+  return entries.slice().sort(function (a, b) { return a.pp.value - b.pp.value; })[0];
+}
+function renderCompare() {
+  const wrap = document.getElementById("compareWrap");
+  const groups = groupCompare(state.items, state.compareQty);
+  const priced = groups.filter(function (g) { return g.entries.length > 0; });
+  if (!priced.length) {
+    wrap.innerHTML = '<div class="empty">Nothing to compare yet. Add the same item from both suppliers (same same-item label in Step 2) and it will show up here.</div>';
+    return;
+  }
+  let html = '<table><caption>Cheapest price per unit is highlighted. Change the monthly quantity to rework the savings.</caption><thead><tr><th>Item</th><th class="num">Cheney Brothers</th><th class="num">Sysco</th><th>Cheapest</th><th class="num">Qty used / month</th><th class="num">Save if switched</th></tr></thead><tbody>';
+  for (const g of priced) {
+    const cheap = cheapestEntry(g.entries);
+    function cellFor(sup) {
+      const e = g.entries.find(function (x) { return x.supplier === sup; });
+      if (!e) return "<td class='num hint'>not priced</td>";
+      const isCheap = cheap && e.supplier === cheap.supplier && e.pp.value === cheap.pp.value;
+      return "<td class='num'>" + (isCheap ? "<span class='pill pill-cheap'>" + perUnitText(e.pp) + "</span>" : perUnitText(e.pp)) + "<br><span class='hint'>" + esc(e.item.packLabel || "") + " · " + money(e.item.casePrice) + "</span></td>";
+    }
+    const others = g.entries.filter(function (e) { return e.supplier !== "Cheney Brothers" && e.supplier !== "Sysco"; });
+    let otherCell = "";
+    if (others.length) otherCell = "<br><span class='hint'>" + others.map(function (e) { return esc(e.supplier) + ": " + perUnitText(e.pp); }).join("; ") + "</span>";
+    const base = cheap ? cheap.pp.base : "";
+    let saveText = "—";
+    if (g.comparable && g.monthlyBase != null) saveText = "<strong>" + money(g.savings) + " / mo</strong><br><span class='hint'>" + money(g.savings * 12) + " / year</span>";
+    else if (g.entries.length >= 2) saveText = "<span class='hint'>" + esc(g.familyNote || "Units do not line up") + "</span>";
+    else saveText = "<span class='hint'>Add the other supplier to compare</span>";
+    html += "<tr><td><strong>" + esc(g.label) + "</strong>" + (g.entries.some(function (e) { return e.item.sample; }) ? ' <span class="pill pill-sample">Example data, not real prices</span>' : "") + "</td>" +
+      cellFor("Cheney Brothers") + cellFor("Sysco") +
+      "<td>" + (cheap ? "<span class='pill pill-cheap'>" + esc(cheap.supplier) + "</span>" + otherCell : "—") + "</td>" +
+      "<td class='num'><input type='number' min='0' step='any' class='cq-input' data-key='" + esc(g.key) + "' aria-label='Quantity used per month for " + esc(g.label) + " in " + esc(base) + "' value='" + (g.monthlyBase == null ? "" : Math.round(g.monthlyBase * 1000) / 1000) + "' placeholder='auto'><br><span class='hint'>in " + esc(base || "base units") + "</span></td>" +
+      "<td class='num'>" + saveText + "</td></tr>";
+  }
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+  const inputs = wrap.querySelectorAll(".cq-input");
+  inputs.forEach(function (inp) {
+    inp.addEventListener("change", function () {
+      const k = inp.getAttribute("data-key");
+      const v = parseQtyNum(inp.value);
+      if (v != null && v > 0) state.compareQty[k] = v;
+      else delete state.compareQty[k];
+      saveState();
+      renderDashboard();
+      renderCompare();
+    });
+  });
+}
+
+function renderCreep() {
+  const wrap = document.getElementById("creepWrap");
+  const sel = document.getElementById("creepItemSel");
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Choose an item…</option>' + state.items.map(function (it) {
+    return '<option value="' + esc(it.id) + '">' + esc(it.supplier + " — " + it.name) + "</option>";
+  }).join("");
+  if (current) sel.value = current;
+  const pct = parseQtyNum(document.getElementById("creepPct").value);
+  const report = creepReport(state.items, pct == null ? state.creepPct : pct);
+  if (!state.items.length) {
+    wrap.innerHTML = '<div class="empty">No items yet.</div>';
+    return;
+  }
+  const withHist = state.items.filter(function (i) { return (i.priceHistory || []).length >= 2; });
+  if (!report.length) {
+    wrap.innerHTML = '<div class="empty">' + (withHist.length ? "No rises over " + esc(pct == null ? state.creepPct : pct) + "% found. Items with two or more dated prices: " + withHist.length + "." : "No item has two dated prices yet. Import invoice lines with dates, or save an earlier price above.") + "</div>";
+    return;
+  }
+  let html = '<table><caption>Rises over ' + esc(pct == null ? state.creepPct : pct) + '% between the earliest and latest saved price. Case prices assume the pack stayed the same.</caption><thead><tr><th>Item</th><th>Supplier</th><th class="num">Earliest case price</th><th class="num">Latest case price</th><th class="num">Rise</th><th>Dates</th></tr></thead><tbody>';
+  for (const r of report) {
+    html += "<tr><td><strong>" + esc(r.item.name) + "</strong>" + (r.item.sample ? ' <span class="pill pill-sample">Example</span>' : "") + "</td><td>" + esc(r.item.supplier) + "</td><td class='num'>" + money(r.fromPrice) + "</td><td class='num'>" + money(r.toPrice) + "</td><td class='num'><span class='pill pill-bad'>+" + r.pct.toFixed(1) + "%</span>" + (r.per ? "<br><span class='hint'>" + perUnitText({ value: r.per.first, base: r.per.base }) + " → " + perUnitText({ value: r.per.last, base: r.per.base }) + "</span>" : "") + "</td><td>" + esc(r.fromDate) + " → " + esc(r.toDate) + "</td></tr>";
+  }
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+}
+
+let currentPlateId = "";
+function currentPlate() {
+  return state.plates.find(function (p) { return p.id === currentPlateId; }) || null;
+}
+function renderPlateMenu() {
+  const sel = document.getElementById("plateMenuSel");
+  const cur = sel.value || currentPlateId;
+  sel.innerHTML = state.plates.length ? "" : '<option value="">No menu items yet</option>';
+  for (const p of state.plates) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name + (p.sample ? " (example)" : "");
+    sel.appendChild(opt);
+  }
+  if (cur && state.plates.some(function (p) { return p.id === cur; })) sel.value = cur;
+  currentPlateId = sel.value || currentPlateId;
+  const plate = currentPlate();
+  if (plate) {
+    document.getElementById("plateName").value = plate.name || "";
+    document.getElementById("platePrice").value = plate.menuPrice == null ? "" : plate.menuPrice;
+  }
+  renderPlateLines();
+}
+function renderPlateLines() {
+  const box = document.getElementById("plateLines");
+  const result = document.getElementById("plateResult");
+  const plate = currentPlate();
+  if (!plate) {
+    box.innerHTML = '<div class="empty">No menu item selected. Type a name and price above, add ingredients, then save.</div>';
+    result.innerHTML = '<span class="hint">Plate cost will show here.</span>';
+    return;
+  }
+  if (!plate.lines.length) plate.lines.push({ itemId: "", qty: "", unit: "oz" });
+  const unitOpts = ["oz", "lb", "ct", "dozen", "floz", "gal", "qt", "pt"];
+  let html = "";
+  plate.lines.forEach(function (ln, idx) {
+    html += '<div class="linegrid">' +
+      "<div><label for='pl-item-" + idx + "'>Ingredient</label><select class='pl-item' data-idx='" + idx + "'>" +
+      '<option value="">Choose an item…</option>' +
+      state.items.map(function (it) {
+        return '<option value="' + esc(it.id) + '"' + (it.id === ln.itemId ? " selected" : "") + ">" + esc(it.supplier + " — " + it.name + " (" + it.packLabel + ")") + "</option>";
+      }).join("") + "</select></div>" +
+      "<div><label for='pl-qty-" + idx + "'>Portion</label><input type='number' class='pl-qty' data-idx='" + idx + "' min='0' step='any' value='" + (ln.qty == null ? "" : esc(ln.qty)) + "' placeholder='4'></div>" +
+      "<div><label for='pl-unit-" + idx + "'>Portion unit</label><select class='pl-unit' data-idx='" + idx + "'>" +
+      unitOpts.map(function (u) { return '<option value="' + u + '"' + (ln.unit === u ? " selected" : "") + ">" + u.replace("floz", "fl oz") + "</option>"; }).join("") +
+      "</select></div>" +
+      "<div><button type='button' class='btn danger small delLineBtn' data-idx='" + idx + "'>Remove line</button></div></div>";
+  });
+  box.innerHTML = html;
+  box.querySelectorAll(".pl-item").forEach(function (el) {
+    el.addEventListener("change", function () {
+      const plateNow = currentPlate();
+      if (!plateNow) return;
+      plateNow.lines[Number(el.getAttribute("data-idx"))].itemId = el.value;
+      persistPlateDraft();
+    });
+  });
+  box.querySelectorAll(".pl-qty").forEach(function (el) {
+    el.addEventListener("input", function () {
+      const plateNow = currentPlate();
+      if (!plateNow) return;
+      plateNow.lines[Number(el.getAttribute("data-idx"))].qty = el.value;
+      persistPlateDraft();
+    });
+  });
+  box.querySelectorAll(".pl-unit").forEach(function (el) {
+    el.addEventListener("change", function () {
+      const plateNow = currentPlate();
+      if (!plateNow) return;
+      plateNow.lines[Number(el.getAttribute("data-idx"))].unit = el.value;
+      persistPlateDraft();
+    });
+  });
+  box.querySelectorAll(".delLineBtn").forEach(function (el) {
+    el.addEventListener("click", function () {
+      const plateNow = currentPlate();
+      if (!plateNow) return;
+      plateNow.lines.splice(Number(el.getAttribute("data-idx")), 1);
+      if (!plateNow.lines.length) plateNow.lines.push({ itemId: "", qty: "", unit: "oz" });
+      persistPlateDraft();
+      renderPlateLines();
+    });
+  });
+  updatePlateResult();
+}
+function persistPlateDraft() {
+  const plate = currentPlate();
+  if (!plate) return;
+  plate.name = document.getElementById("plateName").value.trim() || plate.name || "Untitled plate";
+  const mp = parseMoney(document.getElementById("platePrice").value);
+  plate.menuPrice = mp;
+  saveState();
+  updatePlateResult();
+  const sel = document.getElementById("plateMenuSel");
+  const opt = sel.querySelector('option[value="' + CSS.escape(plate.id) + '"]');
+  if (opt) opt.textContent = plate.name + (plate.sample ? " (example)" : "");
+}
+function updatePlateResult() {
+  const result = document.getElementById("plateResult");
+  const plate = currentPlate();
+  if (!plate) { result.innerHTML = '<span class="hint">Plate cost will show here.</span>'; return; }
+  plate.menuPrice = parseMoney(document.getElementById("platePrice").value);
+  const calc = plateCostCalc(plate, state.items);
+  let detail = "";
+  for (const l of calc.lines) {
+    if (l.cost == null) detail += esc(l.note || "Check this line") + "; ";
+    else detail += esc(l.item ? l.item.name : "Item") + ": " + money(l.cost) + "; ";
+  }
+  result.innerHTML =
+    "<div>Plate cost: <span class='big'>" + money(calc.total) + "</span>" +
+    (calc.pct != null ? " &nbsp;·&nbsp; Food cost <span class='big'>" + calc.pct.toFixed(1) + "%</span> at " + money(plate.menuPrice) : (calc.lines.length ? " &nbsp;·&nbsp; <span class='hint'>add a menu price to see food cost %</span>" : "")) +
+    "</div><p class='hint' style='margin:6px 0 0'>" + esc(detail) + "</p>" +
+    (calc.bad ? "<p class='err' style='margin:6px 0 0'>Lines need attention above before this plate cost is solid.</p>" : "");
+}
+
+function renderAll() {
+  applyBrand();
+  renderHero();
+  renderUsage();
+  renderDashboard();
+  renderItems();
+  renderCompare();
+  renderCreep();
+  renderPlateMenu();
+}
+
+/* ---------- Import UI ---------- */
+function showMapping(headers, rows) {
+  pendingImport = { headers: headers, rows: rows };
+  const preset = document.getElementById("presetSel").value;
+  const mapping = presetMapping(headers, preset);
+  const fieldsEl = document.getElementById("mapFields");
+  let html = "";
+  for (const f of FIELD_DEFS) {
+    html += "<div><label for='map-" + f.key + "'>" + esc(f.label) + (f.required ? " *" : "") + "</label><select class='mapSel' id='map-" + f.key + "' data-key='" + f.key + "'>" +
+      '<option value="-1">— not in file —</option>' +
+      headers.map(function (h, i) {
+        return '<option value="' + i + '"' + (mapping[f.key] === i ? " selected" : "") + ">" + esc(h || ("Column " + (i + 1))) + "</option>";
+      }).join("") + "</select></div>";
+  }
+  fieldsEl.innerHTML = html;
+  document.getElementById("mapSection").hidden = false;
+  document.getElementById("mapPreview").textContent = rows.length + " data row(s) found. First column names: " + headers.join(", ");
+  document.getElementById("doImportBtn").focus();
+}
+function hideMapping() {
+  pendingImport = null;
+  document.getElementById("mapSection").hidden = true;
+}
+function doImport() {
+  const msg = document.getElementById("importMsg");
+  if (!pendingImport) return;
+  const mapping = {};
+  document.querySelectorAll(".mapSel").forEach(function (sel) {
+    mapping[sel.getAttribute("data-key")] = parseInt(sel.value, 10);
+  });
+  if (mapping.name == null || mapping.name < 0) {
+    msg.innerHTML = '<span class="err">Pick the item name column first.</span>';
+    return;
+  }
+  if ((mapping.casePrice == null || mapping.casePrice < 0) && (mapping.unitPrice == null || mapping.unitPrice < 0)) {
+    msg.innerHTML = '<span class="err">Pick a price column (case price or price per lb/each).</span>';
+    return;
+  }
+  const supplier = document.getElementById("supplierSel").value;
+  const result = rowsToItems(pendingImport.rows, pendingImport.headers, mapping, supplier);
+  if (!result.items.length) {
+    msg.innerHTML = '<span class="err">No usable rows found. Check the column matches and try again.</span>';
+    return;
+  }
+  const merged = mergeImported(result.items);
+  hideMapping();
+  renderAll();
+  msg.innerHTML = '<span class="ok">Imported ' + merged.added + " new item(s)" + (merged.updated ? ", updated " + merged.updated : "") + (result.skipped ? ", skipped " + result.skipped + " blank or priceless row(s)" : "") + ".</span> Review pack sizes in Step 2 if any row says “check pack.”";
+}
+function downloadFile(filename, text, type) {
+  const blob = new Blob([text], { type: type || "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+}
+function exportItemsCSV() {
+  const headers = ["Supplier", "Item name", "Item #", "Category", "Pack size", "Pack qty", "Pack unit", "Case price", "Price per unit", "Buy per month", "Monthly spend", "Same-item label", "Sample data", "Price history"];
+  const rows = state.items.map(function (it) {
+    const pp = pricePerBase(it);
+    return {
+      "Supplier": it.supplier,
+      "Item name": it.name,
+      "Item #": it.sku || "",
+      "Category": it.category || "",
+      "Pack size": it.packLabel || "",
+      "Pack qty": it.packQty == null ? "" : it.packQty,
+      "Pack unit": it.packUnit || "",
+      "Case price": it.casePrice == null ? "" : Number(it.casePrice).toFixed(2),
+      "Price per unit": pp ? perUnitText(pp) : "",
+      "Buy per month": it.qtyPerMonth == null ? "" : it.qtyPerMonth,
+      "Monthly spend": monthlySpend(it).toFixed(2),
+      "Same-item label": it.matchKey || "",
+      "Sample data": it.sample ? "Example data, not real prices" : "",
+      "Price history": (it.priceHistory || []).map(function (h) { return h.date + "=" + h.casePrice; }).join("; ")
+    };
+  });
+  downloadFile("restaurant-items.csv", toCSV(headers, rows));
+}
+function exportCompareCSV() {
+  const headers = ["Item", "Cheney Brothers price per unit", "Sysco price per unit", "Cheapest", "Qty used per month", "Save if switched per month", "Sample data"];
+  const groups = groupCompare(state.items, state.compareQty);
+  const rows = groups.filter(function (g) { return g.entries.length; }).map(function (g) {
+    function find(sup) {
+      const e = g.entries.find(function (x) { return x.supplier === sup; });
+      return e ? perUnitText(e.pp) : "";
+    }
+    const cheap = cheapestEntry(g.entries);
+    return {
+      "Item": g.label,
+      "Cheney Brothers price per unit": find("Cheney Brothers"),
+      "Sysco price per unit": find("Sysco"),
+      "Cheapest": cheap ? cheap.supplier : "",
+      "Qty used per month": g.monthlyBase == null ? "" : Math.round(g.monthlyBase * 100) / 100,
+      "Save if switched per month": g.comparable ? g.savings.toFixed(2) : "",
+      "Sample data": g.entries.some(function (e) { return e.item.sample; }) ? "Example data, not real prices" : ""
+    };
+  });
+  downloadFile("restaurant-compare.csv", toCSV(headers, rows));
+}
+
+/* ---------- Wire up ---------- */
+function init() {
+  const had = loadState();
+  ensureSettings();
+  const qb = brandFromQuery(window.location.search);
+  if (qb) state.settings.brandName = qb;
+  const presetSel = document.getElementById("presetSel");
+  const creepPctEl = document.getElementById("creepPct");
+  if (state.creepPct != null) creepPctEl.value = state.creepPct;
+  function syncPreset() {
+    const p = PRESETS[presetSel.value] || PRESETS.generic;
+    document.getElementById("presetHint").textContent = p.hint;
+    if (presetSel.value === "cheney") document.getElementById("supplierSel").value = "Cheney Brothers";
+    if (presetSel.value === "sysco") document.getElementById("supplierSel").value = "Sysco";
+  }
+  presetSel.addEventListener("change", syncPreset);
+  syncPreset();
+
+  document.getElementById("fileInput").addEventListener("change", async function (ev) {
+    const msg = document.getElementById("importMsg");
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    msg.textContent = "Reading " + file.name + "…";
+    try {
+      let parsed;
+      if (/\.xlsx$/i.test(file.name)) parsed = await readXlsx(file);
+      else parsed = parseCSV(await file.text());
+      if (!parsed.headers.length) { msg.innerHTML = '<span class="err">No rows found in that file.</span>'; return; }
+      msg.innerHTML = "";
+      showMapping(parsed.headers, parsed.rows);
+    } catch (err) {
+      msg.innerHTML = '<span class="err">' + esc(err && err.message ? err.message : "Could not read that file. Try a CSV instead.") + "</span>";
+    }
+    ev.target.value = "";
+  });
+
+  document.getElementById("pasteBtn").addEventListener("click", function () {
+    const msg = document.getElementById("importMsg");
+    const text = document.getElementById("pasteBox").value;
+    const parsed = parseCSV(text);
+    if (!parsed.headers.length) { msg.innerHTML = '<span class="err">Paste CSV with a header row first.</span>'; return; }
+    msg.innerHTML = "";
+    showMapping(parsed.headers, parsed.rows);
+  });
+  document.getElementById("doImportBtn").addEventListener("click", doImport);
+  document.getElementById("cancelMapBtn").addEventListener("click", function () {
+    hideMapping();
+    document.getElementById("importMsg").textContent = "Import canceled.";
+  });
+
+  function templateDownload(tpl, name) {
+    downloadFile(name, toCSV(tpl.headers, tpl.rows));
+  }
+  document.getElementById("tplCheneyBtn").addEventListener("click", function () { templateDownload(TEMPLATE_CHENEY, "cheney-template.csv"); });
+  document.getElementById("tplSyscoBtn").addEventListener("click", function () { templateDownload(TEMPLATE_SYSCO, "sysco-template.csv"); });
+  document.getElementById("tplGenericBtn").addEventListener("click", function () { templateDownload(TEMPLATE_GENERIC, "restaurant-import-template.csv"); });
+
+  document.getElementById("loadSampleBtn").addEventListener("click", function () {
+    seedSamples();
+    document.getElementById("importMsg").innerHTML = '<span class="ok">Example data loaded. It is labeled “Example data, not real prices” everywhere it appears.</span>';
+  });
+  document.getElementById("brandSaveBtn").addEventListener("click", function () {
+    ensureSettings();
+    state.settings.brandName = document.getElementById("brandInput").value.trim() || DEFAULT_BRAND;
+    saveState();
+    applyBrand();
+  });
+  const usageFieldMap = [
+    ["uEggsPerDish", "eggsPerDish"], ["uDishesPerDay", "dishesPerDay"], ["uDaysPerWeek", "daysPerWeek"],
+    ["uMilkGal", "milkGalPerServing"], ["uMilkServings", "milkServingsPerDay"],
+    ["uOjGal", "ojGalPerServing"], ["uOjServings", "ojServingsPerDay"]
+  ];
+  ensureSettings();
+  usageFieldMap.forEach(function (pair) {
+    const el = document.getElementById(pair[0]);
+    if (el) el.value = state.settings.usage[pair[1]];
+    if (el) el.addEventListener("input", function () {
+      ensureSettings();
+      const v = parseQtyNum(el.value);
+      state.settings.usage[pair[1]] = v == null ? 0 : v;
+      saveState();
+      renderUsage();
+    });
+  });
+
+  document.getElementById("clearAllBtn").addEventListener("click", function () {
+    const keepBrand = (document.getElementById("brandInput").value || "").trim() || DEFAULT_BRAND;
+    state = { items: [], plates: [], creepPct: 5, compareQty: {}, settings: { brandName: keepBrand, usage: defaultUsage() } };
+    currentPlateId = "";
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    saveState();
+    renderAll();
+    document.getElementById("clearMsg").textContent = "Everything stored on this device was cleared.";
+    document.getElementById("sampleBanner").hidden = true;
+  });
+
+  document.getElementById("exportItemsBtn").addEventListener("click", exportItemsCSV);
+  document.getElementById("exportCompareBtn").addEventListener("click", exportCompareCSV);
+
+  document.getElementById("itemsWrap").addEventListener("click", function (ev) {
+    const t = ev.target;
+    if (!(t instanceof Element)) return;
+    if (t.classList.contains("delItemBtn")) {
+      const id = t.getAttribute("data-id");
+      state.items = state.items.filter(function (i) { return i.id !== id; });
+      saveState();
+      renderAll();
+    }
+    if (t.classList.contains("editItemBtn")) {
+      const id = t.getAttribute("data-id");
+      const row = document.getElementById("edit-" + id);
+      if (row) row.hidden = !row.hidden;
+    }
+    if (t.classList.contains("cancelEditBtn")) {
+      const id = t.getAttribute("data-id");
+      const row = document.getElementById("edit-" + id);
+      if (row) row.hidden = true;
+    }
+    if (t.classList.contains("saveEditBtn")) {
+      const id = t.getAttribute("data-id");
+      const it = state.items.find(function (i) { return i.id === id; });
+      const row = document.getElementById("edit-" + id);
+      if (!it || !row) return;
+      function val(cls) { const el = row.querySelector("." + cls); return el ? el.value.trim() : ""; }
+      it.name = val("e-name") || it.name;
+      it.sku = val("e-sku");
+      it.category = val("e-category") || "Uncategorized";
+      it.packLabel = val("e-packLabel");
+      it.packQty = parseQtyNum(val("e-packQty"));
+      it.packUnit = val("e-packUnit");
+      it.casePrice = parseMoney(val("e-casePrice"));
+      it.qtyPerMonth = parseQtyNum(val("e-qtyMonth"));
+      const mk = val("e-matchKey");
+      it.matchKey = mk ? matchKeyFor(mk) : matchKeyFor(it.name);
+      it.sample = false;
+      saveState();
+      renderAll();
+    }
+  });
+
+  document.getElementById("addForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    const msg = document.getElementById("addMsg");
+    const name = document.getElementById("fName").value.trim();
+    const casePrice = parseMoney(document.getElementById("fCasePrice").value);
+    if (!name || casePrice == null) { msg.innerHTML = '<span class="err">Item name and case price are required.</span>'; return; }
+    let packQty = parseQtyNum(document.getElementById("fPackQty").value);
+    let packUnit = document.getElementById("fPackUnit").value;
+    const packLabel = document.getElementById("fPackLabel").value.trim();
+    if (packQty == null && packLabel) {
+      const parsed = parsePackLabel(packLabel);
+      packQty = parsed.qty;
+      if (parsed.unit) packUnit = parsed.unit;
+    }
+    const date = document.getElementById("fInvoiceDate").value || null;
+    const item = {
+      id: uid("item"),
+      supplier: document.getElementById("fSupplier").value,
+      name: name,
+      sku: document.getElementById("fSku").value.trim(),
+      brand: "",
+      category: document.getElementById("fCategory").value.trim() || "Uncategorized",
+      packLabel: packLabel,
+      packQty: packQty,
+      packUnit: packUnit,
+      purchaseUnit: "cs",
+      casePrice: casePrice,
+      qtyPerMonth: parseQtyNum(document.getElementById("fQtyMonth").value),
+      matchKey: matchKeyFor(document.getElementById("fMatchKey").value.trim() || name),
+      priceHistory: date ? [{ date: date, casePrice: casePrice }] : [],
+      sample: false
+    };
+    state.items.push(item);
+    saveState();
+    renderAll();
+    msg.innerHTML = '<span class="ok">Added “' + esc(name) + '”.</span>';
+    ev.target.reset();
+    document.getElementById("fSupplier").value = item.supplier;
+  });
+
+  creepPctEl.addEventListener("change", function () {
+    const v = parseQtyNum(creepPctEl.value);
+    state.creepPct = v == null ? 5 : v;
+    saveState();
+    renderCreep();
+  });
+  document.getElementById("addHistBtn").addEventListener("click", function () {
+    const msg = document.getElementById("creepMsg");
+    const id = document.getElementById("creepItemSel").value;
+    const date = document.getElementById("creepDate").value;
+    const price = parseMoney(document.getElementById("creepPrice").value);
+    const it = state.items.find(function (i) { return i.id === id; });
+    if (!it || !date || price == null) { msg.innerHTML = '<span class="err">Choose an item, a date, and an earlier price.</span>'; return; }
+    if (!it.priceHistory) it.priceHistory = [];
+    it.priceHistory = it.priceHistory.filter(function (h) { return h.date !== date; });
+    it.priceHistory.push({ date: date, casePrice: price });
+    it.priceHistory.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    saveState();
+    renderCreep();
+    msg.innerHTML = '<span class="ok">Saved. The creep list below updated.</span>';
+  });
+
+  document.getElementById("plateMenuSel").addEventListener("change", function (ev) {
+    currentPlateId = ev.target.value;
+    renderPlateLines();
+    const plate = currentPlate();
+    if (plate) {
+      document.getElementById("plateName").value = plate.name || "";
+      document.getElementById("platePrice").value = plate.menuPrice == null ? "" : plate.menuPrice;
+      updatePlateResult();
+    }
+  });
+  document.getElementById("plateName").addEventListener("input", persistPlateDraft);
+  document.getElementById("platePrice").addEventListener("input", persistPlateDraft);
+  document.getElementById("addLineBtn").addEventListener("click", function () {
+    let plate = currentPlate();
+    if (!plate) {
+      plate = { id: uid("plate"), name: document.getElementById("plateName").value.trim() || "New menu item", menuPrice: parseMoney(document.getElementById("platePrice").value), lines: [], sample: false };
+      state.plates.push(plate);
+      currentPlateId = plate.id;
+    }
+    plate.lines.push({ itemId: "", qty: "", unit: "oz" });
+    saveState();
+    renderPlateMenu();
+  });
+  document.getElementById("savePlateBtn").addEventListener("click", function () {
+    let plate = currentPlate();
+    const name = document.getElementById("plateName").value.trim();
+    if (!plate) {
+      plate = { id: uid("plate"), name: name || "New menu item", menuPrice: parseMoney(document.getElementById("platePrice").value), lines: [{ itemId: "", qty: "", unit: "oz" }], sample: false };
+      state.plates.push(plate);
+      currentPlateId = plate.id;
+    }
+    plate.name = name || plate.name;
+    plate.menuPrice = parseMoney(document.getElementById("platePrice").value);
+    plate.sample = false;
+    saveState();
+    renderPlateMenu();
+    updatePlateResult();
+  });
+  document.getElementById("newPlateBtn").addEventListener("click", function () {
+    const plate = { id: uid("plate"), name: "", menuPrice: null, lines: [{ itemId: "", qty: "", unit: "oz" }], sample: false };
+    state.plates.push(plate);
+    currentPlateId = plate.id;
+    saveState();
+    document.getElementById("plateName").value = "";
+    document.getElementById("platePrice").value = "";
+    renderPlateMenu();
+    document.getElementById("plateName").focus();
+  });
+  document.getElementById("deletePlateBtn").addEventListener("click", function () {
+    if (!currentPlate()) return;
+    state.plates = state.plates.filter(function (p) { return p.id !== currentPlateId; });
+    currentPlateId = state.plates.length ? state.plates[0].id : "";
+    saveState();
+    renderPlateMenu();
+  });
+
+  if (!had) seedSamples();
+  else renderAll();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Standalone deploy for this calculator only.
+# Deploy this folder by itself: publish = this folder, no build command.
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
