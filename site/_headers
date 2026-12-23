@@ -297,3 +297,8 @@
 
 /deploy/success/*
   X-Robots-Tag: noindex, nofollow
+
+# Burn check embed script (own-tools push 2026-12-10): JS with a 1-hour cache.
+/embed/burn-check.js
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=3600
