@@ -116,6 +116,22 @@
         try {
           var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
           if (!a || !window.posthog || !posthog.__loaded) return;
+          // Wed Dec 23: named conversion event for the homepage #pay booking CTA (tel: demo link excluded).
+          try {
+            var hpHref = a.getAttribute("href") || "";
+            var hpCta = a.getAttribute("data-ph-cta") || "";
+            var hpText = (a.textContent || "").replace(/\s+/g, " ").trim();
+            if (!/^tel:/i.test(hpHref) && hpCta !== "demo-call" && (hpText === "Book a free 30-minute call" || hpCta === "triage") &&
+                (a.matches('a[data-ph-from="home-pay"][data-ph-cta="triage"]') ||
+                 (hpHref.indexOf("/triage?from=home-pay") !== -1 && location.pathname === "/"))) {
+              posthog.capture("home_pay_booking_click", {
+                from: "home-pay",
+                page_path: location.pathname,
+                $session_id: posthog.get_session_id ? posthog.get_session_id() : undefined,
+                cta_text: hpText.slice(0, 80)
+              }, { send_instantly: true, transport: "sendBeacon" });
+            }
+          } catch (e2) {}
           var u = new URL(a.href, location.href);
           if (u.host !== location.host) return;
           // 2026-12-08: plain same-site /triage links now open the on-site /triage scope page (no /go/triage hop to the calendar).
