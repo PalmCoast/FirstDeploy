@@ -110,6 +110,8 @@
     var q = qs();
     post({ action: "hero", email: email, website_confirm: "", from: form.getAttribute("data-from") || "hero", page: location.pathname }).then(function (res) {
       track("hero_email_captured", { from: form.getAttribute("data-from") || "hero", email_domain: email.split("@")[1], saved: !!(res && res.ok), utm_source: q.utm_source || null, utm_campaign: q.utm_campaign || null }, email);
+      // Wed Dec 23: named conversion event for the homepage prototype form submit (no email or email domain).
+      track("prototype_form_submit", { from: form.getAttribute("data-from") || "hero", page_path: location.pathname, $session_id: (window.posthog && posthog.get_session_id) ? posthog.get_session_id() : undefined }, email);
       setTimeout(go, 150);
     });
   }, true);
