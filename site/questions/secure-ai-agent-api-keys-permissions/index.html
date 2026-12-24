@@ -191,6 +191,7 @@ body.fd-page{padding-bottom:70px}.fdo-cta a{width:100%}}
         <h1>How do I secure an AI agent&#x27;s API keys and permissions?</h1>
       </div>
 <p>Keep every key out of prompts and client code, store it server-side in a secret store or environment variable, and give each agent its own key with only the access that agent needs. Then limit which tools the agent may call, require a person to approve anything destructive or costly, and log every tool call so you can see and stop misuse.</p><p>Treat any text the agent reads from email, web pages or documents as untrusted, because it can contain instructions.</p>
+<p>To check the tools an agent can reach, run the <a href="https://mcpgatekeeper.agenthiveinc.com/checks/credential-exfiltration-in-tool-args/?utm_source=firstdeploy.ai&amp;utm_medium=crosslink&amp;utm_campaign=blitz-dec2026&amp;utm_content=inline-q-secure-ai-agent-api-keys-permissions">MCP credential and secret exposure check</a> from MCP Gatekeeper.</p>
 <h2>Step by step</h2>
 <ol class="fdo-steps">
 <li><strong>One key per agent.</strong> Issue a separate key for each agent or project so you can limit, monitor and revoke one without breaking the others. Where the provider supports it, set a spend limit on the key.</li>
