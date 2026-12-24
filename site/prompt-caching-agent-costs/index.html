@@ -223,6 +223,7 @@
 </div>
 <h2>How to check yours</h2>
 <ol><li>Look at the cache read and cache write token counts your tool or API reports per turn. A high read-to-write ratio means caching works.</li><li>Find sessions where writes stay high turn after turn: something in the prefix keeps changing.</li><li>Keep stable instructions at the start and changing content at the end.</li><li>Pick the model and tools before a long task, not halfway through.</li></ol><p>Prices and multipliers change by model, so confirm on <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener">Anthropic’s API pricing page</a>.</p>
+<p>When caching is off and history is long, costs climb fast; see <a href="https://fusebox.agenthiveinc.com/scenarios/uncached-long-context-rag/?utm_source=firstdeploy.ai&amp;utm_medium=crosslink&amp;utm_campaign=blitz-dec2026&amp;utm_content=inline-prompt-caching-agent-costs">long-context RAG costs without caching</a>.</p>
 <h2>The three ways to work with us</h2>
 <ol><li><strong>Free 30-minute Architecture &amp; Spend Triage.</strong> A short call. Bring the bill; we tell you where the money is most likely going and whether the sprint will pay for itself.</li>
 <li><strong>$2,500 Agent Audit &amp; Stabilization Sprint.</strong> Fixed price, 5 business days. We inventory your agents, routines and seats, fix loops, drift and redundant runs, set caps and alerts, and hand back a before-and-after report.</li>
