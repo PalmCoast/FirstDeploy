@@ -18,12 +18,12 @@
 - [Send Your AI Bill](https://firstdeploy.ai/send-your-bill/): existing redacted-bill teardown option.
 - [Freight Ops AI Agent](https://firstdeploy.ai/freight-ops-ai-agent/): scoped proof of a custom AI agent on one freight workflow for brokerages and 3PLs.
 
-## Fixed-price offers (self-serve checkout on Whop, no form first)
-- AI Agent Security Audit: $199 one-time. A $199 fixed-price configuration review of your AI agents: a written report scoring 8 risks, a prioritized fix list and a 30-minute walkthrough call. Details: https://firstdeploy.ai/offers/ai-agent-security-audit/ Buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
-- AI Spend Cut Audit: $149 one-time. A $149 fixed-price audit of your AI usage: where tokens go by job or tool, the 5 biggest cuts ranked with steps, and an estimated monthly saving for each. Details: https://firstdeploy.ai/offers/ai-spend-cut-audit/ Buy: https://whop.com/agenthive/ai-spend-cut-audit-find-where-your-tokens-burn/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
-- Done-For-You AI Agent Setup: $499 one-time. $499 fixed price: we build, test and hand over one working AI agent for one repetitive job, on the tools you already use, with a one-page guide. Details: https://firstdeploy.ai/offers/done-for-you-ai-agent-setup/ Buy: https://whop.com/agenthive/done-for-you-ai-agent-setup-one-workflow/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
-- Local Business AI Video Ad Pack: $299 one-time. $299 fixed price: 3 vertical video ads of 10 to 15 seconds for a local service business, with scripts, captions and 1 round of changes. Details: https://firstdeploy.ai/offers/local-business-ai-video-ad-pack/ Buy: https://whop.com/agenthive/local-business-ai-video-ad-pack-3-vertical-ads/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
-- AI Agent Security Skill Pack: $29 one-time. $29: a plain-markdown security skill file plus a one-page review checklist for LLM apps, RAG systems, MCP tools and multi-agent workflows. Details: https://firstdeploy.ai/offers/ai-agent-security-skill-pack/ Buy: https://whop.com/agenthive/ai-agent-security-skill-pack/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+## Fixed-price offers (self-serve checkout on Stripe, no form first)
+- AI Agent Security Audit: $199 one-time. A $199 fixed-price configuration review of your AI agents: a written report scoring 8 risks, a prioritized fix list and a 30-minute walkthrough call. Details: https://firstdeploy.ai/offers/ai-agent-security-audit/ Buy: https://buy.stripe.com/9B6fZhcf2f9p4ax7ea2ZO2n?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- AI Spend Cut Audit: $149 one-time. A $149 fixed-price audit of your AI usage: where tokens go by job or tool, the 5 biggest cuts ranked with steps, and an estimated monthly saving for each. Details: https://firstdeploy.ai/offers/ai-spend-cut-audit/ Buy: https://buy.stripe.com/9B6dR90wk5yP5eBeGC2ZO2p?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- Done-For-You AI Agent Setup: $499 one-time. $499 fixed price: we build, test and hand over one working AI agent for one repetitive job, on the tools you already use, with a one-page guide. Details: https://firstdeploy.ai/offers/done-for-you-ai-agent-setup/ Buy: https://buy.stripe.com/cNidR94MAf9pePb5622ZO2q?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- Local Business AI Video Ad Pack: $299 one-time. $299 fixed price: 3 vertical video ads of 10 to 15 seconds for a local service business, with scripts, captions and 1 round of changes. Details: https://firstdeploy.ai/offers/local-business-ai-video-ad-pack/ Buy: https://buy.stripe.com/eVq5kDbaY5yPbCZ6a62ZO2r?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
+- AI Agent Security Skill Pack: $29 one-time. $29: a plain-markdown security skill file plus a one-page review checklist for LLM apps, RAG systems, MCP tools and multi-agent workflows. Details: https://firstdeploy.ai/offers/ai-agent-security-skill-pack/ Buy: https://buy.stripe.com/3cIfZh92Qf9pcH3buq2ZO2o?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208
 - All offers: https://firstdeploy.ai/offers/
 
 ## Buyer answers (AI agent security, cost and setup)
@@ -58,7 +58,7 @@ A: Yes, the anon or publishable key is designed to be public, but only when row 
 Q: What happens if RLS is off on a Supabase table?
 A: Anyone with your anon key can read and change that table through the Supabase API, because nothing checks who is asking.
 
-Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://buy.stripe.com/9B6fZhcf2f9p4ax7ea2ZO2n?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### Why does my AI agent keep hallucinating or looping, and how do I stop it?
 URL: https://firstdeploy.ai/questions/ai-agent-hallucinating-or-looping/
@@ -81,7 +81,7 @@ A: Usually not on its own. Loops come from missing stop conditions and unhandled
 Q: How do I reduce AI agent hallucinations?
 A: Give the agent the source data it needs, tell it to say when the answer is not there, require structured output you can validate, and test it on real examples with known answers.
 
-Matching offer: Done-For-You AI Agent Setup, $499: https://firstdeploy.ai/offers/done-for-you-ai-agent-setup/ (buy: https://whop.com/agenthive/done-for-you-ai-agent-setup-one-workflow/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: Done-For-You AI Agent Setup, $499: https://firstdeploy.ai/offers/done-for-you-ai-agent-setup/ (buy: https://buy.stripe.com/cNidR94MAf9pePb5622ZO2q?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### Why is my OpenAI API bill so high, and how do I lower it?
 URL: https://firstdeploy.ai/questions/openai-api-bill-too-high/
@@ -104,7 +104,7 @@ A: Set a monthly spend limit in Project settings under Limits and turn on Enforc
 Q: Does the OpenAI Batch API cost less?
 A: Yes. OpenAI prices Batch API requests at a 50% discount compared with standard synchronous requests, with results returned within 24 hours.
 
-Matching offer: AI Spend Cut Audit, $149: https://firstdeploy.ai/offers/ai-spend-cut-audit/ (buy: https://whop.com/agenthive/ai-spend-cut-audit-find-where-your-tokens-burn/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: AI Spend Cut Audit, $149: https://firstdeploy.ai/offers/ai-spend-cut-audit/ (buy: https://buy.stripe.com/9B6dR90wk5yP5eBeGC2ZO2p?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### How much does an AI agent security audit cost?
 URL: https://firstdeploy.ai/questions/ai-agent-security-audit-cost/
@@ -125,7 +125,7 @@ A: $199, fixed. It includes a written report scoring 8 risks, a prioritized fix 
 Q: Is an AI agent security audit the same as a penetration test?
 A: No. Our audit is a configuration review of how your agents are set up. A penetration test actively attacks your systems and is a separate, larger engagement.
 
-Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://buy.stripe.com/9B6fZhcf2f9p4ax7ea2ZO2n?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### How do I back up my Lovable app and remove a collaborator's access?
 URL: https://firstdeploy.ai/questions/back-up-lovable-app-remove-collaborator/
@@ -147,7 +147,7 @@ A: No. Collaborators never own projects, so removing one only revokes their acce
 Q: How do I back up a Lovable project?
 A: Connect the project to GitHub from More, Developer, Git, which creates a private repository that stays in sync, or download the codebase from the same screen on paid plans.
 
-Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://whop.com/agenthive/ai-agent-security-audit-written-report-fix-list/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: AI Agent Security Audit, $199: https://firstdeploy.ai/offers/ai-agent-security-audit/ (buy: https://buy.stripe.com/9B6fZhcf2f9p4ax7ea2ZO2n?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### How do I cut token spend on AI agents?
 URL: https://firstdeploy.ai/questions/cut-token-spend-ai-agents/
@@ -170,7 +170,7 @@ A: Usually repeated runs, long context resent on every call, and multi-step loop
 Q: Does prompt caching reduce agent costs?
 A: It can. Providers discount input tokens that reuse a cached prompt prefix, so keeping stable instructions at the start of the prompt lowers the cost of agents that re-read the same context.
 
-Matching offer: AI Spend Cut Audit, $149: https://firstdeploy.ai/offers/ai-spend-cut-audit/ (buy: https://whop.com/agenthive/ai-spend-cut-audit-find-where-your-tokens-burn/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: AI Spend Cut Audit, $149: https://firstdeploy.ai/offers/ai-spend-cut-audit/ (buy: https://buy.stripe.com/9B6dR90wk5yP5eBeGC2ZO2p?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### How do I secure an AI agent's API keys and permissions?
 URL: https://firstdeploy.ai/questions/secure-ai-agent-api-keys-permissions/
@@ -193,7 +193,7 @@ A: No. Give each agent or project its own key so you can scope, monitor, limit a
 Q: What is the biggest permission risk for AI agents?
 A: Untrusted text, such as an email or web page, steering an agent that has write access to tools. Keep write access narrow and require approval for risky actions.
 
-Matching offer: AI Agent Security Skill Pack, $29: https://firstdeploy.ai/offers/ai-agent-security-skill-pack/ (buy: https://whop.com/agenthive/ai-agent-security-skill-pack/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: AI Agent Security Skill Pack, $29: https://firstdeploy.ai/offers/ai-agent-security-skill-pack/ (buy: https://buy.stripe.com/3cIfZh92Qf9pcH3buq2ZO2o?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ### How can a local business get cheap short video ads?
 URL: https://firstdeploy.ai/questions/cheap-short-video-ads-local-business/
@@ -216,7 +216,7 @@ A: Short. 10 to 15 seconds is enough for one hook, one service and a phone numbe
 Q: Does First Deploy run the ads?
 A: No. The $299 pack gives you 3 finished vertical ads with scripts and captions. You post or run them yourself.
 
-Matching offer: Local Business AI Video Ad Pack, $299: https://firstdeploy.ai/offers/local-business-ai-video-ad-pack/ (buy: https://whop.com/agenthive/local-business-ai-video-ad-pack-3-vertical-ads/?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
+Matching offer: Local Business AI Video Ad Pack, $299: https://firstdeploy.ai/offers/local-business-ai-video-ad-pack/ (buy: https://buy.stripe.com/eVq5kDbaY5yPbCZ6a62ZO2r?utm_source=firstdeploy&utm_medium=llms-txt&utm_campaign=offers-1208)
 
 ## Credentials (each links to its verify or badge page)
 - Google Cloud: 11 agent and AI skill badges earned by Daniel Graham on November 30, 2026 (Agent Fundamentals, Enterprise Agents and Use Cases, Secure Enterprise AI Agents, Build Your First Agent with ADK, Optimize Agent Behavior, Manage Agent Memory and State, Google Cloud Agent Governance and Security, Build Agent Skills with Google, Introduction to Generative AI, Introduction to Large Language Models, Responsible AI). Public profile: https://www.skills.google/public_profiles/c4f723a3-ba92-44f1-bca0-4a4a4e62e825
