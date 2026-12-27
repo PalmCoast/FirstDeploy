@@ -16,7 +16,7 @@ send events. That opt-out is unchanged.
 | `$pageview` | Automatic on every page (`capture_pageview: true`) | `utm_source/medium/campaign/term/content` from the landing URL, `$referrer`, `site` (hostname), `audit`, `paid_search` (session prop, set from `gclid`/`gbraid`/`wbraid` or `utm_medium=cpc`) |
 | `page_engaged_15s` | 15s after load, page still visible | `page` |
 | `cta_click` | Any `data-ph-cta` link, `/go/*`, buy.stripe.com, whop.com, Calendly, `mailto:`, `tel:` | `kind` (checkout/booking/call/nav/prototype), `cta`, `from`, `label`, `href`, `page`, link `utm_*` |
-| `buy_click` | Every buy CTA: Stripe Payment Links, `/go/*` buy slugs, Whop offer links, and the /deploy plan buttons | `product`, `price` + `price_currency: USD` (when the product is priced in code), `page`, `utm_source/medium/campaign/content`, `href` (no query string) |
+| `buy_click` | Every buy CTA: Stripe Payment Links (including the five `/offers/` products), `/go/*` buy slugs, remaining Whop kit links, and the /deploy plan buttons | `product`, `price` + `price_currency: USD` (when the product is priced in code), `page`, `utm_source/medium/campaign/content`, `href` (no query string) |
 | `go_click` / `triage_click` | Client-side on same-site `/go/*`, `/triage`, `/send-your-bill` links (`ph.js` intent handler) | `cta`, `slug`, `from`, `source: "client"`, `click_id`, `page` (server `/go` capture carries `source: "server"` + same `click_id` for dedupe) |
 | `go_click` / `triage_click` (server, stitched) | Server `/go` handler when the click carried `ph_did`/`ph_sid` (appended by `ph.js` at click time; cookie `ph_stitch` still works as fallback) | `distinct_id` = `ph_did`, `$session_id` = `ph_sid`, `via: "client_stitched"`, `id_source: "ph_did_param"`, plus the existing slug/from/gate props. The ids are never forwarded into the Stripe/calendar destination |
 | `go_scanner_hit` (server) | Server `/go` handler, only when no distinct_id is present (no `ph_did`, no stitch/PostHog cookie) and the UA matches `Lightpanda|HeadlessChrome|python-requests|curl|Go-http|node-fetch` (`reason: "scanner_ua"`) or one IP hits 3+ different `/go` slugs within 30s (`reason: "slug_velocity"`, best-effort in-memory per isolate) | `slug`, `ua`, `reason` (+ standard server envelope). No `go_click`/`triage_click` is captured for these hits; the response (status + destination) is unchanged |
@@ -32,11 +32,13 @@ send events. That opt-out is unchanged.
   helper. The helper also owns URL decoration there: it appends
   `client_reference_id` + standard UTMs to Stripe/known Payment Link URLs
   before navigation. Payment Link URLs in HTML are never edited by hand.
-- Pages without the helper (Whop offer pages, long-tail guides) get
+- Pages without the helper (`/offers/` Stripe Payment Link pages, long-tail guides) get
   `buy_click` from the `ph.js` click handler instead — it checks
   `window.AtlasBuyLink` and stays silent when the helper is present.
-- Whop links already carry `utm_source/medium/campaign` in their hrefs and
+- Offer Payment Links already carry `utm_source/medium/campaign` in their hrefs and
   are never rewritten; the handler only reads those params into event props.
+  `ph.js` maps each offer Payment Link id to the same product slug and USD
+  price used before the checkout host change.
 - /deploy plan buttons fire `buy_click` via `site/assets/deploy-buy.js`
   (`captureBuyClick`) with `product` (`deploy_keep_it` / `deploy_agency`),
   `price` (49 setup / 199), `price_monthly` (29 / 199), landing UTMs kept in
@@ -44,7 +46,7 @@ send events. That opt-out is unchanged.
 
 Known prices for `buy_click.price` (USD): audit150 $150, pack1250/deploy1250
 $1250, concierge2000 $2000, freight2500/sprint $2500, retainer $3500, and the
-Whop offers $199 / $149 / $499 / $299 / $29 (matching each offer page's
+fixed-price offers $199 / $149 / $499 / $299 / $29 (matching each offer page's
 Product JSON-LD). Unknown products omit `price` instead of guessing.
 
 UTMs: landing UTMs ride the PostHog `$pageview` automatically, are stored

@@ -38,7 +38,7 @@
       if (/calendly\.com/.test(href) || /^mailto:/i.test(href)) return "booking";
       return "";
     };
-    // Buy-event pricing (USD). Keyed by helper product names, /go slugs and Whop slugs;
+    // Buy-event pricing (USD). Keyed by helper product names, /go slugs and offer slugs;
     // mirrors buy-link-helper.js and the Product JSON-LD on /offers/. Unknown products
     // simply omit price rather than guessing.
     var BUY_PRICES = {
@@ -53,7 +53,12 @@
     };
     var STRIPE_PRODUCTS = {
       eVq9ATbaY6CT6iF7ea2ZO1g: "audit150", "7sY9ATenabXd7mJ7ea2ZO1i": "pack1250",
-      "6oUeVd7YM3qH0Ylbuq2ZO1u": "concierge2000", "5kQaEX1Ao4uL22p9mi2ZO1U": "freight2500"
+      "6oUeVd7YM3qH0Ylbuq2ZO1u": "concierge2000", "5kQaEX1Ao4uL22p9mi2ZO1U": "freight2500",
+      "9B6fZhcf2f9p4ax7ea2ZO2n": "ai-agent-security-audit-written-report-fix-list",
+      "3cIfZh92Qf9pcH3buq2ZO2o": "ai-agent-security-skill-pack",
+      "9B6dR90wk5yP5eBeGC2ZO2p": "ai-spend-cut-audit-find-where-your-tokens-burn",
+      "cNidR94MAf9pePb5622ZO2q": "done-for-you-ai-agent-setup-one-workflow",
+      "eVq5kDbaY5yPbCZ6a62ZO2r": "local-business-ai-video-ad-pack-3-vertical-ads"
     };
     document.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
@@ -80,7 +85,8 @@
       }, { send_instantly: true, transport: "sendBeacon" });
       // buy_click fallback: pages that load buy-link-helper.js get buy_click from the
       // helper (it owns URL decoration there); everywhere else this handler fires it,
-      // so every buy CTA carries product/price/page/utm. Whop links are never rewritten.
+      // so every buy CTA carries product/price/page/utm. Offer Payment Links keep
+      // their href UTMs and are never rewritten.
       if (kind === "checkout" && !window.AtlasBuyLink) {
         var stripeId = (u.pathname.split("/").filter(Boolean).pop() || "");
         var product = whopSlug || (m ? m[1].toLowerCase() : STRIPE_PRODUCTS[stripeId] || "stripe");
