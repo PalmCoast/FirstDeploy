@@ -491,6 +491,13 @@ footer {
   font-size: 14.5px;
 }
 
+img.duns-registered {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin-top: 14px;
+}
+
 .foot {
   display: flex;
   justify-content: space-between;
