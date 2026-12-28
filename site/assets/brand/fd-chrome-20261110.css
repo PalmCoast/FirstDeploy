@@ -81,5 +81,7 @@ html.fdx-lock,html.fdx-lock body{overflow:hidden}
 .fdx-badges a{display:inline-flex;align-items:center;min-height:44px;color:var(--shell)!important;opacity:.78;transition:opacity .2s;font-size:.8125rem}
 .fdx-badges a:hover{opacity:1}
 .fdx-badges img{height:30px;width:auto;filter:grayscale(1) contrast(1.05);border-radius:6px}
+.duns-registered{display:block;width:72px;height:72px;margin-top:12px}
+@media(max-width:768px){body.has-sticky-cta .fdx-foot-fine{padding-bottom:120px}}
 @media(max-width:900px){.fdx-foot-grid{grid-template-columns:1fr;gap:40px}}
 @media(max-width:600px){.fdx-foot-top{padding:64px 0 40px}.fdx-foot-act{width:100%}.fdx-foot-act a{flex:1 1 100%;justify-content:center}.fdx-foot-cols{grid-template-columns:1fr 1fr}.fdx-foot-cols>div:last-child{grid-column:1/-1}.fdx-foot-cols>div:last-child{display:flex;flex-wrap:wrap;gap:0 20px}.fdx-foot-cols>div:last-child .fdx-foot-h{flex-basis:100%}.fdx-foot-cols a{min-height:44px}.fdx-foot-cols>div:last-child a{padding-right:4px}}
