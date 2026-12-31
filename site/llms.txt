@@ -1,6 +1,6 @@
 # First Deploy
 
-> First Deploy is the AI implementation service brand of AgentHive Inc. It builds working AI prototypes for owner-run small businesses before they decide whether to pay for a launch. AgentHive Inc is the corporate home for AI FinOps, Agent Reliability & Fractional AI Operations.
+> First Deploy is the small paid starter offer from AgentHive Inc. First Deploy Starter is $397 one-time: one working AI automation for a local business, set up and handed over in 5 business days, plus a 30-minute handoff call. Larger done-for-you builds live at agenthiveinc.com.
 
 ## Business
 - Name: First Deploy (firstdeploy.ai), the implementation service brand of AgentHive Inc (agenthiveinc.com, AGENTHIVEINCCOM LLC, Palm Coast, FL). Not affiliated with other companies named AgentHive or First Deploy.
@@ -8,8 +8,9 @@
 - Operator: Daniel Graham, founder. U.S. Army veteran, 20+ years in enterprise IT and telecom, 70+ live AI apps in production.
 
 ## Small-business prototypes
-- [Start on First Deploy](https://firstdeploy.ai/): Tell us about one manual workflow and review a working prototype before committing to a launch. Start with your work email.
-- [Prototype request](https://firstdeploy.ai/triage/): Describe the workflow you want to prototype. A walkthrough call is optional.
+- [Start on First Deploy](https://firstdeploy.ai/): First Deploy Starter, $397 one-time. One working AI automation, handed over in 5 business days.
+- [Prototype request](https://firstdeploy.ai/triage/): Book a free 30-minute call if you want to talk through the job before you buy.
+- Buy: https://buy.stripe.com/28E4gz2Es5yPdL7gOK2ZO2w
 
 ## Enterprise services from AgentHive Inc
 - [Enterprise handoff](https://firstdeploy.ai/consult): AI FinOps, Agent Reliability & Fractional AI Operations for teams running AI in production. Use this page to contact AgentHive Inc or book the existing enterprise triage call. Do not send enterprise visitors to the prototype request form.
@@ -53,7 +54,7 @@
 - Deploy in 2 Minutes: a chat assistant for a small business website, built from the business's own site and live in about 2 minutes. It answers customers' questions day or night and takes a message when it isn't sure. Keep It is $49 one-time setup plus $29/mo. Agency is $199/mo for up to 10 client sites. https://firstdeploy.ai/deploy/
 
 ## Pages
-- [First Deploy](https://firstdeploy.ai/): working AI prototypes and implementation for owner-run small businesses.
+- [First Deploy](https://firstdeploy.ai/): First Deploy Starter, $397 one-time, for one working AI automation handed over in 5 business days.
 - [Deploy in 2 Minutes](https://firstdeploy.ai/deploy/): a chat assistant for a small business website, built from the business's own site and live in about 2 minutes. It answers customers' questions day or night and takes a message when it isn't sure. Keep It is $49 one-time setup plus $29/mo. Agency is $199/mo for up to 10 client sites.
 - [Missed call cost calculator](https://firstdeploy.ai/missed-call-cost-calculator/): free, in-browser; businesses enter their own missed inbound calls, qualified share, close rate and deal value. No built-in averages.
 - [Free AI agent burn check](https://firstdeploy.ai/burn-check/): free, in-browser calculator. Teams enter seats, plan cost, top-offs, bots, routines, runs per day and run length to estimate monthly AI agent spend and flag likely waste (polling, duplicate runs, long history re-reads) with plain fixes. Assumptions are shown and editable; nothing is sent unless the user opts in.

@@ -10,17 +10,15 @@ const prototype = readSite("triage/index.html");
 const graph = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
 const domain = "https://firstdeploy.ai";
 
-test("the homepage promotes the prototype and offers enterprise visitors a separate crawlable link", () => {
-  assert.match(home, /<title>Working AI prototypes for small businesses/);
+test("the homepage sells First Deploy Starter and keeps the free call route", () => {
+  assert.match(home, /<title>First Deploy Starter: one working AI automation for \$397<\/title>/);
   assert.match(home, /<link rel="canonical" href="https:\/\/firstdeploy\.ai\/">/);
-  assert.match(home, /<form[^>]+data-proto-hero[^>]+action="\/triage"[^>]+method="get"/);
-  assert.match(home, /<input type="email" name="email" required/);
-  assert.match(home, /<input type="text" name="website_confirm"/);
-  assert.match(home, /<script src="\/assets\/proto\.js" defer>/);
-  assert.match(home, /<a [^>]*href="\/deploy\/"/);
-  assert.match(home, /id="pay"[\s\S]*?<a [^>]*href="\/consult"[^>]*>Running AI in production\? Explore enterprise services from AgentHive Inc/);
-  assert.doesNotMatch(home, /\$2,500|\$3,500|"price": "(2500|3500)"|href="\/go\/triage/);
-  assert.equal(graph(home).find((node) => node["@type"] === "Service").audience.name, "Owner-run small businesses");
+  assert.match(home, /href="https:\/\/buy\.stripe\.com\/28E4gz2Es5yPdL7gOK2ZO2w"/);
+  assert.match(home, /href="\/triage/);
+  assert.match(home, /Our agents swarm in the hive, if you can dream it we can build it or fix it/);
+  assert.match(home, /\+1 320-335-6186/);
+  assert.doesNotMatch(home, /\$3,500|\$500 setup|whop\.com/i);
+  assert.equal(graph(home).find((node) => node["@type"] === "Service").audience.name, "Small and mid-size local businesses");
   assert.match(prototype, /<meta name="robots" content="noindex, follow">/);
   assert.match(prototype, /id="proto-triage"/);
   assert.match(prototype, /<script src="\/assets\/proto\.js" defer>/);
@@ -56,7 +54,11 @@ test("discovery files distinguish the two audiences and omit noindex routes from
   assert.doesNotMatch(sitemap, /<loc>https:\/\/firstdeploy\.ai\/triage\/?<\/loc>/);
   for (const file of ["llms.txt", "llms-full.txt"]) {
     const llms = readSite(file);
-    assert.match(llms, /## Small-business prototypes[\s\S]+https:\/\/firstdeploy\.ai\/triage\//);
+    if (file === "llms.txt") {
+      assert.match(llms, /## Small-business prototypes[\s\S]+https:\/\/firstdeploy\.ai\/triage\//);
+    } else {
+      assert.match(llms, /## Small-business prototypes[\s\S]+https:\/\/firstdeploy\.ai\/triage\//);
+    }
     assert.match(llms, /## Enterprise services from AgentHive Inc[\s\S]+https:\/\/firstdeploy\.ai\/consult/);
     assert.doesNotMatch(llms, /start here, the main homepage button|Month to month/i);
   }

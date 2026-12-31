@@ -80,10 +80,12 @@ test("attribution: buy_click carries product/price/page/utm; deploy funnel event
   }
   assert.match(read("site/assets/deploy-buy.js"), /captureEvent/);
   const home = read("site/index.html");
-  assert.match(home, /id="hero-site-url"/);
-  assert.match(home, /action="\/deploy\/"/);
-  assert.match(home, /og-home-20261215\.png/);
+  assert.match(home, /og-home-2027\.png/);
   assert.equal(home.includes("factory-hero.jpg"), false, "home OG must not use factory-hero");
+  const starter = read("site/assets/starter-buy.js");
+  assert.match(starter, /client_reference_id/);
+  assert.match(starter, /fd-starter-2027/);
+  assert.match(starter, /buy_click/);
 });
 
 test("new deploy copy avoids trial, guarantee, and competitor wording", () => {
