@@ -21,7 +21,7 @@ test("homepage keeps investor and partner access request-only, with no public fi
   assert.match(home, /<textarea name="note"/);
   assert.match(home, /Request received — Daniel reviews every request personally and will reach out if approved to discuss/);
   assert.match(home, /mailto:daniel@agenthiveinc.com\?subject=Investor%20%2F%20Partner%20Access%20Request/);
-  const section = home.match(/<section class="band" id="investors"[\s\S]*?<\/section>/);
+  const section = home.match(/<section class="band(?: investors)?" id="investors"[\s\S]*?<\/section>/);
   assert.ok(section, "investors section present");
   assert.doesNotMatch(section[0], /\.pdf|SAFE terms|salary|valuation|cap table/i);
   assert.doesNotMatch(section[0], /#(?:f59e0b|d97706|ea580c|c2410c|b45309|f97316)|orange|amber|rust/i);

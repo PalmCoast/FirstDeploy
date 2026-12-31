@@ -49,7 +49,8 @@
       "ai-spend-cut-audit-find-where-your-tokens-burn": 149,
       "done-for-you-ai-agent-setup-one-workflow": 499,
       "local-business-ai-video-ad-pack-3-vertical-ads": 299,
-      "ai-agent-security-skill-pack": 29
+      "ai-agent-security-skill-pack": 29,
+      "fd-starter-2027": 397
     };
     var STRIPE_PRODUCTS = {
       eVq9ATbaY6CT6iF7ea2ZO1g: "audit150", "7sY9ATenabXd7mJ7ea2ZO1i": "pack1250",
@@ -58,7 +59,8 @@
       "3cIfZh92Qf9pcH3buq2ZO2o": "ai-agent-security-skill-pack",
       "9B6dR90wk5yP5eBeGC2ZO2p": "ai-spend-cut-audit-find-where-your-tokens-burn",
       "cNidR94MAf9pePb5622ZO2q": "done-for-you-ai-agent-setup-one-workflow",
-      "eVq5kDbaY5yPbCZ6a62ZO2r": "local-business-ai-video-ad-pack-3-vertical-ads"
+      "eVq5kDbaY5yPbCZ6a62ZO2r": "local-business-ai-video-ad-pack-3-vertical-ads",
+      "28E4gz2Es5yPdL7gOK2ZO2w": "fd-starter-2027"
     };
     document.addEventListener("click", function (ev) {
       var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
@@ -100,6 +102,7 @@
           href: u.origin + u.pathname
         };
         if (BUY_PRICES[product] != null) { buyProps.price = BUY_PRICES[product]; buyProps.price_currency = "USD"; }
+        if (product === "fd-starter-2027") buyProps.offer = "fd-starter-2027";
         posthog.capture("buy_click", buyProps, { send_instantly: true, transport: "sendBeacon" });
       }
     }, true);
